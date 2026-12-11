@@ -147,7 +147,7 @@ function logDive(dead,why,x){const d=S.dive;
 function begin(){place(E[0],0);p.v=0;p.hx=1;p.hy=0;const a=A();
   const back=a.tank==='side'?[{n:'Sağ tüp',cap:TANK},{n:'Sol tüp',cap:TANK}]:[{n:a.tank==='ccr'?'CCR':'Ana tüp',cap:TANK*CAT[a.tank].cap}];
   S.tanks=[...back,...STS.filter(s=>a[s]).map((s,i)=>({n:'Stage '+(i+1),cap:TANK*.5}))];
-  for(const t of S.tanks)t.gas=t.cap;S.cur=0;S.out=S.ox=null;S.dive={maxD:0,dsum:0,found:{},dist:0,s:0,mix:(a.tank==='ccr'?'CCR · ':'')+mixOf().n,notes:[],fl:{},minBar:220,gear:gearList()};
+  for(const t of S.tanks)t.gas=t.cap;S.cur=0;S.out=S.ox=null;S.hc=S.rate=null;S.dive={maxD:0,dsum:0,found:{},dist:0,s:0,mix:(a.tank==='ccr'?'CCR · ':'')+mixOf().n,notes:[],fl:{},minBar:220,gear:gearList()};
   S.hand=S.train?(S.train==='dpv'?'dpv':S.train==='survey'?'reel':null):handSlots()[0];S.pe=null;S.silt=[];S.sk=0;S.lt=null;handHUD();seeReset();
   for(const it of items)it.dv=false;S.time=0;S.load=0;S.full=null;S.heat=100;S.inCold=false;S.paused=false;show('dive');hudTanks();
   S.pause=false;S.hold=0;S.near=null;$('goal').textContent=S.train?'Kurs: '+crs(S.train).goal:'';animStart('in');cutStart('in');storyBegin()}

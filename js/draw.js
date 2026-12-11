@@ -473,10 +473,19 @@ function hudTanks(){const c=$('tanks');c.innerHTML='';
     r.children[1].append(el('div','fill'),el('div','turnmark'));c.append(r)})}
 const CARD=['K','KD','D','GD','G','GB','B','KB'];
 const heading=()=>(Math.atan2(p.hx,-p.hy)*180/Math.PI+360)%360; // üstten görünümde yukarı = kuzey
-// Dönüşe kadar daha kaç metre ilerlenebilir (üçte bir kuralı, bu derinlik ve hızla)
-function turnRange(){const spd=SWIM*(CAT[A().fins].spd||1)*(dpvOn()?4:1)*(1-drag()),perM=scr()*(depth()/10+1)*(1+drag())*shiver()/spd;
-  return (gasLeft()-cap()*2/3)/perM}
-function hud(){const c=A().comp,rows=$('tanks').children;
+// Bilgisayar seviyeleri: yok → yalnız tüp basınçları ve karışım adı · c1 → + derinlik/süre/su kutusu ·
+// c2 → + ppO2, END, dönüş basıncı çizgisi (üçte bir: 1/3 gidiş, 1/3 dönüş, 1/3 rezerv) ve bu derinlikte kalınabilecek dakika ·
+// c3 → + maskede pencere, dönüşe kalan dakika anlık tüketimle (yüzüş hızı, sürtünme, titreme) hesaplanır
+const compLv=()=>({c1:1,c2:2,c3:3})[A().comp]||0;
+const gasRate=()=>scr()*(depth()/10+1); // bu derinlikte, sakin yüzüşte L/dk
+const turnGas=()=>gasLeft()-cap()*2/3;   // dönüş basıncına kadar kalan gaz (L)
+// Anlık tüketim (L/dk): gerçek gaz düşüşünün yumuşatılmış ortalaması
+function liveRate(){const g0=gasLeft(),t0=(S.time||0)*KT/60,R=S.rate;
+  if(!R||t0<R.t){S.rate={g:g0,t:t0,r:gasRate()};return S.rate.r}
+  const dt=t0-R.t;if(dt>0){const r=Math.max(0,(R.g-g0)/dt),k=Math.min(1,dt/.5);R.r+=(r-R.r)*k;R.g=g0;R.t=t0}
+  return R.r}
+function hud(){const lv=compLv(),c=lv>=2,rows=$('tanks').children;
+  $('hud-gas').classList.toggle('tp',c);$('hud-depth').style.display=lv?'':'none';
   const nz=narc(),mis=i=>nz*28*Math.sin(TM*2.3+i*1.7)*Math.sin(TM*.9+i); // narkoz: göstergeyi yanlış okuma
   S.tanks.forEach((t,i)=>{const b=Math.max(0,Math.min(220,t.gas/t.cap*220+(t.gas>0?mis(i):0))),r=rows[i];if(!r)return;
     r.classList.toggle('on',i===S.cur);r.classList.toggle('empty',t.gas<=0);
@@ -486,9 +495,10 @@ function hud(){const c=A().comp,rows=$('tanks').children;
   $('turn').classList.toggle('alarm',S.out!=null);
   $('turn').textContent=S.out!=null?'GAZ BİTTİ · G: tüp değiştir · '+Math.ceil(S.out)+' sn'
     :S.run?'Hızlı yüzüş: hız x2, tüketim x2,5':S.timed?'Kalan süre: '+Math.ceil(S.tl)+' sn'+(dpvOn()?' · DPV açık':'')
-    :!c?'Bilgisayar takılı değil: dönüş uyarısı yok'+(S.tanks.length>1?' · G: tüp değiştir':'')
+    :!c?(S.tanks.length>1?'G: tüp değiştir':'')
     :b<147?(stage?T.n+'’in üçte biri kullanıldı: G ile ana tüpe geç':'Dönüş basıncının altındasın, geri dön')
-    :'Dönüş 147 bar'+(c!=='c1'?' · bu derinlikte ~'+Math.round(gasLeft()/(scr()*(depth()/10+1)))+' dk gaz':'');
+    :turnGas()>0?'Bu derinlikte ~'+Math.floor(turnGas()/gasRate())+' dk kalabilirsin':'Dönüş basıncı: geri dön';
+  $('turn').style.display=$('turn').textContent?'':'none';
   // Karışım satırı: bilgisayarla ppO2 ve END; narkoz ve MOD uyarıları
   const po=ppO2(),gi=$('gasinfo'),nk=narc();
   gi.className='small'+((c&&po>1.4)||nk>0?' warn':'');
@@ -501,7 +511,8 @@ function hud(){const c=A().comp,rows=$('tanks').children;
     $('arrow').style.transform='rotate('+(bx-90)+'deg)';
     $('exitinfo').textContent='Giriş: '+Math.round(bx)+'° · kuş uçuşu '+Math.round(dist)+' m'+(surveyable()?' · ölçüm '+Math.round(newMeters())+' m':'')}
   $('dep').textContent=Math.round(depth())+' m';$('wt').textContent=waterT(p.e,depth())+'°C';
-  const hb=$('heat');hb.style.display=S.train?'none':'';hb.textContent='Vücut ısısı %'+Math.ceil(S.heat)+(S.heat<50?' · titreme':'');
+  // Vücut ısısı teknik bilgisayardan itibaren (altında üşüme yalnız ekran kenarında ve uyarılarla hissedilir)
+  const hb=$('heat');hb.style.display=c&&!S.train?'':'none';hb.textContent='Vücut ısısı %'+Math.ceil(S.heat)+(S.heat<50?' · titreme':'');
   hb.className='small'+(S.heat<25?' cold2':S.heat<50?' cold1':'');$('time').textContent=Math.floor((S.time||0)*KT/60)+' dk';$('money').textContent=money(S.carry)+' / '+money(S.bank);
   const dr=Math.round(drag()*100);$('bag').textContent=S.train?'':'Çanta '+S.load+'/'+bagCap()+(dr?' · sürtünme %'+dr:'')}
 // Mini harita (pusula takılıyken): görülen tüneller gri, yüzülenler mavi, giriş sarı; dalgıç ve yönü. Kuzey yukarı, görülen alana sığdırılır
@@ -527,15 +538,58 @@ function holdUI(){const it=S.near;if(!it||S.paused||S.pause)return;const ok=canT
   const cx=x-w/2+19;g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=4;g.beginPath();g.arc(cx,y,11,0,7);g.stroke();
   if(ok===true&&S.hold>0){g.strokeStyle='#ffd23f';g.beginPath();g.arc(cx,y,11,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,S.hold/HOLD));g.stroke()}
   g.fillStyle=ok===true?'#ffd23f':'#ff8a7a';g.fillText('C',cx,y+1);g.fillStyle='#eaf6ff';g.textAlign='left';g.fillText(lab,cx+18,y+1);g.restore()}
+// --- HUD bilgisayar: dönüş planı ---
+// Girişe giden yol (tünelin girişe bakan ucu A, üst tünel e.par) küçük adımlarla yüzülmüş sayılır. Her adımda:
+// hız = palet × (DPV o an açıksa ×4) × (1 − sürtünme) + akıntı (hep girişe doğru iter, dönüşte yardım eder);
+// tüketim = SCR × (derinlik/10 + 1) × (1 + sürtünme) × titreme; vücut ısısı yol boyunca su sıcaklığına göre düşer,
+// titreme %50'nin altında tüketimi artırır. Hepsi oyun dakikası cinsinden.
+const HUD_RES=10,HUD_HEAT=10; // çıkışa ~10 bar (sırttaki gazda) ve en az %10 vücut ısısıyla varılacak şekilde
+function retPlan(){const a=A(),dr=drag(),v0=SWIM*(CAT[a.fins].spd||1)*(dpvOn()?4:1)*(1-dr);
+  let e=p.e,t=p.t,heat=S.heat,gas=0,min=0,dist=0,dsum=0;
+  while(e){const n=Math.max(1,Math.ceil(t/3)),h=t/n;
+    for(let i=0;i<n;i++){const d=Math.max(0,zc(e,t-(i+.5)*h)),v=Math.max(.5,v0+(e.flow?CUR*(CAVE.curK??1)*e.flow:0)),m=h/v;
+      gas+=scr()*(d/10+1)*(1+dr)*(1+.3*Math.max(0,(50-heat)/50))*m;if(!S.train)heat-=heatLoss(waterT(e,d))*m;min+=m;dsum+=d*m}
+    dist+=t;e=e.par;t=e?e.len:0}
+  return {gas,min,dist,avgD:min?dsum/min:0,heat}}
+const backCap=()=>S.tanks.filter(t=>!t.n.startsWith('Stage')).reduce((s,t)=>s+t.cap,0)||TANK;
+// Varışta sırttaki gaz (bar): dönüşte önce stage'ler solunur, kalan ihtiyaç sırttan karşılanır
+const arrBar=need=>{const st=S.tanks.filter(t=>t.n.startsWith('Stage')).reduce((s,t)=>s+t.gas,0),bk=gasLeft()-st;return (bk-Math.max(0,need-st))/backCap()*220};
+// Kritik dönüşe kalan süre (oyun dakikası): (kalan gaz − dönüş gazı − 10 bar) / anlık tüketim. 0 olduğunda dönen, ~10 barla çıkar.
+function hudCalc(){const now=performance.now();if(S.hc&&now-S.hc.at<200)return S.hc;
+  const P=retPlan(),bc=backCap(),res=bc*HUD_RES/220,left=gasLeft()-P.gas-res,d=S.dive;
+  d.rdMax=Math.max(d.rdMax||0,P.dist);
+  const hl=S.train?0:heatLoss(waterT(p.e,depth())),hc=hl>0?(P.heat-HUD_HEAT)/hl:1e9; // ısı: burada kalınan her dakika dönüşteki ısı payından düşer
+  const gc=left/Math.max(.1,liveRate());
+  S.hc={at:now,P,crit:Math.min(gc,hc),why:hc<gc?'heat':'gas',arr:arrBar(P.gas),back:P.dist<d.rdMax-15};
+  if(S.hc.crit<=0&&!d.crit&&!S.train){d.crit=1;toast('HUD: KRİTİK DÖNÜŞ · hemen çıkışa dön');sfx('deny');
+    note('crit','HUD kritik dönüş uyarısı verdi ('+(S.hc.why==='heat'?'soğuk':'gaz')+'): '+Math.round(depth())+' m, çıkışa '+Math.round(P.dist)+' m')}
+  return S.hc}
+// Tüp tavsiyesi: stage önce kullanılır (147 bar'a kadar), dönüşte yine stage'den solunur; sidemount'ta her üçte birde taraf değiştirilir
+function hudTip(back){const T=S.tanks[S.cur],bar=t=>t.gas/t.cap*220,isSt=t=>t.n.startsWith('Stage'),st=S.tanks.filter(isSt);
+  if(!isSt(T)){
+    if(!back){const s=st.find(x=>bar(x)>147);if(s)return 'G: önce '+s.n+'’i kullan (147 bar’a kadar)'}
+    else{const s=st.find(x=>bar(x)>HUD_RES+5);if(s)return 'Dönüş: G ile '+s.n+'’e geç'}
+    if(A().tank==='side'){const o=S.tanks.find(x=>x!==T&&!isSt(x)),lv=b=>Math.ceil(b/(220/3)-1e-6);
+      if(o&&o.gas>0&&(lv(bar(T))<lv(bar(o))||(lv(bar(T))===lv(bar(o))&&bar(o)-bar(T)>15)))return 'G: '+o.n.toLocaleLowerCase('tr-TR')+'e geç (üçte birde taraf değiştir)'}}
+  else if(!back&&bar(T)<147)return T.n+'’in üçte biri bitti: G ile ana tüpe geç';
+  return null}
+const mmss=m=>{m=Math.max(0,m);const s=Math.floor(m*60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // HUD bilgisayar: bilgiler maskede, dalgıcın hemen yanında
-function mask(){if(A().comp!=='c3')return;const T=S.tanks[S.cur];if(!T)return;
-  const x=W/2+70,y=H/2-96,b=T.gas/T.cap*220,tr=turnRange();
-  g.fillStyle='rgba(6,16,30,.72)';g.strokeStyle='#7df0ff';g.lineWidth=2;g.beginPath();g.roundRect(x,y,170,66,10);g.fill();g.stroke();
+function mask(){if(compLv()<3)return;const T=S.tanks[S.cur];if(!T)return;
+  const H0=hudCalc(),tip=hudTip(H0.back),x=W/2+70,y=H/2-110,b=T.gas/T.cap*220,h=tip?104:86,crit=H0.crit<=0,
+    l4='Çıkışa '+Math.round(H0.P.dist)+' m · ~'+Math.ceil(H0.P.min)+' dk · varışta ~'+Math.max(0,Math.round(H0.arr))+' bar';
+  g.font='12px Nunito,system-ui';const w=Math.max(230,g.measureText(l4).width+22,tip?g.measureText(tip).width+22:0);
+  g.fillStyle='rgba(6,16,30,.78)';g.strokeStyle=crit?'#ff5a4d':'#7df0ff';g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,10);g.fill();g.stroke();
   g.font='bold 13px Nunito,system-ui';g.textAlign='left';g.textBaseline='top';g.fillStyle='#7df0ff';
-  g.fillText(Math.round(depth())+' m · '+T.n,x+10,y+8);
-  g.fillStyle='#0a1838';g.fillRect(x+10,y+28,150,7);g.fillStyle=b<73?'#ff5a4d':b<147?'#ffd23f':'#7df0ff';g.fillRect(x+10,y+28,150*b/220,7);
-  g.fillStyle=tr>0?'#eaf6ff':'#ffd23f';g.font='12px Nunito,system-ui';
-  g.fillText(tr>0?'Dönüşe ~'+Math.round(tr)+' m':'DÖNÜŞ: geri dön',x+10,y+44)}
+  g.fillText(Math.round(depth())+' m · '+T.n+' · '+Math.round(b)+' bar',x+10,y+8);
+  g.fillStyle='#0a1838';g.fillRect(x+10,y+28,w-20,7);g.fillStyle=b<73?'#ff5a4d':b<147?'#ffd23f':'#7df0ff';g.fillRect(x+10,y+28,(w-20)*b/220,7);
+  g.font='bold 13px Nunito,system-ui';
+  const why=H0.why==='heat'?' (soğuk)':'';
+  if(crit){g.fillStyle=(TM*2|0)%2?'#ff5a4d':'#ffb0a6';g.fillText('KRİTİK DÖNÜŞ'+why+': çıkışa dön',x+10,y+42)}
+  else{g.fillStyle=H0.crit<5?'#ffd23f':'#eaf6ff';g.fillText('Kritik dönüşe '+mmss(H0.crit)+why,x+10,y+42)}
+  g.font='12px Nunito,system-ui';g.fillStyle='#a9c4e6';
+  g.fillText(l4,x+10,y+62);
+  if(tip){g.fillStyle='#ffd23f';g.fillText(tip,x+10,y+82)}}
 // Gaz bitince ekran OUT_SEC saniyede kararır; büyük geri sayım
 function outOfGas(){const t=S.out;if(t==null)return;
   const a=Math.min(1,1-t/OUT_SEC),ox=false;
