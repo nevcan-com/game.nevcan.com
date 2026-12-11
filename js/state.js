@@ -1,0 +1,94 @@
+// --- Ekipman kataloğu ve donanım ---
+// c: fiyat ($). need: satın almak için gereken sertifika (TR anahtarı). Stage için gereken sertifika adet sayısına göre değişir (bkz. need()).
+const CAT={
+  single:{slot:'tank',n:'Tek tüp',cap:1},
+  twin:{slot:'tank',n:'Çiftli tüp',cap:2,c:1200,d:'Gaz kapasitesi 2 katı'},
+  side:{slot:'tank',n:'Sidemount',cap:2,c:2500,d:'İki ayrı yan tüp (G ile geçilir), dar geçitlerden geçer',need:'side'},
+  ccr:{slot:'tank',n:'CCR',cap:5,c:15000,d:'Gaz kapasitesi 5 katı',need:'ccr'},
+  stage:{slot:'stage',n:'Stage tüp',c:1500,d:'Ayrı tüp, yarım tüp gaz. G ile geçilir. En fazla 2',max:2,need:'tech1'},
+  c1:{slot:'comp',n:'Dalış bilgisayarı',c:500,d:'Dönüş basıncı ve stage uyarısı'},
+  c2:{slot:'comp',n:'Teknik bilgisayar',c:1500,d:'Uyarılar ve bu derinlikte kalan dakika'},
+  c3:{slot:'comp',n:'HUD bilgisayar',c:3500,d:'Bilgiler maskede: aktif tüp, derinlik, dönüşe kalan mesafe'},
+  l0:{slot:'light',n:'Yedek fener'},
+  l1:{slot:'light',n:'Ana ışık',c:900,d:'2 kat görüş mesafesi'},
+  l2:{slot:'light',n:'Kanister ışık',c:2200,d:'Yaklaşık 4 kat görüş mesafesi'},
+  f0:{slot:'fins',n:'Standart palet'},
+  f1:{slot:'fins',n:'Teknik palet',c:700,d:'%50 daha hızlı',spd:1.5},
+  dpv:{slot:'acc',n:'DPV',c:4000,d:'Shift ile 4 kat hız',need:'dpv'},
+  cam:{slot:'acc',n:'Kamera',c:600,d:'Fotoğraf gerektiren buluntular'},
+  compass:{slot:'acc',n:'Pusula',c:300,d:'Yönün ve girişin yönü. Mağara ölçümü için gerekli'},
+  // Elbiseler (ins: yalıtım 0..1). Başlangıçta elbise yok.
+  w3s:{slot:'suit',n:'3 mm shorty',c:150,d:'Kısa kol ve bacak. Yalıtım %20',ins:.2},
+  w5:{slot:'suit',n:'5 mm ıslak elbise',c:400,d:'Tam boy. Yalıtım %45',ins:.45},
+  semi:{slot:'suit',n:'Yarı kuru elbise',c:1200,d:'7 mm, sızdırmaz manşetler. Yalıtım %60',ins:.6},
+  dry:{slot:'suit',n:'Kuru elbise',c:5000,d:'İçlikle birlikte. Yalıtım %80. Soğuk su kolları için',ins:.8},
+  hood:{slot:'hood',n:'Başlık',c:80,d:'Yalıtıma +%10',ins:.1},
+  bag1:{slot:'acc',n:'Fileli çanta',c:400,d:'6 birim hacim. Doldukça sürtünme artar',vol:6},
+  bag2:{slot:'acc',n:'Büyük çanta',c:1200,d:'12 birim hacim. Doldukça sürtünme artar',vol:12}};
+const SLOTS=[['tank','TÜP','tank'],['st1','STAGE 1','stage'],['st2','STAGE 2','stage'],
+  ['comp','BİLGİSAYAR','comp'],['light','IŞIK','light'],['fins','PALET','fins'],['hood','BAŞLIK','hood'],['suit','ELBİSE','suit']];
+const STS=['st1','st2'];
+const own={single:1,l0:1,f0:1},cert={},paid={},L={tank:'single',st1:null,st2:null,comp:null,light:'l0',fins:'f0',hood:null,suit:null};
+const S={bank:0,log:[],page:'center',mix:'air',st:{dives:0,maxD:0,earned:0,saves:0,found:{}},scr:'title',cave:0,country:'tr',q:{},qd:{},seen:{},kp:0,news:[],pause:false,hold:0,near:null,carry:0,load:0,heat:100,side:false,paused:true,tanks:[],cur:0,out:null,tab:'shop',train:null,TL:null,tl:0};
+const p={x:0,y:0,v:0,e:E[0],t:0,hx:1,hy:0},keys={};
+// Gaz modeli: tüketim = SCR x (derinlik/10 + 1). SCR: yüzeydeki gaz tüketim hızı (L/dk). KT, oyun saatinin gerçeğe göre hızlanma katsayısı.
+const SCR=25,TANK=11*220,KT=10,SWIM=10; // SWIM: m/dk (gerçek), KT: oyun saati gerçeğin kaç katı
+const OUT_SEC=5;      // tüpte gaz bitince tüp değiştirmek için verilen süre (gerçek saniye)
+const SURVEY_RATE=5;  // Cave Survey: ilk kez ölçülen her metre için ödül ($)
+const A=()=>S.TL||L;
+// --- Çanta: buluntular hacim kaplar. Çanta yoksa cepte 2 birim yer var. En büyük çanta otomatik kullanılır.
+const POCKET=2,SIZE={coin:1,gem:1,pot:2,mask:2,chest:4,amph:4,sample:1};
+const size=it=>it.photo||it.goal?0:(SIZE[it.ty]||1); // fotoğraf ve kurs hedefleri yer kaplamaz
+const bagCap=()=>own.bag2?CAT.bag2.vol:own.bag1?CAT.bag1.vol:POCKET;
+// Sürtünme: her stage %5, çantadaki her hacim birimi %1. Hız (1 - sürtünme) ile çarpılır, gaz tüketimi (1 + sürtünme) ile.
+const DRAG_ST=.05,DRAG_VOL=.01;
+const drag=()=>DRAG_ST*nStage(A())+DRAG_VOL*(S.load||0);
+// --- Isı (hipotermi): vücut ısısı 100'den başlar. Oyun dakikası başına kayıp = (KONFOR - su °C) x (1 - yalıtım) x HEAT_K.
+// Su sıcaklığı mağaranın temp değerinden derinlikle (her 20 m'de 1 °C) düşer; soğuk kollarda cold değeri kullanılır.
+// 50'nin altında titreme gaz tüketimini artırır (0'da +%30); 0 olunca dalış biter. Kurslarda ısı kaybı yok.
+const COMFORT=30,HEAT_K=.24;
+const insul=a=>{a=a||A();return Math.min(.95,(a.suit?CAT[a.suit].ins:0)+(a.hood?CAT.hood.ins:0))};
+const waterT=(e,d)=>Math.round(((e&&e.cold)?CAVE.cold:CAVE.temp)-.05*d);
+const heatLoss=(T,a)=>Math.max(0,COMFORT-T)*(1-insul(a))*HEAT_K; // oyun dakikası başına
+const shiver=()=>1+.3*Math.max(0,(50-S.heat)/50);
+const nStage=a=>STS.filter(s=>a[s]).length;
+const cap=()=>TANK*(CAT[A().tank].cap+.5*nStage(A()));
+const gasLeft=()=>S.tanks.reduce((s,t)=>s+t.gas,0);
+// Stage yuvaları sertifikayla açılır: Tech 1 ilkini, Tech 2 ikincisini
+const slotOpen=s=>s==='st1'?!!cert.tech1:s==='st2'?!!cert.tech2:true;
+// Bir parçanın n. adedini almak için gereken sertifika
+const need=(k,n)=>k==='stage'?(n>=1?'tech2':'tech1'):CAT[k].need;
+// --- Gaz karışımları: O2 ve He oranı, tüp başına dolum ücreti ($), gereken sertifika ---
+// Narkoz: END = (derinlik+10)(1-He)-10; END 30 m'yi geçince başlar. MOD: ppO2 = O2 x (derinlik/10+1); 1,4 üstünde bilgisayar uyarır (toksisite şimdilik yok).
+// scr: SCR çarpanı (nitrox şimdilik dip süresini uzatır: SCR düşer; deko gelince asıl faydası oraya taşınır). max: önerilen en derin (m).
+const MIX={air:{n:'Hava',o2:.21,he:0,c:0}, // hava ücretsiz
+  ean32:{n:'Nitrox 32',o2:.32,he:0,c:20,scr:.85,need:'nitrox'},
+  tx1845:{n:'Trimix 18/45',o2:.18,he:.45,c:120,max:60,need:'tech1'},
+  tx1265:{n:'Trimix 12/65',o2:.12,he:.65,c:200,max:90,need:'tech2'},
+  tx1090:{n:'Trimix 10/90',o2:.10,he:.90,c:350,max:120,need:'tech3'}}; // hipoksi şimdilik yok (kullanıcı kararı)
+const scr=()=>SCR*(mixOf().scr||1); // bu dalıştaki yüzey tüketimi (karışıma göre)
+const CCR_FILL=40; // CCR: sorb, O2 ve diluent için sabit dolum ücreti (diluent trimix ise x3)
+const mixOf=()=>MIX[A().mix||S.mix];
+const ppO2=()=>A().tank==='ccr'?1.3:mixOf().o2*(depth()/10+1); // CCR sabit set point
+const END=()=>Math.max(0,(depth()+10)*(1-mixOf().he)-10);
+const narc=()=>S.scr==='dive'?Math.max(0,Math.min(1,(END()-30)/20)):0; // 0..1: 30 m'de başlar, 50 m'de en güçlü
+const modOf=m=>Math.floor((1.4/m.o2-1)*10);
+// Bir dalışın dolum ücreti (seçili karışım ve donanımla)
+function fillCost(mix,a){a=a||L;const m=MIX[mix],st=nStage(a)*.5;
+  return Math.round(a.tank==='ccr'?CCR_FILL*(m.he?3:1)+st*m.c:(CAT[a.tank].cap+st)*m.c)}
+const LR=()=>({l0:4,l1:8,l2:15})[A().light]*(1-.35*narc()); // narkoz görüşü daraltır
+const dpvOn=()=>!!keys.shift&&(S.train==='dpv'||!!(own.dpv&&cert.dpv));
+const compassOn=()=>!!own.compass||S.train==='survey';
+const LK={side:'Dar geçit · sidemount'};
+const ok=e=>!e.lock||A().tank==='side';
+// Akıntı (m/dk, tek hız): teknik paletle yüzen dalgıcın hızına eşit; teknik paletle karşıya yüzen yerinde kalır, DPV yavaşlayarak ilerler, durursa geri sürüklenir
+const CUR=SWIM*CAT.f1.spd;
+function next(e){let best=null,bd=-2;for(const q of E)if(q.a===e.b){const d=q.ux*e.ux+q.uy*e.uy;if(d>bd){bd=d;best=q}}return best}
+const zc=(e,t)=>e.A[2]+(e.B[2]-e.A[2])*t/e.len;
+const depth=()=>Math.max(0,zc(p.e,p.t)+p.v);
+const ipos=it=>{const e=E[it.e];return[e.A[0]+e.ux*it.t,e.A[1]+e.uy*it.t]};
+const lit=it=>{const q=ipos(it);return Math.hypot(q[0]-p.x,q[1]-p.y)<LR()*1.1};
+// Satın alınan parçayı uygun yuvaya tak (stage: açık ve boş ilk stage yuvası)
+function eq(k){const s=CAT[k].slot;
+  if(s==='stage'){const f=STS.find(x=>slotOpen(x)&&!L[x]);if(f)L[f]='stage'}
+  else if(s!=='acc')L[s]=k}

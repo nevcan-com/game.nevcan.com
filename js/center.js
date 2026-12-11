@@ -1,0 +1,306 @@
+// --- Ekranlar: giriş, kasaba (merkez), mağaralar, sayfalar (dalış merkezi, mağaza, müze, logbook, dalış hazırlığı) ---
+function el(tag,cls,txt){const d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;return d}
+
+// Bölümler (CAVES), ülkeler ve görevler: js/world.js
+
+// Ekran geçişi: title | hub | levels | page | dive. Sayfa içeriği S.page ile seçilir.
+function show(s){S.scr=s;for(const id of ['title','hub','levels','page'])$(id).style.display=id===s?'flex':'none';
+  document.body.classList.toggle('diving',s==='dive');
+  for(const b of document.querySelectorAll('.bank'))b.textContent=money(S.bank);
+  if(s==='hub')renderHub();if(s==='levels')renderLevels();if(s==='page')render()}
+const openPage=pg=>{S.page=pg;show('page')};
+$('start').onclick=()=>show('hub');
+$('toTitle').onclick=()=>show('title');
+for(const b of document.querySelectorAll('.toHub'))b.onclick=()=>show('hub');
+$('back').onclick=()=>S.page==='prep'?show('levels'):show('hub');
+
+// --- Kasaba: dalış merkezi, mağaralar, müze, mağaza, logbook ---
+const PLACES=[['caves','Mağaralar','Dalış yerleri'],['shop','Mağaza','Ekipman'],['center','Dalış merkezi','Kurslar ve sertifikalar'],
+  ['uni','Üniversite','Görev panosu'],['museum','Müze','Bulduklarının vitrini']];
+// Logbook kasabanın başlığında, banka yanında
+$('toLog').append(gearCanvas('p_log',40),el('span','','Logbook'));$('toLog').onclick=()=>openPage('log');
+// Havalimanı da üst çubukta: seyahat kasabanın bir yeri değil, üst düzey bir eylem
+$('toTravel').append(gearCanvas('p_travel',40),el('span'));$('toTravel').onclick=()=>openPage('travel');
+function renderHub(){const box=$('places');box.innerHTML='';$('toTravel').lastChild.textContent='Havalimanı · '+CTY[S.country].n;$('hubSub').textContent=CTY[S.country].n+' · '+CAVES.filter(c=>c.cty===S.country&&c.cave).map(c=>c.n).join(', ');
+  for(const [k,n,d] of PLACES){const t=el('button','place');t.append(gearCanvas('p_'+k,88),el('b','',n),el('span','small',d));
+    t.onclick=()=>k==='caves'?show('levels'):openPage(k);box.append(t)}}
+
+// --- Mağaralar ---
+// Önizleme yalnızca keşfedilmiş (görülmüş) tünelleri çizer: harita dalış yaptıkça dolar.
+function cavePreview(c,cave,w,h){const x=c.getContext('2d');x.fillStyle='#050d12';x.fillRect(0,0,w,h);
+  const N=cave.E.flatMap(e=>[e.A,e.B]),xs=N.map(n=>n[0]),ys=N.map(n=>n[1]),
+    x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),
+    k=Math.min((w-30)/(x1-x0),(h-30)/(y1-y0)),X=v=>15+(v-x0)*k+((w-30)-(x1-x0)*k)/2,Y=v=>15+(v-y0)*k+((h-30)-(y1-y0)*k)/2;
+  // Harita yalnızca ölçülen (Cave Survey) tünellerden çizilir: her tünelde ölçülen uzunluk kadar. Sadece yüzülen yerler burada görünmez.
+  x.lineCap='round';let any=0;
+  for(const e of cave.E){const s=Math.min(e.len,e.sv||0);if(s<.5)continue;any=1;x.strokeStyle='#5ad1ff';x.lineWidth=Math.max(2,e.r*k*1.6);
+    x.beginPath();x.moveTo(X(e.A[0]),Y(e.A[1]));x.lineTo(X(e.A[0]+e.ux*s),Y(e.A[1]+e.uy*s));x.stroke()}
+  x.fillStyle='#ffd23f';x.beginPath();x.arc(X(0),Y(0),5,0,7);x.fill();
+  if(!any){x.fillStyle='#a9c4e6';x.font='13px Nunito,system-ui';x.textAlign='center';
+    x.fillText('Henüz ölçülmedi',w/2,h/2+24);x.fillText('Cave Survey kursu ve pusulayla dalarak haritala',w/2,h/2+44)}}
+function renderLevels(){const L0=$('caveList');L0.innerHTML='';$('levelsTitle').textContent='Mağaralar · '+CTY[S.country].n;
+  CAVES.forEach((cv0,i)=>{if(cv0.cty!==S.country)return;const on=!!cv0.cave,card=el('div','cave'+(on||cv0.final?'':' off'));
+    const pv=document.createElement('canvas');pv.width=520;pv.height=260;pv.className='pv';
+    if(on)cavePreview(pv,cv0.cave,520,260);else if(cv0.final)drawKara(pv.getContext('2d'),520,260);else{const x=pv.getContext('2d');x.fillStyle='#03070b';x.fillRect(0,0,520,260);
+      x.fillStyle='#2f6fb0';x.font='bold 64px Nunito,system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('?',260,130)}
+    const meta=el('div','meta');meta.append(el('div','l',CTY[cv0.cty].n.toLocaleUpperCase('tr-TR')+' · '+cv0.info),el('h2','',cv0.n),el('p','dim',cv0.d));
+    if(on){const fx=cv0.cave.items.filter(it=>!it.rnd&&!it.goal),got=fx.filter(it=>it.banked).length,cards=fx.filter(it=>it.card),
+        cg=cards.filter(it=>it.banked).length,seen=cv0.cave.E.filter(e=>e.vis).length,
+        sm=Math.round(cv0.cave.E.reduce((s,e)=>s+Math.min(e.len,e.sv||0),0)),tot=Math.round(cv0.cave.E.reduce((s,e)=>s+e.len,0));
+      const cs=el('dl','cstats');for(const [a,b] of [['Buluntu',got+' / '+fx.length],['Keşif kartı',cg+' / '+cards.length],['Ziyaret edilen tünel',seen+' / '+cv0.cave.E.length],['Haritalanan',sm+' / '+tot+' m']])cs.append(el('dt','',a),el('dd','',b));
+      meta.append(cs);
+      const b=el('button','','Dalışa hazırlan');b.onclick=()=>{S.cave=i;use(cv0.cave);openPage('prep')};meta.append(b)}
+    else if(cv0.final)finalCard(card,meta,pv);
+    else meta.append(el('div','lock','Kilitli · yakında'));
+    card.append(pv,meta);L0.append(card)})}
+
+// --- Dalış merkezi ---
+const SHOPCAT=[['Tüpler',['twin','side','stage','ccr']],['Işıklar',['l1','l2']],['Bilgisayarlar',['c1','c2','c3']],
+  ['Palet',['f1']],['Elbise',['w3s','w5','semi','dry','hood']],['Aksesuar',['bag1','bag2','compass','cam','dpv']]];
+const usable=k=>!need(k,0)||!!cert[need(k,0)];
+// Sayfalar: başlık, alt başlık, ikon, içerik. Dalış hazırlığında gaz seçimi ve "Dalışa başla" görünür.
+const PAGES={center:['Dalış merkezi','Kurslar ve sertifikalar','p_center',renderCourses],shop:['Mağaza','Ekipman','p_shop',renderShop],
+  uni:['Üniversite','Görev panosu: araştırma ve keşif','p_uni',renderUni],museum:['Müze','Bulduklarının vitrini ve keşif kartları','p_museum',renderMuseum],travel:['Havalimanı','Ülkeler ve uçak bileti','p_travel',renderTravel],log:['Logbook','Dalış kayıtları ve başarımlar','p_log',renderLog],
+  prep:['Dalış hazırlığı',null,'p_caves',renderInv]};
+function render(){const [t,sub,ic,f]=PAGES[S.page],prep=S.page==='prep';
+  for(const b of document.querySelectorAll('.bank'))b.textContent=money(S.bank);
+  $('pageTitle').textContent=t;$('pageSub').textContent=sub||CAVES[S.cave].n+' · donanımını kur, gazını seç';
+  gearIcon($('pageIcon').getContext('2d'),ic,88,88);
+  $('back').textContent=prep?'← Mağaralar':'← Kasaba';$('mix').style.display=$('dive').style.display=prep?'':'none';
+  const v=$('view');v.innerHTML='';v.className='v-'+S.page;f(v);if(prep)renderMix()}
+
+// --- Dalış öncesi gaz seçimi: her dalışın bir dolum ücreti var ---
+function renderMix(){const box=$('mix');box.innerHTML='';box.append(el('span','l','GAZ'));
+  for(const k in MIX){const m=MIX[k],locked=m.need&&!cert[m.need],b=el('button','t'+(S.mix===k?' on':''));
+    b.append(el('b','',m.n),el('span','small',locked?TR[m.need].n+' gerekli':(fillCost(k)?money(fillCost(k)):'ücretsiz')+(m.he?' · '+m.max+' m’ye kadar':m.o2>.21?' · MOD '+modOf(m)+' m · SCR −%'+Math.round((1-m.scr)*100):'')));
+    b.disabled=!!locked;b.onclick=()=>{S.mix=k;render()};box.append(b)}
+  const c=fillCost(S.mix);
+  $('dive').textContent='Dalışa başla · '+MIX[S.mix].n+(c?' dolumu '+money(c):' (ücretsiz)')+(c>S.bank?' · para yetmiyor':'')}
+
+function renderShop(v){v.className='v-shop';
+  for(const [title,ks] of SHOPCAT){v.append(el('h3','shelf-title',title));const row=el('div','shelf');
+    for(const k of ks){const c=CAT[k],n=own[k]||0,nd=need(k,n),card=el('div','item');
+      card.append(gearCanvas(k,64),el('b','',c.n+(c.max&&n?' ('+n+'/'+c.max+')':'')),el('div','small',c.d));
+      if(need(k,0))card.append(el('span','badge','Sertifika: '+TR[need(k,0)].n+(k==='stage'?' (2. adet: Tech 2)':'')));
+      const b=el('button','tag');
+      if(n>=(c.max||1)){b.textContent='Alındı';b.disabled=true;card.classList.add('owned')}
+      else if(nd&&!cert[nd]){b.textContent='Önce '+TR[nd].n+' kursu';b.disabled=true}
+      else{b.textContent=money(c.c);b.disabled=S.bank<c.c;
+        b.onclick=()=>{S.bank-=c.c;own[k]=n+1;eq(k);toast(c.n+' alındı'+(c.slot==='acc'?': her zaman yanında':' ve takıldı'));storyBuy(k);render()}}
+      card.append(b);row.append(card)}
+    v.append(row)}}
+
+// --- Kurslar: ayrı satılır. Ödeyince eğitim dalışı başlar; kalınırsa ücretsiz tekrar edilir.
+// Her kurs bir sertifika kartıdır: geçilince kart açılır (altın çerçeve).
+function certCard(n,sub,icon,has){const c=el('div','cert'+(has?' has':''));
+  c.append(el('div','l',has?'SERTİFİKA':'KİLİTLİ SERTİFİKA'),gearCanvas(icon,56),el('b','',n),el('div','small',sub));return c}
+function renderCourses(v){v.className='v-shop';v.append(el('h3','shelf-title','Kurslar ve sertifikalar'));const row=el('div','shelf');
+  const tr0=el('div','item'),tb=el('button','tag',S.seen.trial?'Tekrar dene (ücretsiz)':'Başla (ücretsiz)');
+  tr0.append(certCard('Deneme dalışı',S.seen.trial?'Tamamlandı · tuşları tekrar et':'Tuşları öğren: yüzme, hızlı yüzme, görünüm, alma','single',!!S.seen.trial),tb);tb.onclick=()=>brief('trial');row.append(tr0);
+  const base=el('div','item');base.append(certCard('Mağara Dalgıcı','Temel sertifika · baştan açık','single',true));row.append(base);
+  for(const k in TR){const c=TR[k],card=el('div','item');
+    card.append(certCard(c.n,cert[k]?'Kazanıldı':c.d,c.icon,!!cert[k]));
+    if(c.pre)card.append(el('span','badge','Önce: '+TR[c.pre].n));
+    const b=el('button','tag');
+    if(cert[k]){b.textContent='Sertifikalı';b.disabled=true}
+    else if(c.pre&&!cert[c.pre]){b.textContent='Önce '+TR[c.pre].n;b.disabled=true}
+    else if(paid[k]){b.textContent='Kursa gir (ücretsiz tekrar)';b.onclick=()=>brief(k)}
+    else{b.textContent=money(c.c);b.disabled=S.bank<c.c;b.onclick=()=>{S.bank-=c.c;paid[k]=1;brief(k)}}
+    card.append(b);row.append(card)}
+  v.append(row,el('div','small',Object.keys(cert).length+1+'/'+(Object.keys(TR).length+1)+' sertifika'))}
+
+// --- Envanter: soldaki çantadan parçaları dalgıcın yuvalarına sürükle (ya da tıkla) ---
+const REQ=new Set(['tank','light','fins']); // boş kalamayan yuvalar
+const slotType=s=>SLOTS.find(x=>x[0]===s)[2];
+const fits=(k,s)=>slotType(s)===CAT[k].slot&&slotOpen(s);
+let DRAG=null; // {k, from}: sürüklenen parça ve geldiği yuva (çantadan geliyorsa null)
+function bagItems(){const out=[];
+  for(const k in own){if(CAT[k].slot==='acc')continue;
+    const n=own[k]-SLOTS.filter(([s])=>L[s]===k).length;for(let i=0;i<n;i++)out.push(k)}
+  return out}
+function equip(k,s,from){
+  if(!usable(k))return toast(CAT[k].n+': önce kursu tamamla');
+  s=s||(CAT[k].slot==='stage'?(STS.find(x=>slotOpen(x)&&!L[x])||'st1'):CAT[k].slot);
+  if(!fits(k,s))return;
+  if(from&&from!==s){const prev=L[s];if(REQ.has(from)&&!prev)return;L[from]=prev}
+  L[s]=k;render()}
+function unequip(s){if(REQ.has(s))return toast('Bu yuva boş kalamaz: yerine aynı türden başka bir parça sürükle');L[s]=null;render()}
+function dragStart(e,k,from){DRAG={k,from};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',k);
+  for(const d of document.querySelectorAll('.slot'))if(fits(k,d.dataset.s))d.classList.add('can')}
+function dragEnd(){DRAG=null;for(const d of document.querySelectorAll('.slot.can,.slot.over'))d.classList.remove('can','over')}
+
+function renderInv(v){v.className='v-inv';
+  // Çanta
+  const bag=el('div','bag'),grid=el('div','grid');bag.append(el('div','l','DOLAP'),grid);
+  const items=bagItems();
+  for(const k of items){const cell=el('div','cell'+(usable(k)?'':' need'));cell.title=CAT[k].n;cell.append(gearCanvas(k,52),el('span','',CAT[k].n));
+    if(usable(k)){cell.draggable=true;cell.ondragstart=e=>dragStart(e,k,null);cell.ondragend=dragEnd;cell.onclick=()=>equip(k)}
+    else{cell.append(el('em','','Kurs bekliyor'));cell.onclick=()=>train(k)}
+    grid.append(cell)}
+  for(let i=items.length;i<12;i++)grid.append(el('div','cell empty'));
+  grid.ondragover=e=>{if(DRAG&&DRAG.from)e.preventDefault()};
+  grid.ondrop=e=>{e.preventDefault();if(DRAG&&DRAG.from){const f=DRAG.from;dragEnd();unequip(f)}};
+  bag.append(el('div','small','Parçayı yuvaya sürükle ya da tıkla. Takılı parçayı dolaba geri sürükleyebilirsin.'));
+
+  // Dalgıç ve yuvalar
+  const rig=el('div','rig'),fig=el('div','fig');
+  const pv=document.createElement('canvas');pv.width=520;pv.height=300;pv.className='diverpv';
+  const x=pv.getContext('2d');withCtx(x,()=>{x.translate(260,160);x.scale(3.4,3.4);diver(0)});
+  fig.append(pv);
+  for(const [s,lab] of SLOTS){const k=L[s],d=el('div','slot s-'+s);d.dataset.s=s;
+    d.append(el('div','l',lab));
+    if(!slotOpen(s)){d.classList.add('locked');d.append(el('div','sn dim',s==='st1'?'Tech 1 gerekli':'Tech 2 gerekli'));fig.append(d);continue}
+    if(k){d.append(gearCanvas(k,44),el('div','sn',CAT[k].n));d.draggable=true;d.ondragstart=e=>dragStart(e,k,s);d.ondragend=dragEnd;
+      d.onclick=()=>unequip(s)}
+    else d.append(el('div','sn dim','Boş'));
+    d.ondragover=e=>{if(DRAG&&fits(DRAG.k,s)){e.preventDefault();d.classList.add('over')}};
+    d.ondragleave=()=>d.classList.remove('over');
+    d.ondrop=e=>{e.preventDefault();const D=DRAG;dragEnd();if(D)equip(D.k,s,D.from)};
+    fig.append(d)}
+  rig.append(fig);
+
+  // Hep aktif aksesuarlar
+  const acc=el('div','acc');acc.append(el('div','l','HER ZAMAN YANINDA'));
+  const ak=[own.bag2?'bag2':own.bag1?'bag1':null,'compass','dpv','cam'].filter(k=>k&&own[k]);
+  if(!ak.length)acc.append(el('div','small','Aksesuar yok: çanta, pusula, kamera ve DPV Mağaza’da.'));
+  for(const k of ak){const a=el('div','cell sm'+(usable(k)?'':' need'));a.append(gearCanvas(k,36),el('span','',CAT[k].n));
+    if(!usable(k)){a.append(el('em','','Kurs bekliyor'));a.onclick=()=>train(k)}acc.append(a)}
+  const ns=nStage(L);
+  acc.append(el('div','small','Çanta: '+bagCap()+' birim'+(own.bag1||own.bag2?'':' (cep)')+' · Sürtünme: her stage %5'+(ns?' (şu an %'+ns*5+')':'')+', çantadaki her birim %1. Hız o kadar düşer, gaz tüketimi o kadar artar.'));
+  rig.append(acc);
+
+  // Değerler: gerçek dalış diliyle
+  // stage sürtünmesi dahil (çanta boş başlar)
+  const dg=DRAG_ST*nStage(L),spd=Math.round(SWIM*(CAT[L.fins].spd||1)*(1-dg)*10)/10,gu=scr()*(1+dg),third=cap()/3,
+    range=d=>Math.round(third/(gu*(d/10+1)/spd)); // üçte bir kuralıyla gidilebilecek mesafe (m)
+  const st=el('div','stats');
+  for(const [a,b] of [['Gaz',cap()+' L ('+cap()/TANK+' tüp)'],['Görüş',LR()+' m'],['Hız',String(spd).replace('.',',')+' m/dk'+(dg?' (−%'+Math.round(dg*100)+')':'')],
+    ['10 m\'de süre','~'+Math.round(cap()/(gu*2))+' dk'],['Menzil 10 m (1/3)','~'+range(10)+' m'],['Menzil 30 m (1/3)','~'+range(30)+' m'],
+    ['Su (10 m)',waterT(null,10)+' °C'+(CAVE.E.some(e=>e.cold)?' · soğuk kol '+CAVE.cold+' °C':'')],['Yalıtım','%'+Math.round(insul(L)*100)+(L.suit?'':' (elbise yok)')],
+    ['Üşümeden (10 m)','~'+Math.round(50/heatLoss(waterT(null,10),L))+' dk · hipotermi ~'+Math.round(100/heatLoss(waterT(null,10),L))+' dk']]){
+    const r=el('div');r.append(el('span','l',a.toLocaleUpperCase('tr-TR')),el('b','',b));st.append(r)}
+  rig.append(st);
+  v.append(bag,rig)}
+
+// --- Başarımlar: topladıkların ve dalış geçmişin ---
+const caveLen=()=>MAIN.E.reduce((s,e)=>s+e.len,0),surveyedIn=c=>c.E.reduce((s,e)=>s+(e.sv||0),0);
+const surveyed=()=>CAVES.reduce((s,c)=>s+(c.cave?surveyedIn(c.cave):0),0);
+const allItems=()=>CAVES.flatMap(c=>c.cave?c.cave.items.filter(it=>!it.rnd):[]);
+const banked=ty=>allItems().filter(it=>it.banked&&it.ty!=='species'&&(!ty||it.ty===ty)).length;
+const ACH=[
+  ['İlk dalış','Mağaraya dal ve yüzeye dön',()=>S.st.dives,1],
+  ['Düzenli dalgıç','10 dalış yap',()=>S.st.dives,10],
+  ['30 metre','30 metrenin altına in ve dön',()=>Math.floor(S.st.maxD),30],
+  ['40 metre','40 metrenin altına in ve dön',()=>Math.floor(S.st.maxD),40],
+  ['Müze dostu','Müzeye 10 eser teslim et',()=>banked(),10],
+  ['Altın maske','En derindeki maskeyi bul',()=>banked('mask'),1],
+  ['Fotoğrafçı','Beş keşfin hepsini fotoğrafla',()=>MAIN.items.filter(it=>it.card&&it.banked).length,5],
+  ['Haritacı','200 m tünel ölç (Cave Survey)',()=>Math.round(surveyed()),200],
+  ['Tam harita','Mavi Kuyu’nun tamamını ölç',()=>Math.round(surveyedIn(MAIN)/caveLen()*100),100,'%'],
+  ['Son nefes','Gaz bittikten sonra 5 saniye içinde tüp değiştir',()=>S.st.saves,1],
+  ['Bulucu','Toplam $10.000 kazan',()=>S.st.earned,10000,'$'],
+  ['Tam donanım','Bütün sertifikaları topla',()=>Object.keys(cert).length,Object.keys(TR).length],
+  ['Gezgin','Üç ülkede de dal',()=>new Set(S.log.filter(d=>!d.course).map(d=>d.cty)).size,3],
+  ['Görev adamı','10 görev tamamla',()=>Object.keys(S.qd).length,10]];
+const achHave=()=>ACH.filter(([n,d,f,goal])=>f()>=goal).map(a=>a[0]);
+function renderAch(v){
+  v.append(el('h3','shelf-title','Başarımlar'));const grid=el('div','cards');
+  for(const [n,d,f,goal,u] of ACH){const val=f(),has=val>=goal,c=el('div','card'+(has?' has':''));
+    const fmt=x=>u==='$'?money(x):x+(u||'');
+    c.append(el('div','l',has?'KAZANILDI':'BAŞARIM'),el('b','',n),el('div','small',d),el('div','prog'));
+    c.lastChild.append(el('div'));c.lastChild.firstChild.style.width=Math.min(100,val/goal*100)+'%';
+    c.append(el('div','small',fmt(Math.min(val,goal))+' / '+fmt(goal)));grid.append(c)}
+  v.append(grid)}
+
+// --- Müze: görevler (yakında), eser vitrini, keşif kartları ---
+function itemCanvas(it,size){const c=document.createElement('canvas');c.width=c.height=size*2;c.style.width=c.style.height=size+'px';
+  const x=c.getContext('2d');withCtx(x,()=>{x.scale(2,2);icon({...it,got:false,goal:1},size/2,size/2+2)});return c}
+// --- Üniversite: bütün görevlerin panosu (müze, üniversite bölümleri, mağaracılık kulübü). Kartta kurum yazar. ---
+function avatar(k,size){const c=document.createElement('canvas');c.width=c.height=size*2;c.className='av';c.style.background=GIV[k].col;
+  const x=c.getContext('2d');x.scale(size*2/300,size*2/300);x.translate(0,20);x.scale(1,1);portrait(x,k,0,false,false);return c}
+function renderUni(v){
+  v.append(el('h3','shelf-title','Görev panosu · '+CTY[S.country].n),el('div','small','Her görev verenin her ülkede sıradaki görevi açık. Görev yüzeye başarıyla çıkınca tamamlanır; ödül bankaya, katkı puanı hedefine eklenir. Diğer ülkelerin görevleri Havalimanı’nda.'));
+  const qg=el('div','quests');
+  for(const k in GIV){const G=GIV[k],q=qCur(k,S.country),c=el('div','quest'+(q?'':' done'));
+    const head=el('div','qh');head.append(avatar(k,44),el('div'));head.lastChild.append(el('b','',G.n),el('div','small',G.r+' · '+G.in));c.append(head);
+    if(!q){c.append(el('div','small','Bu ülkede şimdilik görev yok.'));qg.append(c);continue}
+    const pr=qProg(q),u=q.m.sv?' m':'',miss=[q.cert&&!cert[q.cert]?TR[q.cert].n+' sertifikası':null,q.need&&!own[q.need]?CAT[q.need].n:null].filter(Boolean);
+    c.append(el('div','l',CTY[q.cty].n.toLocaleUpperCase('tr-TR')),el('b','qt',q.t),el('div','small',q.d),el('div','prog'));
+    c.lastChild.append(el('div'));c.lastChild.firstChild.style.width=pr/q.n*100+'%';
+    c.append(el('div','small',pr+u+' / '+q.n+u+' · ödül '+money(q.r)+(miss.length?' · '+miss.join(', ')+' gerekli':'')));qg.append(c)}
+  v.append(qg);
+  const dn=QUESTS.filter(q=>S.qd[q.id]);
+  if(dn.length){v.append(el('h3','shelf-title','Tamamlanan görevler'));const t=el('div','cards');
+    for(const q of dn){const c=el('div','card has');c.append(el('div','l',CTY[q.cty].n.toLocaleUpperCase('tr-TR')+' · '+GIV[q.who].in.toLocaleUpperCase('tr-TR')),el('b','',q.t),el('div','small',GIV[q.who].n+' · '+money(q.r)));t.append(c)}
+    v.append(t)}}
+// --- Müze: yalnız bulduklarını gördüğün yer ---
+function renderMuseum(v){
+  for(const cv of [...CAVES].sort((a,b)=>(b.cty===S.country)-(a.cty===S.country))){if(!cv.cave)continue;const fx=cv.cave.items.filter(it=>!it.rnd&&!it.goal);
+    v.append(el('h3','shelf-title','Vitrin: '+cv.n+' · '+CTY[cv.cty].n));const grid=el('div','vitrine');
+    for(const it of fx){const has=!!it.banked,c=el('div','case'+(has?' has':''));
+      c.append(has?itemCanvas(it,44):el('div','unknown','?'),el('b','',has?it.n:'Bulunmadı'),el('div','small',has?(it.ty==='species'?'Tür · ':it.photo?'Fotoğraf · ':'')+money(it.v):'…'));grid.append(c)}
+    v.append(grid)}
+  v.append(el('h3','shelf-title','Keşif kartları'));const kc=el('div','cards');
+  for(const it of allItems().filter(it=>it.card)){const c=el('div','card'+(it.banked?' has':''));
+    c.append(el('div','l','KEŞİF KARTI'),el('b','',it.card),el('div','small',it.banked?'Fotoğraflandı':'Kilitli'));kc.append(c)}
+  v.append(kc);
+  const f=S.st.found;if(Object.keys(f).length){v.append(el('h3','shelf-title','Teslim edilenler'));const fl=el('div','cards');
+    for(const k in f){const c=el('div','card has');c.append(el('b','',k),el('div','small','x'+f[k]));fl.append(c)}v.append(fl)}}
+
+// --- Havalimanı: ülkeler arasında uçak bileti ---
+function renderTravel(v){v.append(el('h3','shelf-title','Uçuşlar'),el('div','small','Bilet tek yön. Ekipmanın ve sertifikaların seninle gelir; her ülkenin kendi mağaraları, buluntuları ve görevleri var.'));
+  const g0=el('div','cards');
+  for(const k in CTY){const C=CTY[k],here=k===S.country,c=el('div','card country'+(here?' has':'')),cs=CAVES.filter(x=>x.cty===k);
+    const open=qActive().filter(q=>q.cty===k).length;
+    c.append(el('div','l',here?'BURADASIN':'BİLET '+money(ticket(S.country,k))),el('b','',C.n),el('div','small',C.d),
+      el('div','small','Mağaralar: '+cs.map(x=>x.n+(x.cave?'':' (yakında)')).join(', ')),el('div','small','Açık görev: '+(open?qActive().filter(q=>q.cty===k).map(q=>GIV[q.who].r+': '+q.t).join(' · '):'yok')));
+    if(!here){const b=el('button','',money(ticket(S.country,k))+' · Uç');const t=ticket(S.country,k);b.disabled=S.bank<t;
+      b.onclick=()=>{S.bank-=t;S.country=k;const i=CAVES.findIndex(x=>x.cty===k&&x.cave);S.cave=i;use(CAVES[i].cave);
+        $('msg').textContent=C.n+'’ya indin. Bilet: −'+money(t)+'.';storyArrive(k);show('hub')};c.append(b)}
+    g0.append(c)}
+  v.append(g0)}
+
+// --- Logbook: özet, dalış kayıtları, başarımlar ---
+const hm=min=>Math.floor(min/60)+' sa '+Math.round(min%60)+' dk';
+function renderLog(v){const lg=S.log,ok=lg.filter(d=>!d.dead);
+  const av=lg.filter(d=>d.avgD!=null),avT=av.reduce((s,d)=>s+d.min,0); // ortalama derinlik: süreyle ağırlıklı (eski kayıtlarda yok)
+  const sum=[['Toplam dalış',lg.length+' ('+lg.filter(d=>d.course).length+' kurs)'],['En derin',Math.round(Math.max(0,...lg.map(d=>d.maxD)))+' m'],
+    ['Ortalama derinlik',avT?Math.round(av.reduce((s,d)=>s+d.avgD*d.min,0)/avT)+' m':'—'],
+    ['Su altında',hm(lg.reduce((s,d)=>s+d.min,0))],['Yüzülen mesafe',Math.round(lg.reduce((s,d)=>s+d.dist,0))+' m'],
+    ['Kullanılan gaz',Math.round(lg.reduce((s,d)=>s+d.gas,0)).toLocaleString('en-US')+' L'],['Bulucu ödülü',money(S.st.earned)],
+    ['Ölçülen tünel',Math.round(surveyed())+' m'],['Tamamlanan görev',Object.keys(S.qd).length+''],['Gazı biten dalış',lg.length-ok.length+'']];
+  const st=el('div','stats');for(const [a,b] of sum){const r=el('div');r.append(el('span','l',a.toLocaleUpperCase('tr-TR')),el('b','',b));st.append(r)}
+  v.append(el('h3','shelf-title','Özet'),st,el('h3','shelf-title','Dalış kayıtları'));
+  if(!lg.length)v.append(el('div','small','Henüz kayıtlı dalış yok.'));
+  else{const t=el('table','log'),h=el('tr'),cols=['#','Ülke','Yer','Gaz','Maks.','Ort.','Süre','Mesafe','Gaz kullanımı','Sonuç'];
+    for(const c of cols)h.append(el('th','',c));t.append(h);
+    for(const d of [...lg].reverse()){const r=el('tr',d.dead?'bad':'');
+      for(const c of [d.no,d.cty?CTY[d.cty].n:'—',d.where,d.mix,Math.round(d.maxD)+' m',d.avgD!=null?Math.round(d.avgD)+' m':'—',Math.round(d.min)+' dk',Math.round(d.dist)+' m',Math.round(d.gas).toLocaleString('en-US')+' L',d.res])r.append(el('td','',c));
+      t.append(r);
+      // Ayrıntı satırı: buluntular, fotoğraflar, görevler (kimin), başarımlar
+      const ch=[['find','Buluntu',d.finds],['photo','Fotoğraf',d.photos],['quest','Görev',(d.quests||[]).map(q=>GIV[q.who].n+' ('+GIV[q.who].r.toLowerCase()+'): '+q.t)],['ach','Başarım',d.ach]].filter(x=>x[2]&&x[2].length);
+      if(ch.length){const dr=el('tr','det'+(d.dead?' bad':'')),td=el('td');td.colSpan=cols.length;
+        for(const [k,l,a] of ch){const g=el('div','chips');g.append(el('span','l',l.toLocaleUpperCase('tr-TR')));for(const x of a)g.append(el('span','chip c-'+k,x));td.append(g)}
+        dr.append(td);t.append(dr);r.classList.add('has-det')}}
+    v.append(t)}
+  renderNews(v);renderAch(v)}
+
+// --- Görünüm ve klavye ---
+function toggle(){S.side=!S.side;if(S.side)place(p.e,p.t);$('mode').textContent=S.side?'Yandan görünüm':'Üstten görünüm'}
+$('tog').onclick=toggle;
+// Duraklatma: dalışta Esc ya da P
+function pauseToggle(){S.pause=!S.pause;for(const k in keys)keys[k]=false;$('pause').style.display=S.pause?'flex':'none'}
+$('resume').onclick=pauseToggle;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+  if((k==='escape'||k==='p')&&S.scr==='dive'&&!S.paused){e.preventDefault();if(!e.repeat)pauseToggle();return}
+  if(S.pause)return;
+  if(k==='tab'||k===' '){if(!S.paused){e.preventDefault();if(!e.repeat)toggle()}return}
+  if(k==='enter'&&S.scr==='title')return show('hub');
+  if(k==='g'&&!S.paused&&!e.repeat)return switchTank();
+  if(k.startsWith('arrow'))e.preventDefault();
+  if(k==='e'&&!S.paused&&atExit())surface(false);keys[k]=true});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+// Test kolaylığı: herhangi bir banka kutusuna 3 sn içinde 5 kez tıklayınca +$50.000
+for(const c of document.querySelectorAll('.till'))c.onclick=()=>{const t=performance.now();c.clicks=(c.clicks||[]).filter(x=>t-x<3000);c.clicks.push(t);
+  if(c.clicks.length>=5){c.clicks=[];S.bank+=50000;toast('Test: +'+money(50000));show(S.scr)}};

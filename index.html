@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mağara dalışı – prototip v0</title>
+<meta name="claude:search" content="Tarayıcıda oynanan mağara dalışı oyunu prototipi. Oyuncu klavyeyle dalgıcı yönetir, gazını takip eder, hazine toplar, yüzeyde ekipman satın alır, kurs dalışlarıyla sertifika kartı kazanır ve altı yuvalı donanımını seçer. Üstten harita ve yandan kesit görünümü arasında tek tuşla geçilir. Koyu renkli, 2D cave diving game prototype.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@400;600;700;800&amp;subset=latin-ext&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="p hud" id="hud-gas">
+  <div class="l">GAZ</div>
+  <div id="tanks"></div>
+  <div id="gasinfo" class="small"></div>
+  <div id="turn" class="small"></div>
+</div>
+<div class="p hud" id="hud-nav">
+  <div class="l">PUSULA</div>
+  <div class="row"><div class="n" id="heading">0°</div><div id="arrow">➤</div></div>
+  <div class="small" id="exitinfo"></div>
+</div>
+<div class="p hud" id="hud-depth"><div class="row"><div><div class="l">DERİNLİK</div><div class="n" id="dep">0 m</div></div><div><div class="l">SÜRE</div><div class="n" id="time">0 dk</div></div><div><div class="l">SU</div><div class="n" id="wt">0°C</div></div></div><div id="heat" class="small"></div></div>
+<div class="p hud" id="hud-money">
+  <div class="l">ÜZERİNDE / BANKA</div><div class="n" id="money">$0 / $0</div>
+  <div id="bag" class="small"></div>
+  <div id="goal" class="small"></div>
+</div>
+<div class="p hud" id="hud-help">
+  <b id="mode">Üstten görünüm</b><br>
+  <span class="dim">WASD / oklar: yüz · Boşluk / Tab: görünüm · Shift: hızlı yüz / DPV · C (basılı): al / fotoğraf · G: tüp değiştir · E: yüzeye çık (girişte) · Esc / P: duraklat</span>
+</div>
+<button id="tog" class="hud">Görünüm değiştir</button>
+<div class="p" id="toast"></div>
+<div class="p hud" id="tip"></div>
+<div id="pause"><div class="box"><h1>Duraklatıldı</h1><p class="dim">Esc ya da P ile devam et.</p><button id="resume">Devam</button></div></div>
+
+<!-- Hikâye sahnesi: görsel roman (js/story.js). Arka plan, iki portre yuvası, diyalog kutusu, gazete -->
+<div id="scene">
+  <canvas id="sceneBg"></canvas>
+  <canvas id="porL" class="por off" width="600" height="720"></canvas>
+  <canvas id="porR" class="por off" width="600" height="720"></canvas>
+  <div id="scbox"><div id="scname"></div><div id="sctext" class="sctext"></div><div id="scnext">▼</div></div>
+  <div id="paper"></div>
+  <button id="scSkip" class="t">Atla ›</button>
+</div>
+
+<!-- Giriş ekranı: kendi illüstrasyonu (oyun sahnesi değil) -->
+<div id="title" class="screen">
+  <svg class="titleart" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="tw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a86b8"/><stop offset=".45" stop-color="#0d3f6e"/><stop offset="1" stop-color="#040b1c"/></linearGradient>
+      <linearGradient id="tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8fbff" stop-opacity=".35"/><stop offset="1" stop-color="#e8fbff" stop-opacity="0"/></linearGradient>
+      <radialGradient id="tg" cx=".5" cy=".62" r=".5"><stop offset="0" stop-color="#7df0ff" stop-opacity=".25"/><stop offset="1" stop-color="#7df0ff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#tw)"/>
+    <g fill="url(#tr)"><polygon points="560,0 640,0 820,900 700,900"/><polygon points="760,0 800,0 960,900 900,900"/><polygon points="980,0 1060,0 1120,900 1010,900"/></g>
+    <ellipse cx="800" cy="560" rx="520" ry="300" fill="url(#tg)"/>
+    <!-- kaya kemeri ve mağara ağzı -->
+    <path d="M0 0 H330 C260 120 250 260 300 400 C340 520 300 700 380 900 H0 Z" fill="#05070c"/>
+    <path d="M1600 0 H1270 C1350 140 1360 280 1300 420 C1250 560 1320 720 1240 900 H1600 Z" fill="#05070c"/>
+    <path d="M0 900 V760 C200 720 330 800 520 780 C700 760 760 820 800 900 Z" fill="#070a12"/>
+    <path d="M1600 900 V740 C1420 700 1300 790 1120 770 C960 755 880 820 840 900 Z" fill="#070a12"/>
+    <path d="M520 900 C560 760 660 700 800 700 C940 700 1040 760 1080 900 Z" fill="#020309"/>
+    <g fill="#05070c"><polygon points="360,0 380,0 372,70"/><polygon points="420,0 446,0 432,110"/><polygon points="1180,0 1206,0 1192,95"/><polygon points="1240,0 1258,0 1250,60"/></g>
+    <!-- yosun -->
+    <g stroke="#1f8f66" stroke-width="6" fill="none" stroke-linecap="round"><path d="M250 790 q-10 -40 6 -80"/><path d="M270 790 q12 -30 -2 -64"/><path d="M1350 770 q-12 -40 4 -78"/><path d="M1372 772 q10 -26 -4 -56"/></g>
+    <!-- kabarcıklar -->
+    <g class="bubbles" fill="none" stroke="#dff6ff" stroke-opacity=".6" stroke-width="3"><circle cx="760" cy="640" r="8"/><circle cx="790" cy="600" r="5"/><circle cx="772" cy="560" r="10"/><circle cx="805" cy="520" r="6"/><circle cx="780" cy="470" r="4"/></g>
+  </svg>
+  <div class="titlebox">
+    <div class="flag" aria-hidden="true"></div>
+    <h1 class="logo">Mağara<br>Dalışı</h1>
+    <p class="motto">Gazın üçte biri içeri, üçte biri dışarı, üçte biri sana.</p>
+    <div class="titlebtns"><button id="start">Başla</button><button id="newGame" class="t">Yeni oyun</button></div>
+    <div class="small">WASD / oklar: yüz · Boşluk / Tab: görünüm · Shift: hızlı yüz / DPV · C (basılı): al · G: tüp değiştir · E: yüzeye çık · Esc / P: duraklat</div>
+  </div>
+</div>
+
+<!-- Kasaba: oyunun merkezi. Giriş ekranından sonra ve her dalıştan sonra buraya dönülür -->
+<div id="hub" class="screen">
+  <div class="box wide">
+    <div class="sign">
+      <div class="flag" aria-hidden="true"></div>
+      <div><h1>Kasaba</h1><div class="l" id="hubSub">Mağara gölünün kıyısı</div></div>
+      <button id="toTravel" class="t logbtn" title="Havalimanı: ülkeler ve uçak bileti"></button>
+      <button id="toLog" class="t logbtn" title="Logbook: dalış kayıtları ve başarımlar"></button>
+      <div class="till"><span class="l">BANKA</span><span class="n bank">$0</span></div>
+    </div>
+    <p id="msg" class="note">Dalacağın mağarayı seç, ekipmanını Mağaza’dan al, kurslarını dalış merkezinde tamamla. Buluntular müzeye teslim edilir, sana bulucu ödülü ödenir. Fiyatlar ve mağara deneme amaçlı örnek değerlerdir.</p>
+    <div id="places"></div>
+    <div class="actions"><button id="toTitle" class="t">← Giriş</button></div>
+  </div>
+</div>
+
+<!-- Mağaralar: dalış yerleri -->
+<div id="levels" class="screen">
+  <div class="box wide">
+    <div class="top">
+      <h1 id="levelsTitle">Mağaralar</h1>
+      <button class="t toHub">← Kasaba</button>
+    </div>
+    <div id="caveList"></div>
+  </div>
+</div>
+
+<!-- Sayfa: dalış merkezi, mağaza, müze, logbook ve dalış hazırlığı aynı çerçeveyi kullanır (S.page) -->
+<div id="page" class="screen">
+  <div class="box wide center">
+    <div class="sign">
+      <canvas id="pageIcon" width="88" height="88"></canvas>
+      <div><h1 id="pageTitle"></h1><div class="l" id="pageSub"></div></div>
+      <div class="till"><span class="l">BANKA</span><span class="n bank">$0</span></div>
+    </div>
+    <div id="view"></div>
+    <div id="mix"></div>
+    <div class="actions">
+      <button id="back" class="t">← Kasaba</button>
+      <button id="dive">Dalışa başla</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/cave.js"></script>
+<script src="js/world.js"></script>
+<script src="js/state.js"></script>
+<script src="js/game.js"></script>
+<script src="js/gear.js"></script>
+<script src="js/center.js"></script>
+<script src="js/save.js"></script>
+<script src="js/story.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
