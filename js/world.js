@@ -43,12 +43,21 @@ const OURS=mk({A:[0,0,3],B:[12,0,40],C:[30,4,70],D:[80,-10,72],E:[120,20,75],F:[
    {e:'CD',t:20,ty:'species',photo:1,v:600,n:'Niphargus amfipodu'}]);
 OURS.temp=OURS.cold=11;
 
-// Tham Khao Mek (Tayland, kurtarma): haritasız, çamurlu, çok kollu. Doğru yol A-B-C-D-E-F-N-O-Q (~590 m); F'de düz devam eden kol (F-G-H) çıkmaz.
-// Çocukların kuru odası O-Q'nun sonunda (Q). Bütün mağara akıntılı işaretli; akıntının gücü ve görüş su seviyesine göre thai.js'de ayarlanır.
-const MEK=mk({A:[0,0,3],B:[60,10,6],C:[130,-5,8],D:[200,20,10],E:[270,0,7],F:[345,30,9],N:[410,-20,8],O:[475,-50,6],Q:[545,-25,4],
-    L:[160,-80,9],M:[225,-125,11],J:[235,95,12],K:[295,155,14],R:[300,-70,8],G:[425,70,9],H:[505,105,10],P:[440,30,7]},
-  [['A','B',2.4,'flow'],['B','C',2.2],['C','D',1.6],['D','E',2.2],['E','F',1.4],['F','N',1.6],['N','O',2],['O','Q',2.2],
-   ['C','L',2],['L','M',1.8],['D','J',2.2],['J','K',2],['E','R',1.8],['F','G',2.2],['G','H',2.2],['N','P',1.6]],[]);
+// Tham Khao Mek (Tayland, kurtarma): haritasız, çamurlu, çok kollu (~770 m doğru yol). Doğru yol önce doğuya (A→E), sonra kuzeye (E→I),
+// sonra batıya (I→P→p1) gider. Tuzaklar: E'de dört yol (doğuya düz devam eden uzun kol ve güney çıkmaz), D'den erken kuzeye sapan çıkmaz,
+// H'den erken batıya sapan çıkmaz, I'de T (doğu kolu çıkmaz), L ve O'dan kuzeye çıkmazlar, P'de T (güney kolu çıkmaz).
+// Küçük sidemount geçişleri (side kilidi) yalnız yan ceplerde: G→g1 ve M→m1 (CCR geçemez; doğru yol onlardan geçmez).
+// Çocuklar su yükseldikçe içeriye çekilir: odalar thai.js'de (TH_ROOMS). Bütün mağara akıntılı işaretli; güç su seviyesine göre.
+const MEK=mk({A:[0,0,3],B:[50,4,6],C:[105,-4,8],D:[160,6,9],E:[215,0,8],F:[218,-55,8],G:[210,-110,7],H:[222,-165,6],I:[215,-220,5],
+    K:[160,-228,5],L:[105,-236,4],M:[50,-230,4],O:[-5,-240,3],P:[-60,-228,3],p1:[-100,-262,2],p2:[-98,-190,3],
+    c1:[118,50,10],c2:[100,100,12],d1:[165,-55,9],d2:[150,-100,10],d3:[115,-130,11],e1:[270,-2,8],e2:[325,8,9],e3:[380,-10,10],
+    s1:[222,55,9],s2:[270,80,10],g1:[262,-118,8],g2:[290,-140,9],h1:[175,-172,7],h2:[150,-150,8],i1:[270,-225,6],i2:[325,-245,7],i3:[370,-225,8],
+    l1:[100,-290,5],l2:[60,-320,6],m1:[48,-180,5],m2:[20,-160,6],o1:[-10,-290,4]},
+  [['A','B',2.4,'flow'],['B','C',2.2],['C','D',2.2],['D','E',1.8],['E','F',1.6],['F','G',2],['G','H',1.5],['H','I',2],
+   ['I','K',1.6],['K','L',2],['L','M',1.5],['M','O',1.8],['O','P',1.6],['P','p1',1.8],['P','p2',1.8],
+   ['C','c1',2.2],['c1','c2',2],['D','d1',2],['d1','d2',2],['d2','d3',1.8],['E','e1',2.4],['e1','e2',2.2],['e2','e3',2],
+   ['E','s1',1.8],['s1','s2',1.6],['G','g1',1,'side'],['g1','g2',1.4],['H','h1',1.8],['h1','h2',1.6],
+   ['I','i1',2],['i1','i2',2],['i2','i3',1.8],['L','l1',1.8],['l1','l2',1.6],['M','m1',1,'side'],['m1','m2',1.4],['O','o1',1.6]],[]);
 MEK.temp=MEK.cold=26;MEK.ent={shape:'ellipse',rx:4,ry:3,a:.2};MEK.vis=.75;MEK.curK=0;
 // Bölümler: her biri ayrı bir mağara, bir ülkeye ait. cave:null olanlar "yakında".
 const CAVES=[
@@ -58,7 +67,7 @@ const CAVES=[
   {id:'yaxchen',cty:'mx',n:'Yax Ch’en',cave:YAXCHEN,info:'~260 m · 3–36 m · 24 °C',d:'“Yeşil kuyu”. Derin bir kurban kuyusu; dipte Maya adakları.'},
   {id:'noire',cty:'fr',n:'Fontaine Noire',cave:NOIRE,info:'~370 m · 3–55 m · 12 °C',d:'Kara kaynak. Ana galeride güçlü akıntı: DPV ile geçilir. Tarih öncesi el izleri.'},
   {id:'ours',cty:'fr',n:'Gouffre de l’Ours',cave:OURS,info:'~200 m · 3–75 m · 11 °C',d:'Ayı kuyusu. Dik bir baca 70 metreye iner: trimix ister.'},
-  {id:'mek',cty:'th',n:'Tham Khao Mek',cave:MEK,info:'Haritasız · ~600 m · 3–14 m · 26 °C',d:'“Bulut Dağı Mağarası”. Çamurlu, uzun ve çok kollu; muson yağmurunda girişten itibaren su altında.',hide:()=>!S.seen.th_done},
+  {id:'mek',cty:'th',n:'Tham Khao Mek',cave:MEK,info:'Haritasız · ~770 m · 2–12 m · 26 °C',d:'“Bulut Dağı Mağarası”. Çamurlu, uzun ve çok kollu; muson yağmurunda girişten itibaren su altında.',hide:()=>!S.seen.th_done},
   {id:'kara',cty:'tr',n:'Karadüden',final:1,info:'Hiç dalınmadı · derinliği bilinmiyor',d:'Dağın eteğindeki kara kuyu. Efsaneye göre dibi yok; girişteki dar ve soğuk bacayı bugüne kadar kimse geçemedi.'}];
 const caveIdx=id=>CAVES.findIndex(c=>c.id===id);
 const ctyOf=cave=>(CAVES.find(c=>c.cave===cave)||{}).cty;

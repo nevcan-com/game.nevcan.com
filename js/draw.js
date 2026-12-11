@@ -301,7 +301,7 @@ function drawSide(){
 // Ölçüm yapılırken hat kendiliğinden çekilir: her tünelde ulaşılan en uzak noktaya kadar. Kalıcı kısım e.sv.
 // Hat üzerinde 12 m'de bir çıkış oku (girişi gösterir), her kolun başında çıkış makarası (kavşak bağlantısı).
 const lineOn=()=>S.train==='survey'||surveyable();
-const lineLen=e=>e.rl?e.len:Math.min( // e.rl: kurtarma hattı (Tayland, arama sonrası)
+const lineLen=e=>e.rl?Math.min(e.len,e.rl):Math.min( // e.rl: kurtarma hattı (Tayland, arama sonrası)
   e.len,lineOn()?Math.max(e.mx||0,e.sv||0):(e.sv||0));
 function reel(x,y){g.fillStyle='#ff8a3d';g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.arc(x,y,6,0,7);g.fill();g.stroke();
   g.fillStyle='#f4f1e6';g.beginPath();g.arc(x,y,2.5,0,7);g.fill();g.strokeStyle=INK;g.beginPath();g.moveTo(x+5,y+3);g.lineTo(x+10,y+8);g.stroke()}
