@@ -1,7 +1,7 @@
 // --- Ana döngü ve başlangıç (en son yüklenir) ---
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  TM+=dt;if(!S.paused&&!S.pause)update(dt);
+  TM+=dt;if(S.cut)cutTick(dt);else if(!S.paused&&!S.pause){if(S.anim)animStep(dt);else update(dt)}
   // Menülerin arkasında oyun sahnesi çizilmez (giriş ekranının kendi illüstrasyonu var)
   if(S.scr!=='dive'){g.fillStyle='#040b1c';g.fillRect(0,0,W,H);requestAnimationFrame(frame);return}
   // Narkoz: sahne hafifçe salınır

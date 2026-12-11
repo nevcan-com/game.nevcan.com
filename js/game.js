@@ -14,7 +14,7 @@ function update(dt){const ox0=p.x,oy0=p.y;
         run=!!keys.shift&&!dpvOn()&&!!(dx||dy),sp=SWIM*KT/60*(CAT[A().fins].spd||1)*(dpvOn()?4:run?2:1)*(1-drag());S.run=run;
   if(S.side){
     let e=p.e,t=p.t+dx*sp*dt;
-    if(t>e.len){const q=next(e);if(q&&ok(q)){t-=e.len;e=q}else{t=e.len;if(q&&dx)toast(LK[q.lock]+' gerekli')}}
+    if(t>e.len){const q=next(e);if(q&&ok(q)){t-=e.len;e=q}else{t=e.len;if(q&&dx){toast(LK[q.lock]+' gerekli');note('lk'+q.i,q.a+'–'+q.b+' kolu: '+LK[q.lock].toLowerCase()+' gerekli, geçemedim')}}}
     if(t<0){if(e.par){e=e.par;t+=e.len}else t=0}
     place(e,t);p.v+=dy*1*dt;
     if(dx){p.hx=e.ux*dx;p.hy=e.uy*dx}
@@ -45,24 +45,25 @@ function update(dt){const ox0=p.x,oy0=p.y;
   // Gaz: yalnızca nefes alınan tüpten (S.cur) tüketilir. Tüp biterse OUT_SEC saniyelik geri sayım başlar.
   const T=S.tanks[S.cur];
   if(T.gas>0){T.gas-=scr()*(depth()/10+1)*KT/60*dt*(run?2.5:1)*(1+drag())*shiver();
-    if(T.gas<=0){T.gas=0;S.out=OUT_SEC;toast(T.n+' boşaldı! G ile gazı olan tüpe geç')}}
+    if(T.gas<=0){T.gas=0;S.out=OUT_SEC;toast(T.n+' boşaldı! G ile gazı olan tüpe geç');note('out'+T.n,T.n+' tamamen boşaldı')}}
   else if(S.out==null)S.out=OUT_SEC;
   // Isı kaybı (kurslarda yok). Soğuk kola girerken uyar.
   if(!S.train){if(p.e.cold!==S.inCold){S.inCold=p.e.cold;if(p.e.cold)toast('Soğuk su: '+waterT(p.e,depth())+' °C')}
     else if(p.e.temp!=null&&p.e.temp!==S.lt){S.lt=p.e.temp;toast('Su: '+waterT(p.e,depth())+' °C')}const h0=S.heat;S.heat-=heatLoss(waterT(p.e,depth()))*KT/60*dt;
-    if(h0>=50&&S.heat<50)toast('Üşüyorsun: titreme gaz tüketimini artırıyor');
-    if(h0>=25&&S.heat<25)toast('Çok üşüdün: yüzeye dön!');
+    if(h0>=50&&S.heat<50){toast('Üşüyorsun: titreme gaz tüketimini artırıyor');note('cold','Üşüdüm: '+suitTxt()+', '+waterT(p.e,depth())+' °C su')}
+    if(h0>=25&&S.heat<25){toast('Çok üşüdün: yüzeye dön!');note('cold','Çok üşüdüm, titreyerek çıktım: '+suitTxt()+', '+waterT(p.e,depth())+' °C su')}
     if(S.heat<=0){S.heat=0;return surface(true,'Hipotermi: vücut ısın tehlikeli düştü.')}}
   // Oksijen toksisitesi şimdilik yok (kullanıcı kararı): MOD aşılınca yalnızca bilgisayar uyarır.
   S.time+=dt;S.dive.maxD=Math.max(S.dive.maxD,depth());S.dive.dsum+=depth()*dt; // ortalama derinlik: derinlik×zaman
   S.dive.dist+=S.side?Math.abs(p.e.d0+p.t-S.dive.s):Math.hypot(p.x-ox0,p.y-oy0);S.dive.s=p.e.d0+p.t; // logbook: yüzülen mesafe
+  diveNotes(dt);
   if(S.timed){S.tl-=dt;if(S.tl<=0)return surface(true,'Süre doldu.')}
   if(S.out!=null){S.out-=dt;if(S.out<=0)return surface(true,'Gazın bitti.')}}
 // G: sıradaki gazı olan tüpe geç. Boş tüpe geçilmez.
 // Alınabilir mi: true ya da engelin açıklaması (ekranda gösterilir)
 function canTake(it){if(it.resc||it.fn)return true;if(it.photo&&!own.cam)return 'Fotoğraf için kamera gerekli';if(it.photo&&S.hand!=='cam')return 'Kamerayı eline al ('+(handSlots().indexOf('cam')+1||'slotta değil')+')';
   const sz=size(it);if(S.load+sz>bagCap())return 'Çanta dolu: '+sz+' birim sığmıyor · '+S.load+'/'+bagCap();return true}
-function take(it){if(it.fn)return it.fn(it);if(it.resc)return rsGive(it);const c=canTake(it);if(c!==true){toast(it.n+': '+c);sfx('deny');return}
+function take(it){if(it.fn)return it.fn(it);if(it.resc)return rsGive(it);const c=canTake(it);if(c!==true){toast(it.n+': '+c);sfx('deny');if(c.startsWith('Çanta dolu'))note('bag','Çanta doldu: '+it.n+' mağarada kaldı');return}
   it.got=it.dv=true;S.load+=size(it);S.carry+=it.v||0;if(!S.train&&!it.goal)(S.dive.found[it.n]=(S.dive.found[it.n]||0)+1);
   sfx(it.photo?'photo':it.ty==='buoy'?'buoy':it.ty==='sample'?'sample':it.ty==='coin'||it.ty==='gem'?'coin':'item');
   const left=items.filter(q=>q.goal&&!q.got).length;
@@ -84,7 +85,7 @@ function siltUpdate(dt,mv){const e=p.e,k=e.silt||0;
   for(const c of S.silt)c.a-=dt/SILT_FALL;S.silt=S.silt.filter(c=>c.a>0);
   let s=0;for(const c of S.silt)s+=c.a*Math.max(0,1-Math.hypot(c.x-p.x,c.y-p.y)/SILT_R);
   const was=S.sk;S.sk=Math.min(1,s);
-  if(S.sk>.6&&was<=.6)toast('Silt-out! Tortu kalktı, görüş sıfıra yakın. Hattı bul, yavaş ve sakin ol.')}
+  if(S.sk>.6&&was<=.6){toast('Silt-out! Tortu kalktı, görüş sıfıra yakın. Hattı bul, yavaş ve sakin ol.');note('silt'+e.i,e.a+'–'+e.b+' kolunda silt kalktı: görüş 2 m’ye düştü')}}
 // Hat çekme (mx: bu tünelde hattın ulaştığı en uzak nokta). Yalnız makara eldeyken ve hat kesintisizse uzar:
 // tünelin başına hat gelmiş olmalı (kök tünel ya da önceki tünel sonuna kadar hatlı) ve dalgıç hattın ucunda olmalı.
 // Devam koluna geçilince önceki tünel sonuna kadar hatlı sayılır (kavşağı kestirme dönünce son metreler kaçmasın); sona <1 m kalınca da tamam.
@@ -99,9 +100,9 @@ function lay(){const e=p.e;
     if(e.mx&&e.len-e.mx<SV_SNAP&&e.len-e.mx<=left())e.mx=e.len;
     const used=(e.mx||0)+(pe&&pe!==e?pe.mx||0:0)-m0;
     if(!S.train&&used>0){S.line=Math.max(0,S.line-used);
-      if(S.line<.01){S.line=0;S.hand=null;toast('Makaradaki hat bitti. Yeni makara Mağaza’da.');handHUD()}
+      if(S.line<.01){S.line=0;S.hand=null;toast('Makaradaki hat bitti. Yeni makara Mağaza’da.');note('reel','Makaradaki hat bitti, ölçüm yarım kaldı');handHUD()}
       else if(Math.floor(S.line)!==S.lh){S.lh=Math.floor(S.line);handHUD()}}
-    if(cut&&!S.lcut)toast('Hat kopuk: makarayı hattın ucuna bağlamalısın. Hattın ucuna dön.');S.lcut=cut}
+    if(cut&&!S.lcut){toast('Hat kopuk: makarayı hattın ucuna bağlamalısın. Hattın ucuna dön.');note('lcut','Hat koptu: makarayı hattın ucuna bağlamam gerekti')}S.lcut=cut}
   else S.lcut=false;
   S.pe=e}
 // Ölçümü tamamla: ölçülmüş bir kolu olan tünel sonuna kadar ölçülmüştür; sonuna SV_SNAP'ten az kalan tünel de tamam sayılır (eski kayıtlar için de).
@@ -109,7 +110,7 @@ function svFix(E){for(const e of E){if(!e.sv)continue;if(e.len-e.sv<SV_SNAP)e.sv
   const inc=E.filter(q=>q.b===e.a);if(inc.length===1&&(inc[0].sv||0)<inc[0].len)inc[0].sv=inc[0].len}} // birleşen dallarda hangi koldan gelindiği belli değil: dokunma
 const newMeters=()=>E.reduce((s,e)=>s+Math.max(0,(e.mx||0)-(e.sv||0)),0);
 function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))return; // kurtarma başarısız: rescue.js ekranı açar
-  S.paused=true;S.out=S.ox=null;S.dive.course=S.train;let m,qs=[],sm=0;const a0=achHave();
+  S.paused=true;S.out=S.ox=null;S.dive.course=S.train;let m,qs=[],sm=0;const a0=achHave(),x0=kp();
   // logbook için bu dalışın buluntu ve fotoğrafları (gaz biterse buluntular mağarada kalır, kaydedilmez)
   const dv=!S.train&&!dead?items.filter(it=>it.dv&&it.got&&!it.goal):[],cnt=a=>Object.entries(a.reduce((o,it)=>(o[it.n]=(o[it.n]||0)+1,o),{})).map(([n,k])=>k>1?n+' ×'+k:n);
   if(S.train){const k=S.train,done=!dead&&items.filter(it=>it.goal).every(it=>it.got);S.dive.ok=done;
@@ -118,7 +119,7 @@ function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))r
     else if(done){cert[k]=1;S.tab='courses';if(k==='survey')S.line+=200; // kurs makarası
       m='Sertifika kazandın: '+TR[k].n+'. Kartın dalış merkezinde açıldı. '+({side:'Sidemount takımını artık Mağaza’dan alabilirsin.',
         nitrox:'Dalış merkezinde artık Nitrox 32 dolumu seçebilirsin.',
-        tech1:'İlk stage tüpünü alabilir, Trimix 18/45 dolumu seçebilirsin.',tech2:'İkinci stage tüpünü alabilir, Trimix 12/65 dolumu seçebilirsin.',tech3:'Trimix 10/90 dolumu seçebilirsin: 100 metrenin altı.',
+        tech1:'Çiftli tüpü Mağaza’dan alabilir, Trimix 18/45 dolumu seçebilirsin.',tech2:'İlk stage tüpünü alabilir, Trimix 12/65 dolumu seçebilirsin.',tech3:'İkinci stage tüpünü alabilir, Trimix 10/90 dolumu seçebilirsin: 100 metrenin altı.',
         dpv:'DPV’yi artık Mağaza’dan alabilirsin.',ccr:'CCR’yi artık Mağaza’dan alabilirsin.',
         survey:'Pusula takılıyken ve makara elindeyken döşediğin her yeni metre için ölçüm ödülü alırsın. Kurs makarası: 200 m hat; yenisi Mağaza’da.'})[k]}
     else m=(dead?why:'Hedefe ulaşmadan çıktın.')+' Kursu dalış merkezinden ücretsiz tekrar deneyebilirsin.';
@@ -133,23 +134,23 @@ function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))r
     const st=S.st;st.dives++;st.maxD=Math.max(st.maxD,S.dive.maxD);st.earned+=S.carry+pay;
     for(const k in S.dive.found)st.found[k]=(st.found[k]||0)+S.dive.found[k];
     m='Yüzeye çıktın.'+(S.carry?' Buluntular müzeye teslim edildi, bulucu ödülü: +'+money(S.carry)+'.':'')+(sm?' Ölçüm: '+sm+' m yeni tünel, +'+money(pay)+'.':'');
-    qs=qSurface();if(qs.length)m+=' Görev: '+qs.map(q=>GIV[q.who].n+': “'+q.t+'” tamam, +'+money(q.r)).join(' · ')+'.'}
+    qs=qSurface();if(qs.length)m+=' Görev: '+qs.map(q=>GIV[q.who].n+': “'+q.t+'” tamam').join(' · ')+'.'}
   const rr=dead?null:rsEnd(dead);if(rr)m+=rsMsg(rr);const tr=dead||S.train?null:thEnd();if(tr)m+=tr.msg;
   logDive(dead,why,{rs:rr,th:tr&&tr.log,finds:cnt(dv.filter(it=>!it.photo)),photos:cnt(dv.filter(it=>it.photo)),quests:qs.map(q=>({who:q.who,t:q.t,id:q.id})),sv:sm});
-  const L=S.log[S.log.length-1];L.ach=achHave().filter(n=>!a0.includes(n)); // bu dalışta kazanılan başarımlar
+  const L=S.log[S.log.length-1];L.ach=achHave().filter(n=>!a0.includes(n));L.xp=kp()-x0; // bu dalışta kazanılan başarımlar ve katkı puanı
   S.carry=0;S.load=0;$('msg').textContent=m;storySurface(L);show('hub')}
 // Logbook kaydı: her dalış (kurslar dahil) bir satır
 function logDive(dead,why,x){const d=S.dive;
   S.log.push({...x,avgD:S.time?d.dsum/S.time:0,no:S.log.length+1,where:d.course?crs(d.course).n+(d.course==='trial'?'':' kursu'):CAVES[S.cave].n,cty:d.course?null:CAVES[S.cave].cty,course:!!d.course,ck:d.course||null,mix:d.mix,maxD:d.maxD,
-    min:S.time*KT/60,dist:d.dist,gas:S.tanks.reduce((s,t)=>s+t.cap-t.gas,0),dead,res:dead?why.replace(/\.$/,''):d.course?(d.ok?(d.course==='trial'?'Tamamlandı':'Sertifika'):'Hedef tamamlanmadı'):'Yüzeye çıktı'})}
+    min:S.time*KT/60,dist:d.dist,gear:d.gear,notes:(d.notes||[]).map(n=>n.t),gas:S.tanks.reduce((s,t)=>s+t.cap-t.gas,0),dead,res:dead?why.replace(/\.$/,''):d.course?(d.ok?(d.course==='trial'?'Tamamlandı':'Sertifika'):'Hedef tamamlanmadı'):'Yüzeye çıktı'})}
 // Dalış başında tüpler: ana tüp (ya da CCR), sidemount'ta iki bağımsız yan tüp; takılı her stage ayrı tüp. Her biri 220 bar
 function begin(){place(E[0],0);p.v=0;p.hx=1;p.hy=0;const a=A();
   const back=a.tank==='side'?[{n:'Sağ tüp',cap:TANK},{n:'Sol tüp',cap:TANK}]:[{n:a.tank==='ccr'?'CCR':'Ana tüp',cap:TANK*CAT[a.tank].cap}];
   S.tanks=[...back,...STS.filter(s=>a[s]).map((s,i)=>({n:'Stage '+(i+1),cap:TANK*.5}))];
-  for(const t of S.tanks)t.gas=t.cap;S.cur=0;S.out=S.ox=null;S.dive={maxD:0,dsum:0,found:{},dist:0,s:0,mix:(a.tank==='ccr'?'CCR · ':'')+mixOf().n};
+  for(const t of S.tanks)t.gas=t.cap;S.cur=0;S.out=S.ox=null;S.dive={maxD:0,dsum:0,found:{},dist:0,s:0,mix:(a.tank==='ccr'?'CCR · ':'')+mixOf().n,notes:[],fl:{},minBar:220,gear:gearList()};
   S.hand=S.train?(S.train==='dpv'?'dpv':S.train==='survey'?'reel':null):handSlots()[0];S.pe=null;S.silt=[];S.sk=0;S.lt=null;handHUD();seeReset();
   for(const it of items)it.dv=false;S.time=0;S.load=0;S.full=null;S.heat=100;S.inCold=false;S.paused=false;show('dive');hudTanks();
-  S.pause=false;S.hold=0;S.near=null;$('goal').textContent=S.train?'Kurs: '+crs(S.train).goal:'';storyBegin()}
+  S.pause=false;S.hold=0;S.near=null;$('goal').textContent=S.train?'Kurs: '+crs(S.train).goal:'';animStart('in');cutStart('in');storyBegin()}
 function train(k){const c=crs(k);S.train=k;S.TL={...L,...c.load};S.timed=!!c.tl;S.tl=c.tl||0;use(c.cave());begin();toast(c.goal)}
 // Dalış başı: önceki dalışın rastgele eşyaları silinir, ülkeye özgü 4 rastgele buluntu ve açık görevlerin eşyaları konur
 function spawn(){CAVE.items=items=CAVE.items.filter(it=>!it.rnd);const R=CTY[CAVES[S.cave].cty].rnd;
@@ -166,17 +167,46 @@ $('dive').onclick=()=>{const c=fillCost(S.mix);
 
 // --- Görüş belleği ---
 // Dalgıç yalnız fenerin aydınlattığını görür; gördüğü yeri hatırlar (karanlıkta loş), hiç görmediği yer simsiyah.
-// e.kv: tünel boyunca görülen aralıklar [[a,b],...] (m, sıralı, birleşik; sürekli: kenar adım adım zıplamaz). Işık tünel içinde yol boyunca LR*SEE_K kadar yayılır, kayadan geçmez.
+// e.kv: tünel boyunca görülen aralıklar [[a,b],...] (m, sıralı, birleşik; sürekli: kenar adım adım zıplamaz). Işık tünel içinde yol boyunca yayılır, kayadan geçmez.
+// Bellek LR*SEE_K'ya kadar (fenerin tam aydınlık çekirdeği). e.cl: şu an ışığın ulaştığı aralıklar (LR*LIT_K); çizimde fenerin dairesel ışığıyla kırpılır (draw.js fogLit).
 // Her dalışta sıfırlanır; önceki dalışlardan kalan hat (e.sv, Tayland'da e.rl) bilinen yer sayılır.
-const SEE_K=1.15;
-function seeMark(e,a,b){a=Math.max(0,a);b=Math.min(e.len,b);if(b<=a)return;const v=e.kv||(e.kv=[]),out=[];
+const SEE_K=.95,LIT_K=1.7;
+function seeMark(e,a,b,key='kv'){a=Math.max(0,a);b=Math.min(e.len,b);if(b<=a)return;const v=e[key]||[],out=[];
   for(const r of v){if(r[1]<a-.01||r[0]>b+.01)out.push(r);else{a=Math.min(a,r[0]);b=Math.max(b,r[1])}}
-  out.push([a,b]);out.sort((x,y)=>x[0]-y[0]);e.kv=out}
-function seeReset(){for(const e of E){e.kv=null;const k=Math.max(e.sv||0,e.rl||0);if(k>0)seeMark(e,0,k)}see()}
-function seeNode(n,rem,from){if(rem<=0)return;for(const q of E){if(q===from)continue;
-  if(q.a===n){seeMark(q,0,rem);if(rem>q.len)seeNode(q.b,rem-q.len,q)}
-  else if(q.b===n){seeMark(q,q.len-rem,q.len);if(rem>q.len)seeNode(q.a,rem-q.len,q)}}}
-function see(){const R=LR()*SEE_K,e=p.e,t=p.t;seeMark(e,t-R,t+R);
-  if(t+R>e.len)seeNode(e.b,R-(e.len-t),e);if(t-R<0)seeNode(e.a,R-t,e)}
+  out.push([a,b]);out.sort((x,y)=>x[0]-y[0]);e[key]=out}
+function seeReset(){for(const e of E){e.kv=e.cl=null;const k=Math.max(e.sv||0,e.rl||0);if(k>0)seeMark(e,0,k)}see()}
+// best: düğüm başına ulaşılan en büyük kalan menzil; birleşen kollardaki döngülerde aynı yolu tekrar gezmez
+function seeNode(n,rem,from,key,best){if(rem<=0||(best[n]||0)>=rem)return;best[n]=rem;for(const q of E){if(q===from)continue;
+  if(q.a===n){seeMark(q,0,rem,key);if(rem>q.len)seeNode(q.b,rem-q.len,q,key,best)}
+  else if(q.b===n){seeMark(q,q.len-rem,q.len,key);if(rem>q.len)seeNode(q.a,rem-q.len,q,key,best)}}}
+function seeFrom(R,key){const e=p.e,t=p.t,best={};seeMark(e,t-R,t+R,key);
+  if(t+R>e.len)seeNode(e.b,R-(e.len-t),e,key,best);if(t-R<0)seeNode(e.a,R-t,e,key,best)}
+function see(){for(const e of E)e.cl=null;seeFrom(LR()*LIT_K,'cl');seeFrom(LR()*SEE_K,'kv')}
 const seeRuns=e=>e.kv||[]; // görülen parçalar [a,b] (m)
-const known=e=>!!(e.kv&&e.kv.length);
+const known=e=>!!(e.kv&&e.kv.length||e.cl&&e.cl.length);
+
+// --- Suya giriş ve sudan çıkış ---
+// Giriş: dalgıç kıyıdan dev adımla suya atlar, su sıçrar, dikey duruştan yatay trime dönerek başlangıç derinliğine iner.
+// Çıkış (girişte E): yüzeye yükselir, dikleşir, sıçrayıp kıyıya çıkar ve kaybolur; sonra dalış biter (surface).
+// Animasyon sürerken kontrol yok. Çizim draw.js diverFx / animFx.
+const ANIM_D={in:1.9,out:1.7},ANIM_SP={in:.36,out:.5}; // süre (sn) ve suyun sıçradığı an (oran)
+function animStart(k){S.anim={k,t:0,sp:false};for(const q in keys)keys[q]=false;S.mv=false}
+function animStep(dt){const a=S.anim;a.t+=dt;const u=a.t/ANIM_D[a.k];
+  if(!a.sp&&u>=ANIM_SP[a.k]){a.sp=a.t;sfx('splash');const s0=p.e.d0+p.t;
+    for(let i=0;i<16;i++)BUB.push({x:p.x+(Math.random()-.5)*2,y:p.y+(Math.random()-.5)*2,s:s0+(Math.random()-.5)*1.6,z:Math.random()*1.4,a:Math.random()*.5})}
+  for(const b of BUB)b.a+=dt;BUB=BUB.filter(b=>b.a<2);
+  if(u>=1){S.anim=null;if(a.k==='out')cutStart('out',()=>surface(false))}}
+
+// --- Dalış notları (logbook): bu dalışta yaşanan sorunlar ve kullanılan ekipman ---
+// note(anahtar, metin): her olay bir kez yazılır; aynı anahtar gelirse metin güncellenir (ör. en düşük basınç). Kurslarda not tutulmaz.
+function note(key,txt){const n=S.dive&&S.dive.notes;if(!n||S.train)return;const o=n.find(x=>x.k===key);if(o)o.t=txt;else n.push({k:key,t:txt})}
+const suitTxt=()=>{const a=A();return (a.suit?CAT[a.suit].n:'elbisesiz')+(a.hood?' ve başlık':', başlıksız')};
+function gearList(){const a=A(),g=[CAT[a.tank].n],ns=nStage(a);if(ns)g.push(ns>1?ns+' stage':'Stage');g.push(a.suit?CAT[a.suit].n:'Elbisesiz');if(a.hood)g.push('Başlık');
+  g.push(CAT[a.light].n,CAT[a.fins].n);if(a.comp)g.push(CAT[a.comp].n);
+  for(const k of handSlots())if(k)g.push(HANDN[k]);if(own.compass)g.push('Pusula');if(own.bag2)g.push(CAT.bag2.n);else if(own.bag1)g.push(CAT.bag1.n);return g}
+// Her karede: sırt gazı rezervin (1/3, 73 bar) altına inerse, narkoz, güçlü akıntıyla uzun süre boğuşma
+function diveNotes(dt){if(S.train)return;const d=S.dive;
+  for(const t of S.tanks){if(t.n.startsWith('Stage'))continue;const b=t.gas/t.cap*220;if(b<73&&b<d.minBar-1){d.minBar=b;
+    note('res',(({single:'Tek tüple',twin:'Çiftli tüple',ccr:'CCR’de'})[A().tank]||t.n+'te')+' rezervin altına düştüm (en düşük '+Math.max(0,Math.round(b))+' bar)')}}
+  if(narc()>.35)note('narc',Math.round(depth())+' m’de narkoz hissettim ('+d.mix+')');
+  if(p.e.flow>=1&&S.mv){d.fl[p.e.i]=(d.fl[p.e.i]||0)+dt;if(d.fl[p.e.i]>20)note('cur'+p.e.i,p.e.a+'–'+p.e.b+' kolunda güçlü akıntı: ilerlemek zorlaştı')}}

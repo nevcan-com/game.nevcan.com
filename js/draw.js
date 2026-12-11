@@ -20,41 +20,85 @@ function wgrad(c,e,x0,y0,x1,y1){const gr=c.createLinearGradient(x0,y0,x1,y1);
 const wcol=e=>dcol((e.A[2]+e.B[2])/2,e.cold);
 const wall=e=>e.cold?'#d6f6ff':BLUE;
 function rock(){g.fillStyle=ROCK;g.fillRect(0,0,W,H)}
-// Tünelin içi: tek renk tonlarında köşeli kaya yüzeyleri, iki katman halinde ve kameradan yavaş kayarak derinlik verir
-function facets(c,cx,cy,k){
-  for(const [cell,par,al] of [[4.5,.55,1],[1.7,.8,.6]]){
-    const ox=cx*par,oy=cy*par,i0=Math.floor((ox-W/2/k)/cell)-1,i1=Math.floor((ox+W/2/k)/cell)+1,j0=Math.floor((oy-H/2/k)/cell)-1,j1=Math.floor((oy+H/2/k)/cell)+1,
-      P=(a,b)=>[W/2+((a+rnd(a,b+cell)*.8)*cell-ox)*k,H/2+((b+rnd(a+cell,b)*.8)*cell-oy)*k];
-    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const q=[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)];
-      for(let t=0;t<2;t++){const tone=rnd(i*2+t+cell,j*3),col=tone<.3?'rgba(0,0,0,'+.36*al+')':tone<.55?'rgba(0,0,0,'+.18*al+')':tone<.8?0:'rgba(255,255,255,'+.1*al+')';
-        if(!col)continue;c.fillStyle=col;c.beginPath();c.moveTo(q[0][0],q[0][1]);c.lineTo(q[t+1][0],q[t+1][1]);c.lineTo(q[t+2][0],q[t+2][1]);c.fill()}}}}
+// --- Kaya dokusu ---
+// Bir kez üretilen, kenarları birbirine uyan 512 px dokular (dünyaya sabit kayar). 0: kireçtaşı duvar (lekeler, katman çizgileri,
+// akıntı oyukları/scallop, çatlaklar, tane). 1: taban (tortu lekeleri, çakıl, ince tane). Renk alttaki derinlik gradyanından gelir.
+const TEX=512,TEXC=[null,null];
+function makeTex(kind){const cv=document.createElement('canvas');cv.width=cv.height=TEX;const c=cv.getContext('2d');
+  let sd=kind?99991:12345;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const wrap=(f)=>{for(const dx of [-TEX,0,TEX])for(const dy of [-TEX,0,TEX]){c.save();c.translate(dx,dy);f();c.restore()}};
+  const blot=(x,y,r,col)=>wrap(()=>{const gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,7);c.fill()});
+  if(!kind){
+    for(let i=0;i<60;i++)blot(R()*TEX,R()*TEX,25+R()*80,R()<.55?'rgba(0,0,0,.26)':'rgba(255,255,255,.13)');
+    for(let i=0;i<5;i++){const y0=R()*TEX,am=4+R()*8,ph=R()*7,fr=1+Math.floor(R()*3); // katman (strata) çizgileri
+      wrap(()=>{c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=2;c.beginPath();for(let x=0;x<=TEX;x+=8)c.lineTo(x,y0+Math.sin(x/TEX*Math.PI*2*fr+ph)*am);c.stroke();
+        c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=1.5;c.beginPath();for(let x=0;x<=TEX;x+=8)c.lineTo(x,y0+3+Math.sin(x/TEX*Math.PI*2*fr+ph)*am);c.stroke()})}
+    for(let i=0;i<120;i++){const x=R()*TEX,y=R()*TEX,r=6+R()*12,an=R()*.8-.4; // scallop: suyun oyduğu kaşık biçimli çukurlar
+      wrap(()=>{c.save();c.translate(x,y);c.rotate(an);c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(0,0,r,r*.62,0,0,7);c.fill();
+        c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=1.4;c.beginPath();c.ellipse(0,0,r,r*.62,0,.15,Math.PI-.15);c.stroke();c.restore()})}
+    for(let i=0;i<16;i++){let x=R()*TEX,y=R()*TEX,an=R()*7;const pts=[[x,y]];for(let j=0;j<8;j++){an+=(R()-.5)*1.3;const l=8+R()*18;x+=Math.cos(an)*l;y+=Math.sin(an)*l;pts.push([x,y])}
+      wrap(()=>{for(const [col,o,w] of [['rgba(255,255,255,.12)',1.5,1.2],['rgba(0,0,0,.42)',0,1.6]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(const [px,py] of pts)c.lineTo(px+o,py+o);c.stroke()}})}
+    for(let i=0;i<4000;i++){c.fillStyle=R()<.5?'rgba(0,0,0,.16)':'rgba(255,255,255,.1)';const z=1+R()*1.6;c.fillRect(R()*TEX,R()*TEX,z,z)}}
+  else{
+    for(let i=0;i<50;i++)blot(R()*TEX,R()*TEX,30+R()*90,R()<.5?'rgba(0,0,0,.2)':'rgba(255,240,210,.1)');
+    for(let i=0;i<70;i++){const x=R()*TEX,y=R()*TEX,rx=2+R()*6,ry=rx*(.6+R()*.3),an=R()*3; // çakıl: gölge + açık üst
+      wrap(()=>{c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+1.5,y+2,rx,ry,an,0,7);c.fill();c.fillStyle='rgba(255,250,235,.16)';c.beginPath();c.ellipse(x,y,rx,ry,an,0,7);c.fill()})}
+    for(let i=0;i<5000;i++){c.fillStyle=R()<.5?'rgba(0,0,0,.14)':'rgba(255,245,220,.09)';c.fillRect(R()*TEX,R()*TEX,1.3,1.3)}}
+  return cv}
+function texFill(c,kind,ox,oy,al){const pt=c.createPattern(TEXC[kind]||(TEXC[kind]=makeTex(kind)),'repeat');
+  pt.setTransform(new DOMMatrix([1,0,0,1,Math.round(ox),Math.round(oy)]));c.globalAlpha=al;c.fillStyle=pt;c.fillRect(0,0,W,H);c.globalAlpha=1}
+// Duvar pürüzü (m, + dışa doğru): iki ölçekli yumuşak gürültü. sg: duvar (üstten ±1, yandan ±2). Tünel uçlarında 0: kavşaklar düzgün birleşir.
+function wob(e,t,sg){const sm=(sc,sd)=>{const a=t/sc,i=Math.floor(a),f=a-i,u=f*f*(3-2*f);return rnd(e.i*13+sd,i)*(1-u)+rnd(e.i*13+sd,i+1)*u-.5};
+  const amp=Math.min(.55,.12*e.r+.12),end=Math.min(1,Math.min(t,e.len-t)/1.5);return (sm(2.6,sg*5)*1.5+sm(.8,sg*7+3)*.5)*amp*end}
+// Üstten görünümde pürüzlü tünel çokgeni (ext: duvardan dışa ek, wk: pürüz çarpanı) ve iki uçta düğüm dairesi
+function tubeTop(c,e,X,Y,ext,wk){const n=Math.max(2,Math.ceil(e.len/.5)),nx=-e.uy,ny=e.ux,P=(t,sg)=>{const o=(e.r+ext+wob(e,t,sg)*wk)*sg;return [X(e.A[0]+e.ux*t+nx*o),Y(e.A[1]+e.uy*t+ny*o)]};
+  c.beginPath();for(let i=0;i<=n;i++)c.lineTo(...P(e.len*i/n,1));for(let i=n;i>=0;i--)c.lineTo(...P(e.len*i/n,-1));c.closePath();c.fill();
+  const r=(e.r+ext)*30;for(const N of [e.A,e.B]){c.beginPath();c.arc(X(N[0]),Y(N[1]),r,0,7);c.fill()}}
+// ekranda mı (m: kenar payı, px)
+const onScr=(e,X,Y,m)=>Math.max(X(e.A[0]),X(e.B[0]))>-m&&Math.min(X(e.A[0]),X(e.B[0]))<W+m&&Math.max(Y(e.A[1]),Y(e.B[1]))>-m&&Math.min(Y(e.A[1]),Y(e.B[1]))<H+m;
+// Yandan görünümde tavan (sg -1) ve taban (sg +1) derinliği
+const wallZ=(q,t,sg)=>zc(q,t)+sg*(q.r+wob(q,t,sg*2));
 // Girişe yakınken gün ışığı: 0 (mağara içi) .. 1 (giriş ağzı)
 const daylight=()=>Math.max(0,1-Math.hypot(p.x,p.y)/14);
-function lamp(k){const R=LR()*k,gr=g.createRadialGradient(W/2,H/2,R*.75,W/2,H/2,R*1.3);
-  gr.addColorStop(0,'rgba(2,4,10,0)');gr.addColorStop(1,'rgba(2,4,10,'+Math.min(.95,.8*(1-daylight())+.15*Math.min(1,depth()/80))+')');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  const gl=g.createRadialGradient(W/2,H/2,0,W/2,H/2,R);gl.addColorStop(0,'rgba(190,235,255,.16)');gl.addColorStop(1,'rgba(190,235,255,0)');
-  g.globalCompositeOperation='lighter';g.fillStyle=gl;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';silt(k)}
-// Görüş maskesi: hiç görülmemiş yer simsiyah (game.js see()). Görülen parçalar, kaya bandıyla birlikte açılır.
-// Giriş çevresi gün ışığıyla açık. Maske lamp()'tan önce çizilir: görülen ama ışıksız yer loş kalır.
+// Fenerin dairesel ışığı: merkez dalgıcın biraz önünde (bakış yönünde LR*LAMP_F), R*.75'e kadar tam, R*1.3'te karanlık.
+// ex: karartılmayacak dış ortamı (kara, gökyüzü, giriş havuzu) yola ekler (evenodd ile kırpılır).
+const LAMP_F=.25;
+function lampC(k,dx,dy){const R=LR()*k*LAMP_F,l=Math.hypot(dx,dy)||1;return [W/2+dx/l*R,H/2+dy/l*R]}
+// yumuşak düşüş (smoothstep): [konum, ışık]
+const EASE=[[0,1],[.2,.9],[.4,.68],[.6,.38],[.8,.12],[1,0]];
+function lamp(k,lc,ex){const R=LR()*k,[cx,cy]=lc,gr=g.createRadialGradient(cx,cy,R*.7,cx,cy,R*1.4);g.save();
+  if(ex){g.beginPath();g.rect(0,0,W,H);ex();g.clip('evenodd')}
+  const dk=Math.min(.95,.8*(1-daylight())+.15*Math.min(1,depth()/80));for(const [t,v] of EASE)gr.addColorStop(t,'rgba(2,4,10,'+dk*(1-v)+')');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const gl=g.createRadialGradient(cx,cy,0,cx,cy,R);gl.addColorStop(0,'rgba(190,235,255,.16)');gl.addColorStop(1,'rgba(190,235,255,0)');
+  g.globalCompositeOperation='lighter';g.fillStyle=gl;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';silt(k);g.restore()}
+// Görüş maskesi: hiç görülmemiş yer simsiyah (game.js see()). Görülen parçalar (bellek) kaya bandıyla birlikte açılır;
+// fenerin şu an ulaştığı yer, fener ışığıyla aynı dairesel geçişle açılır (fogLit). Giriş çevresi gün ışığıyla açık.
+// Maske lamp()'tan önce çizilir: görülen ama ışıksız yer loş kalır.
 function fogBegin(){mg.globalCompositeOperation='source-over';mg.clearRect(0,0,W,H);mg.fillStyle=ROCK;mg.fillRect(0,0,W,H);mg.globalCompositeOperation='destination-out';mg.fillStyle=mg.strokeStyle='#000'}
-const FOG_F=2; // görülen yerin ucu: 2 m'de karanlığa yumuşak geçiş
-function fogEdge([x0,y0],[x1,y1],lw){const gr=mg.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');
-  mg.strokeStyle=gr;mg.lineWidth=lw;mg.beginPath();mg.moveTo(x0,y0);mg.lineTo(x1,y1);mg.stroke();mg.strokeStyle='#000'}
+const FOG_F=2; // bellekteki yerin ucu: 2 m'de karanlığa yumuşak geçiş
+function fogEdge(c,[x0,y0],[x1,y1],lw){const gr=c.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');
+  c.strokeStyle=gr;c.lineWidth=lw;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.strokeStyle='#000'}
 // kavşak/uç dairesi: ışık düğümü geçtikçe yavaşça belirir (n: düğümden itibaren görülen uzunluk)
-function fogNode(x,y,w,n){mg.globalAlpha=Math.min(1,n/FOG_F);mg.beginPath();mg.arc(x,y,w,0,7);mg.fill();mg.globalAlpha=1}
-function fogTop(X,Y,k){if(S.scr!=='dive')return;fogBegin();mg.lineCap='butt';
-  for(const e of E){const w=(e.r+RB)*k+4;for(const [a,b] of seeRuns(e)){
-    mg.lineWidth=w*2;mg.beginPath();mg.moveTo(X(e.A[0]+e.ux*a),Y(e.A[1]+e.uy*a));mg.lineTo(X(e.A[0]+e.ux*b),Y(e.A[1]+e.uy*b));mg.stroke();
-    const P=t=>[X(e.A[0]+e.ux*t),Y(e.A[1]+e.uy*t)];
-    if(a<=0)fogNode(X(e.A[0]),Y(e.A[1]),w,b);else fogEdge(P(a),P(a-FOG_F),w*2);
-    if(b>=e.len-.01)fogNode(X(e.B[0]),Y(e.B[1]),w,e.len-a);else fogEdge(P(b),P(b+FOG_F),w*2)}}
+function fogNode(c,x,y,w,n){c.globalAlpha=Math.min(1,n/FOG_F);c.beginPath();c.arc(x,y,w,0,7);c.fill();c.globalAlpha=1}
+// fenerin şu an aydınlattığı aralıklar, dairesel geçişle kırpılıp maskeden çıkarılır
+function fogLit(runs,lc,k){const R=LR()*k;tg.globalCompositeOperation='source-over';tg.clearRect(0,0,W,H);tg.fillStyle=tg.strokeStyle='#000';runs(tg);
+  tg.globalCompositeOperation='destination-in';const gr=tg.createRadialGradient(lc[0],lc[1],R*.7,lc[0],lc[1],R*1.45);for(const [t,v] of EASE)gr.addColorStop(t,'rgba(0,0,0,'+v+')');
+  tg.fillStyle=gr;tg.fillRect(0,0,W,H);tg.globalCompositeOperation='source-over';mg.drawImage(TC,0,0)}
+function runsTop(c,key,X,Y,k,soft){c.lineCap='butt';
+  for(const e of E){const v=e[key];if(!v)continue;const w=(e.r+RB+.6)*k+4,P=t=>[X(e.A[0]+e.ux*t),Y(e.A[1]+e.uy*t)];
+    for(const [a,b] of v){c.lineWidth=w*2;c.beginPath();c.moveTo(...P(a));c.lineTo(...P(b));c.stroke();
+      if(a<=0)fogNode(c,X(e.A[0]),Y(e.A[1]),w,soft?b:9);else if(soft)fogEdge(c,P(a),P(a-FOG_F),w*2);
+      if(b>=e.len-.01)fogNode(c,X(e.B[0]),Y(e.B[1]),w,soft?e.len-a:9);else if(soft)fogEdge(c,P(b),P(b+FOG_F),w*2)}}}
+function runsSide(c,key,list,X,Y,k,soft){
+  for(const q of list){const v=q[key];if(!v)continue;const h=q.r+RB+.6;
+    for(const [a,b] of v){const za=zc(q,a),zb=zc(q,b);
+      c.beginPath();c.moveTo(X(q.s0+a),Y(za-h)-4);c.lineTo(X(q.s0+b),Y(zb-h)-4);c.lineTo(X(q.s0+b),Y(zb+h)+4);c.lineTo(X(q.s0+a),Y(za+h)+4);c.fill();
+      if(a>0&&soft)fogEdge(c,[X(q.s0+a),Y(za)],[X(q.s0+a-FOG_F),Y(za)],(h*2)*k+8);
+      if(b>=q.len-.01)fogNode(c,X(q.s0+q.len),Y(q.B[2]),h*k+4,soft?q.len-a:9);else if(soft)fogEdge(c,[X(q.s0+b),Y(zb)],[X(q.s0+b+FOG_F),Y(zb)],(h*2)*k+8)}}}
+function fogTop(X,Y,k,lc){if(S.scr!=='dive')return;fogBegin();runsTop(mg,'kv',X,Y,k,1);fogLit(c=>runsTop(c,'cl',X,Y,k,0),lc,k);
   const R=14*k,dg=mg.createRadialGradient(X(0),Y(0),R*.5,X(0),Y(0),R);dg.addColorStop(0,'#000');dg.addColorStop(1,'rgba(0,0,0,0)');
   mg.fillStyle=dg;mg.fillRect(0,0,W,H);g.drawImage(MC,0,0)}
-function fogSide(list,X,Y,k,zb0){if(S.scr!=='dive')return;fogBegin();
-  for(const q of list){const h=q.r+RB;for(const [a,b] of seeRuns(q)){const za=zc(q,a),zb=zc(q,b);
-    mg.beginPath();mg.moveTo(X(q.s0+a),Y(za-h)-4);mg.lineTo(X(q.s0+b),Y(zb-h)-4);mg.lineTo(X(q.s0+b),Y(zb+h)+4);mg.lineTo(X(q.s0+a),Y(za+h)+4);mg.fill();
-    if(a>0)fogEdge([X(q.s0+a),Y(za)],[X(q.s0+a-FOG_F),Y(za)],(h*2)*k+8);
-    if(b>=q.len-.01)fogNode(X(q.s0+q.len),Y(q.B[2]),h*k+4,q.len-a);else fogEdge([X(q.s0+b),Y(zb)],[X(q.s0+b+FOG_F),Y(zb)],(h*2)*k+8)}}
+function fogSide(list,X,Y,k,zb0,lc){if(S.scr!=='dive')return;fogBegin();runsSide(mg,'kv',list,X,Y,k,1);fogLit(c=>runsSide(c,'cl',list,X,Y,k,0),lc,k);
   if(Y(-1.2)>0){mg.fillRect(0,0,W,Y(GL)+10);const x1=X(14),gr=mg.createLinearGradient(X(7),0,x1,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');
     mg.fillStyle=gr;mg.fillRect(0,0,Math.max(0,x1),Y(zb0+2))}
   g.drawImage(MC,0,0)}
@@ -100,28 +144,93 @@ function fishes(cb){for(const e of E){if(!e.seen)continue;const n=Math.floor(e.l
   for(let j=0;j<n;j++){if(rnd(j,e.i+40)>keep)continue;const u=((rnd(e.i,j)*2+TM*.5/e.len*(1+rnd(j,e.i)))%2+2)%2,t=(u<1?u:2-u)*e.len,
     off=(rnd(j+3,e.i)-.5)*e.r*1.1+Math.sin(TM*2+j)*.15;
     if(Math.hypot(e.A[0]+e.ux*t-p.x,e.A[1]+e.uy*t-p.y)<LR()*1.1)cb(e,t,off,u<1?1:-1,FC[(e.i+j)%4])}}}
-function diver(top){const a=A(),fl=Math.sin(TM*12)*(S.mv?.4:.08),nst=nStage(a);
-  for(const sg of top?[-1,1]:[1]){g.save();g.translate(-26,top?sg*5:2);g.rotate(fl*sg);
-    shape('#ffd23f',()=>{g.moveTo(0,-3);g.lineTo(-20,-8);g.lineTo(-20,8);g.lineTo(0,3);g.closePath()});g.restore()}
+// --- Dalgıç ---
+// Sağa bakar, merkez gövdede. Mağara trimi: yatay gövde, dizler bükük, paletler yukarıda; hareket ederken kurbağa vuruşu.
+// Fener sol elde (huzme oradan çıkar), sağ elde eldeki eşya (kamera / makara / DPV). Tüpler, stage, elbise ve başlık ekipmandan.
+const SUITC={w3s:'#3a4f66',w5:'#34465a',semi:'#2e3c4e',dry:'#ff6b3d'},SUITA={w3s:'#7df0ff',w5:'#ffd23f',semi:'#ff6b3d',dry:'#2e3c4e'},SKIN='#f0c098';
+const LAMP_TOP=[44,-8],LAMP_SIDE=[44,5]; // fener başı (huzmenin çıktığı yer)
+function limb(x0,y0,x1,y1,w,c){g.lineCap='round';g.strokeStyle=INK;g.lineWidth=w+4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+  g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}
+function fin(x,y,an,sp,c){g.save();g.translate(x,y);g.rotate(an);
+  shape(c,()=>{g.moveTo(0,-3);g.lineTo(-20,-6-sp);g.quadraticCurveTo(-24,0,-20,6+sp);g.lineTo(0,3);g.closePath()});
+  g.strokeStyle='rgba(26,20,48,.5)';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,0);g.lineTo(-19,0);g.stroke();g.restore()}
+function heldItem(it,x,y){
+  if(it==='cam'){shape('#2a2f3a',()=>g.roundRect(x-2,y-7,14,12,3));shape('#9fd8ff',()=>g.arc(x+12,y-1,4,0,7));
+    g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.moveTo(x+4,y-7);g.lineTo(x+4,y-13);g.stroke();shape('#f4f1e6',()=>g.roundRect(x+1,y-17,7,5,2))}
+  else if(it==='reel'){shape('#ff8a3d',()=>g.arc(x+4,y,7,0,7));shape('#f4f1e6',()=>g.arc(x+4,y,3,0,7));
+    g.strokeStyle='#f4f1e6';g.lineWidth=1.2;g.beginPath();g.moveTo(x+4,y+7);g.lineTo(x-30,y+12);g.stroke()}}
+function diver(top){const a=A(),moving=S.mv&&!dpvOn(),ph=TM*(moving?5.5:1.2),kick=moving?(1+Math.sin(ph))/2:.25+.08*Math.sin(ph),
+  nst=nStage(a),suit=SUITC[a.suit]||'#3a7bd5',limbC=a.suit==='w3s'||!a.suit?SKIN:suit,legC=a.suit&&a.suit!=='w3s'?suit:SKIN,
+  finC=a.fins==='f1'?'#4a5670':'#ffd23f',acc=SUITA[a.suit],finS=a.fins==='f1'?2:0,hand=S.scr==='dive'?S.hand:(typeof handSlots==='function'?handSlots()[0]:null),dpv=dpvOn();
   if(top){
-    if(a.tank==='side'){cap2(-14,-17,30,7,'#b8c4d0');cap2(-14,10,30,7,'#b8c4d0')}
-    for(let i=0;i<nst;i++)cap2(-4,[-23,17,-30][i],22,6,'#6fdc8c');
-    cap2(-28,-10,52,20,'#ff6b3d');
-    if(a.tank==='single')cap2(-16,-4,30,8,'#b8c4d0');
-    if(a.tank==='twin'){cap2(-16,-8,30,7,'#b8c4d0');cap2(-16,1,30,7,'#b8c4d0')}
-    if(a.tank==='ccr')shape('#ffd23f',()=>g.roundRect(-14,-7,22,14,3));
-    shape(INK,()=>g.arc(26,0,8,0,7));g.fillStyle='#7df0ff';g.fillRect(29,-5,4,10)}
+    // bacaklar: kurbağa vuruşu (paletler açılıp kapanır)
+    for(const sg of [-1,1]){const kx=-34+kick*2,ky=sg*(9+kick*5),ax=-44+kick*3,ay=sg*(7+kick*9);
+      limb(-18,sg*5,kx,ky,9,suit);limb(kx,ky,ax,ay,7,legC);fin(ax,ay,sg*(.1+kick*.45),finS,finC)}
+    if(a.tank==='side')for(const sg of [-1,1])cap2(-18,sg*14-4,34,8,'#b8c4d0');
+    for(let i=0;i<nst;i++)cap2(-6,[-23,17,-30][i]-3,26,7,'#6fdc8c');
+    shape(suit,()=>g.ellipse(-4,0,22,13,0,0,7)); // gövde
+    g.fillStyle='#2a2f3a';g.beginPath();g.ellipse(-6,0,16,11,0,0,7);g.fill(); // kanat (BCD)
+    if(a.tank==='single')cap2(-20,-4.5,30,9,'#b8c4d0');
+    if(a.tank==='twin'){cap2(-20,-9,30,8,'#b8c4d0');cap2(-20,1,30,8,'#b8c4d0');g.fillStyle=INK;g.fillRect(8,-3,4,6)}
+    if(a.tank==='ccr'){shape('#ffd23f',()=>g.roundRect(-18,-8,24,16,4));shape('#2a2f3a',()=>g.arc(4,0,3.5,0,7))}
+    if(a.light==='l2')cap2(-24,8,14,7,'#2a2f3a'); // kanister
+    if(acc){g.fillStyle=acc;g.fillRect(11,-10,3,20)} // elbisenin omuz şeridi
+    // kollar: sol el fener, sağ el eşya (DPV'de iki el kola)
+    const lh=dpv?[38,-4]:[40,-8],rh=dpv?[38,4]:[34,9];
+    for(const [h,sg] of [[lh,-1],[rh,1]]){const ex=22,ey=sg*16;limb(8,sg*10,ex,ey,7,limbC);limb(ex,ey,h[0]-4,h[1],6,limbC)}
+    if(dpv){shape('#8a94a6',()=>g.roundRect(36,-6,30,12,5));g.fillStyle='#ffd23f';g.fillRect(64,-9,3,18)}
+    else{shape('#3a4250',()=>g.roundRect(lh[0]-6,lh[1]-3,10,6,2));g.fillStyle='#fff7c8';g.fillRect(lh[0]+3,lh[1]-3,2,6);heldItem(hand,rh[0],rh[1])}
+    // baş: başlık ya da saç, maske kayışı, maske camı
+    shape(a.hood?'#1d2530':'#5a3a24',()=>g.arc(18,0,8,0,7));
+    g.strokeStyle='#2a2f3a';g.lineWidth=2.5;g.beginPath();g.arc(18,0,8,-1.2,1.2,true);g.stroke();
+    shape('#7df0ff',()=>g.roundRect(24,-6,5,12,2))}
   else{
-    if(a.tank==='single')cap2(-18,-18,34,9,'#b8c4d0');
-    if(a.tank==='twin'){cap2(-18,-21,34,8,'#b8c4d0');cap2(-15,-15,34,8,'#9aa8b6')}
-    if(a.tank==='ccr')shape('#ffd23f',()=>g.roundRect(-16,-21,26,13,3));
-    cap2(-30,-10,56,20,'#ff6b3d');
-    if(a.tank==='side')cap2(-14,-3,32,8,'#b8c4d0');
-    for(let i=0;i<nst;i++)cap2(-10+i*8,9+i*4,24,6,'#6fdc8c');
-    shape(INK,()=>g.arc(30,-3,9,0,7));shape('#7df0ff',()=>g.roundRect(31,-8,8,8,2))}
-  if(dpvOn()){cap2(36,top?-5:5,28,10,'#8a94a6');g.fillStyle='#ffd23f';g.fillRect(62,top?-8:2,3,16)}
-  else{g.fillStyle='#dfe6f0';g.fillRect(36,5,10,4)}}
-function cone(c,k,top){c.fillStyle='rgba(255,240,180,.16)';c.beginPath();c.moveTo(34,top?0:6);c.lineTo(LR()*k*1.25,-LR()*k*.5);c.lineTo(LR()*k*1.25,LR()*k*.5);c.fill()}
+    const kx=-34,ky=8-kick*2,ax=-42+kick*2,ay=-4-kick*4,fa=.15+kick*.55;
+    // uzak bacak (koyu), tüpler, gövde, yakın bacak
+    g.globalAlpha=.75;limb(-18,4,kx+3,ky-1,8,suit);limb(kx+3,ky-1,ax+4,ay+3,6,legC);fin(ax+4,ay+3,fa+.25,finS,finC);g.globalAlpha=1;
+    if(a.tank==='single')cap2(-22,-19,36,10,'#b8c4d0');
+    if(a.tank==='twin'){cap2(-22,-22,36,9,'#b8c4d0');cap2(-19,-16,36,8,'#9aa8b6')}
+    if(a.tank==='ccr'){shape('#ffd23f',()=>g.roundRect(-20,-22,28,14,3));shape('#2a2f3a',()=>g.roundRect(10,-15,8,8,3))}
+    shape('#2a2f3a',()=>g.roundRect(-24,-12,38,8,4)); // kanat (BCD)
+    shape(suit,()=>g.roundRect(-26,-9,48,19,9)); // gövde
+    if(acc){g.fillStyle=acc;g.fillRect(8,-8,4,14)}
+    g.fillStyle='#2a2f3a';g.fillRect(-26,6,48,3); // kemer
+    if(a.light==='l2')cap2(-20,7,14,7,'#2a2f3a');
+    if(a.tank==='side')cap2(-18,4,34,8,'#b8c4d0');
+    for(let i=0;i<nst;i++)cap2(-10+i*8,10+i*4,26,7,'#6fdc8c');
+    limb(-22,2,kx,ky,9,suit);limb(kx,ky,ax,ay,7,legC);fin(ax,ay,fa,finS,finC);
+    // baş
+    shape(a.hood?'#1d2530':'#5a3a24',()=>g.arc(28,-6,8.5,0,7));
+    if(!a.hood){shape(SKIN,()=>g.arc(31,-4,6.5,-.9,2.2))}
+    shape('#7df0ff',()=>g.roundRect(31,-11,8,8,2));g.strokeStyle='#2a2f3a';g.lineWidth=2;g.beginPath();g.moveTo(31,-8);g.lineTo(21,-9);g.stroke();
+    shape('#2a2f3a',()=>g.roundRect(33,-2,6,5,2)); // regülatör
+    // kol: fener ya da DPV
+    if(dpv){limb(14,-2,36,4,7,limbC);shape('#8a94a6',()=>g.roundRect(34,0,30,11,5));g.fillStyle='#ffd23f';g.fillRect(62,-3,3,17)}
+    else{limb(14,-1,27,7,7,limbC);limb(27,7,36,5,6,limbC);shape('#3a4250',()=>g.roundRect(36,2,9,6,2));g.fillStyle='#fff7c8';g.fillRect(44,2,2,6);
+      if(hand==='cam'||hand==='reel')heldItem(hand,30,12)}
+    if(a.comp){shape(a.comp==='c3'?'#7df0ff':'#2a2f3a',()=>g.roundRect(22,3,6,5,1.5))}}}
+// fener huzmesi: fener başından çıkan, ucu dairesel ve solarak biten koni (düz uç bırakmaz)
+function cone(c,k,top){const o=dpvOn()?(top?[66,0]:[66,5]):top?LAMP_TOP:LAMP_SIDE,R=LR()*k*1.3,an=.38,
+  gr=c.createRadialGradient(o[0],o[1],0,o[0],o[1],R);gr.addColorStop(0,'rgba(255,240,180,.22)');gr.addColorStop(.55,'rgba(255,240,180,.12)');gr.addColorStop(1,'rgba(255,240,180,0)');
+  c.fillStyle=gr;c.beginPath();c.moveTo(o[0],o[1]);c.arc(o[0],o[1],R,-an,an);c.closePath();c.fill()}
+// --- Suya giriş / sudan çıkış animasyonu (game.js animStep) ---
+const ease=v=>v<.5?2*v*v:1-2*(1-v)*(1-v);
+// dalgıcın animasyondaki konumu: dx, dy (px), dönüş, ölçek (üstten: yukarıdan düşer/yükselir), saydamlık. pz: yandan gerçek derinlik.
+function diverFx(top,pz){const a=S.anim,F={dx:0,dy:0,rot:0,sc:1,al:1};if(!a)return F;const u=Math.min(1,a.t/ANIM_D[a.k]),k=30,sp=ANIM_SP[a.k],up=-Math.PI/2;
+  if(a.k==='in'){if(u<sp){const v=u/sp;return top?{...F,sc:1.6-.6*v*v}:{...F,dx:-1.2*k,dy:(-2.2+2.2*v*v-pz)*k,rot:up}}
+    const e=ease((u-sp)/(1-sp));return top?F:{...F,dx:-1.2*(1-e)*k,dy:(pz*e-pz)*k,rot:up*(1-e)}}
+  if(u<sp){const e=ease(u/sp);return top?{...F,sc:1+.15*e}:{...F,dy:(-.3-pz)*e*k,rot:up*e}}
+  const w=(u-sp)/(1-sp);return top?{...F,sc:1.15+.3*w,al:1-w}:{...F,dy:(-.3-2*w-pz)*k,rot:up,al:1-w}}
+// su sıçraması: üstten genişleyen halkalar ve damlalar; yandan yüzeyde köpük ve havaya sıçrayan damlalar
+function animFx(top,Y,fx){const a=S.anim;if(!a||!a.sp)return;const t=a.t-a.sp;if(t>1.4)return;const f=1-t/1.4;
+  if(top){g.strokeStyle='rgba(235,252,255,'+.8*f+')';
+    for(let i=0;i<3;i++){const r=28+t*(110+i*45);g.lineWidth=4-i;g.beginPath();g.ellipse(W/2,H/2,r,r*.9,0,0,7);g.stroke()}
+    g.fillStyle='rgba(235,252,255,'+f+')';for(let i=0;i<14;i++){const an=i/14*7+rnd(i,3),d=30+t*(140+rnd(i,5)*90);g.beginPath();g.arc(W/2+Math.cos(an)*d,H/2+Math.sin(an)*d,3+rnd(i,7)*3,0,7);g.fill()}
+    return}
+  const sx=W/2+(a.k==='in'?-.5*30:0),sy=Y(0);
+  g.fillStyle='rgba(235,252,255,'+.85*f+')';g.beginPath();g.ellipse(sx,sy,20+t*90,6+t*4,0,0,7);g.fill();
+  for(let i=0;i<16;i++){const vx=(rnd(i,1)-.5)*240,vy=-(160+rnd(i,2)*220),x=sx+vx*t,y=sy+vy*t+600*t*t;if(y>sy)continue;
+    g.beginPath();g.arc(x,y,2.5+rnd(i,4)*3,0,7);g.fill()}}
 // --- Giriş çevresi (yüzey): çimen, yol, ağaçlar ---
 const ROAD=[[-60,-10],[-34,-12],[-18,-6],[-8,-2]];
 const segD=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L));
@@ -162,17 +271,18 @@ function poolTop(X,Y,k){const a=surfA();if(!a)return;g.globalAlpha=a;
   g.globalAlpha=1}
 function treesTop(X,Y,k){const a=surfA();if(!a)return;g.globalAlpha=a;for(const t of trees())tree(X(t.x),Y(t.y),t.s,t.bush);g.globalAlpha=1}
 function drawTop(){
-  const k=30,X=x=>W/2+(x-p.x)*k,Y=y=>H/2+(y-p.y)*k;rock();surfaceTop(X,Y,k);
+  const k=30,X=x=>W/2+(x-p.x)*k,Y=y=>H/2+(y-p.y)*k,lc=lampC(k,p.hx,p.hy);rock();
+  og.globalCompositeOperation='source-over';og.clearRect(0,0,W,H);withCtx(og,()=>surfaceTop(X,Y,k)); // kara ayrı katmanda: fener karartması onu örtmez
   rg.globalCompositeOperation='source-over';rg.clearRect(0,0,W,H);rg.lineCap='round';
-  for(const e of E){if(!known(e))continue;rg.beginPath();rg.moveTo(X(e.A[0]),Y(e.A[1]));rg.lineTo(X(e.B[0]),Y(e.B[1])); // kaya bandı yalnız görülen tünellerde
-    rg.strokeStyle=band(rg,e,rcol,X(e.A[0]),Y(e.A[1]),X(e.B[0]),Y(e.B[1]));rg.lineWidth=(e.r+RB)*2*k;rg.stroke()}
-  rg.globalCompositeOperation='source-atop';facets(rg,p.x*1.2+7,p.y*1.2+3,k);
+  const vis=E.filter(e=>known(e)&&onScr(e,X,Y,(e.r+RB+1)*k)); // kaya bandı yalnız görülen tünellerde
+  for(const e of vis){rg.fillStyle=band(rg,e,rcol,X(e.A[0]),Y(e.A[1]),X(e.B[0]),Y(e.B[1]));tubeTop(rg,e,X,Y,RB,1.8)}
+  rg.globalCompositeOperation='source-atop';texFill(rg,0,W/2-p.x*k,H/2-p.y*k,1);
   g.drawImage(RC,0,0);
+  og.globalCompositeOperation='destination-out';og.drawImage(RC,0,0);og.fillStyle='#000';og.beginPath();og.ellipse(X(-1.5),Y(0),5.6*k,4.8*k,0,0,7);og.fill();og.globalCompositeOperation='source-over';
   lg.globalCompositeOperation='source-over';lg.clearRect(0,0,W,H);
-  for(const pass of [0,1])for(const e of E){if(!known(e))continue;const c=pass?lg:g;c.lineCap='round';
-    c.beginPath();c.moveTo(X(e.A[0]),Y(e.A[1]));c.lineTo(X(e.B[0]),Y(e.B[1]));
-    c.strokeStyle=pass?wgrad(c,e,X(e.A[0]),Y(e.A[1]),X(e.B[0]),Y(e.B[1])):wall(e);c.lineWidth=e.r*2*k+(pass?0:6);c.stroke()}
-  lg.globalCompositeOperation='source-atop';facets(lg,p.x,p.y,k);
+  for(const pass of [0,1])for(const e of vis){const c=pass?lg:g;
+    c.fillStyle=pass?wgrad(c,e,X(e.A[0]),Y(e.A[1]),X(e.B[0]),Y(e.B[1])):wall(e);tubeTop(c,e,X,Y,pass?0:.1,1)}
+  lg.globalCompositeOperation='source-atop';texFill(lg,1,W/2-p.x*k+211,H/2-p.y*k+97,.9);
   lg.save();lg.translate(W/2,H/2);lg.rotate(Math.atan2(p.hy,p.hx));cone(lg,k,1);lg.restore();g.drawImage(LC,0,0);
   const eg=g.createRadialGradient(X(0),Y(0),0,X(0),Y(0),E[0].r*k*1.5);eg.addColorStop(0,'rgba(150,235,255,.45)');eg.addColorStop(1,'rgba(150,235,255,0)');
   poolTop(X,Y,k);g.fillStyle=eg;g.beginPath();g.arc(X(0),Y(0),E[0].r*k*1.5,0,7);g.fill();
@@ -183,13 +293,13 @@ function drawTop(){
   for(const it of items)if((!it.got||it.photo)&&lit(it)){const q=ipos(it);icon(it,X(q[0]),Y(q[1]))}
   rsDrawTop(X,Y,k);
   for(const b of BUB){g.strokeStyle='rgba(220,245,255,'+(1-b.a/2)*.7+')';g.lineWidth=2;g.beginPath();g.arc(X(b.x),Y(b.y),3+b.a*7,0,7);g.stroke()}
-  envTop(X,Y,k);phantomsTop(X,Y,k);guideTop(X,Y);fogTop(X,Y,k);treesTop(X,Y,k);
-  g.save();g.translate(W/2+shake(),H/2+shake(1));g.rotate(Math.atan2(p.hy,p.hx));diver(1);g.restore();
-  lamp(k);
+  envTop(X,Y,k);phantomsTop(X,Y,k);guideTop(X,Y);fogTop(X,Y,k,lc);
+  {const fx=diverFx(1,0);animFx(1,null,fx);g.save();g.globalAlpha=fx.al;g.translate(W/2+shake(),H/2+shake(1));g.rotate(Math.atan2(p.hy,p.hx));g.scale(fx.sc,fx.sc);diver(1);g.restore()}
+  lamp(k,lc);g.drawImage(OC,0,0);treesTop(X,Y,k);
   entTop(X,Y,k)}
 // Entrance: giriş/çıkışın yapılabildiği bölge (şekli mağara verisinde: CAVE.ent)
 const entExt=s=>s.r||Math.max(s.rx||0,s.ry||0,(s.w||0)/2,(s.h||0)/2);
-function entTop(X,Y,k){const s=CAVE.ent,ex=atExit()&&S.scr==='dive';
+function entTop(X,Y,k){const s=CAVE.ent,ex=atExit()&&S.scr==='dive'&&!S.anim;
   g.save();g.translate(X(0),Y(0));g.rotate(s.a||0);g.beginPath();
   if(s.shape==='ellipse')g.ellipse(0,0,s.rx*k,s.ry*k,0,0,7);else if(s.shape==='rect')g.rect(-s.w/2*k,-s.h/2*k,s.w*k,s.h*k);else g.arc(0,0,s.r*k,0,7);
   g.fillStyle=ex?'rgba(255,210,63,.16)':'rgba(255,210,63,.07)';g.fill();
@@ -271,30 +381,29 @@ function drawSide(){
   const pz=zc(p.e,p.t)+p.v,X=x=>W/2+(x-ps)*k,Y=z=>H/2+(z-pz)*k,zb0=E[0].A[2]+E[0].r;
   rock();if(Y(-1.2)>0)surfaceSide(X,Y,k,zb0);
   rg.globalCompositeOperation='source-over';rg.clearRect(0,0,W,H);
+  // t boyunca örnekler (pürüzlü tavan/taban için)
+  const TS=q=>{const n=Math.max(2,Math.ceil(q.len/.5)),a=[];for(let i=0;i<=n;i++)a.push(q.len*i/n);return a};
+  const strip=(c,q,za,zb)=>{const ts=TS(q);c.beginPath();for(const t of ts)c.lineTo(X(q.s0+t),Y(za(t)));for(let i=ts.length-1;i>=0;i--)c.lineTo(X(q.s0+ts[i]),Y(zb(ts[i])));c.closePath();c.fill()};
   for(const q of list){const x0=X(q.s0),x1=X(q.s0+q.len),ct=z=>Math.max(z,-.9); // tavan bandı girişte çimenin altında kalır
-    rg.fillStyle=band(rg,q,rcol,x0,0,x1,0);rg.beginPath();rg.moveTo(x0,Y(ct(q.A[2]-q.r-RB)));rg.lineTo(x1,Y(ct(q.B[2]-q.r-RB)));
-    rg.lineTo(x1,Y(q.B[2]-q.r+.2));rg.lineTo(x0,Y(q.A[2]-q.r+.2));rg.fill();
-    rg.fillStyle=band(rg,q,scol,x0,0,x1,0);rg.beginPath();rg.moveTo(x0,Y(q.A[2]+q.r-.2));rg.lineTo(x1,Y(q.B[2]+q.r-.2));
-    rg.lineTo(x1,Y(q.B[2]+q.r+RB*.8));rg.lineTo(x0,Y(q.A[2]+q.r+RB*.8));rg.fill();
+    rg.fillStyle=band(rg,q,rcol,x0,0,x1,0);strip(rg,q,t=>ct(wallZ(q,t,-1)-RB-wob(q,t,-4)*.8),t=>wallZ(q,t,-1)+.2);
+    rg.fillStyle=band(rg,q,scol,x0,0,x1,0);strip(rg,q,t=>wallZ(q,t,1)-.2,t=>wallZ(q,t,1)+RB*.8+wob(q,t,4)*.8);
     rg.fillStyle=rcol(q.B[2],q.cold);rg.beginPath();rg.arc(x1,Y(q.B[2]),(q.r+RB*.9)*k,-Math.PI/2,Math.PI/2);rg.fill()}
-  rg.globalCompositeOperation='source-atop';facets(rg,ps*1.2+7,pz*1.2+3,k);g.drawImage(RC,0,0);
+  rg.globalCompositeOperation='source-atop';texFill(rg,0,W/2-ps*k,H/2-pz*k,1);g.drawImage(RC,0,0);
   lg.globalCompositeOperation='source-over';lg.clearRect(0,0,W,H);
-  for(const q of list){lg.fillStyle=wgrad(lg,q,X(q.s0),0,X(q.s0+q.len),0);
-    lg.beginPath();lg.moveTo(X(q.s0),Y(q.A[2]-q.r));lg.lineTo(X(q.s0+q.len),Y(q.B[2]-q.r));
-    lg.lineTo(X(q.s0+q.len),Y(q.B[2]+q.r));lg.lineTo(X(q.s0),Y(q.A[2]+q.r));lg.fill();
+  for(const q of list){lg.fillStyle=wgrad(lg,q,X(q.s0),0,X(q.s0+q.len),0);strip(lg,q,t=>wallZ(q,t,-1),t=>wallZ(q,t,1));
     lg.beginPath();lg.arc(X(q.s0+q.len),Y(q.B[2]),q.r*k,0,7);lg.fill()}
-  lg.globalCompositeOperation='source-atop';facets(lg,ps,pz,k);depthLines(lg,Y);
+  lg.globalCompositeOperation='source-atop';texFill(lg,0,W/2-ps*k*.85+157,H/2-pz*k*.85+61,.45);depthLines(lg,Y);
   const f=(p.hx*p.e.ux+p.hy*p.e.uy)<0?-1:1;lg.save();lg.translate(W/2,H/2);lg.scale(f,1);cone(lg,k,0);lg.restore();g.drawImage(LC,0,0);
   g.lineWidth=4;g.lineCap='round';
   for(const q of list){g.strokeStyle=wall(q);
-    for(const sg of [-1,1]){g.beginPath();g.moveTo(X(q.s0),Y(q.A[2]+sg*q.r));g.lineTo(X(q.s0+q.len),Y(q.B[2]+sg*q.r));g.stroke()}}
+    for(const sg of [-1,1]){g.beginPath();for(const t of TS(q))g.lineTo(X(q.s0+t),Y(wallZ(q,t,sg)));g.stroke()}}
   // sarkıt, dikit ve yosunlar
   for(const q of list){const n=Math.floor(q.len/2),m=Math.min(1,q.r/2.6);
     for(let i=1;i<n;i++){const sx=q.s0+i*2;
-      for(const sg of [-1,1]){const r=rnd(q.i*5+i,sg);if(r<.45)continue;const zb=zc(q,i*2)+sg*q.r,h=(.4+r*.8)*m;
+      for(const sg of [-1,1]){const r=rnd(q.i*5+i,sg);if(r<.45)continue;const zb=wallZ(q,i*2,sg)-sg*.05,h=(.4+r*.8)*m;
         g.beginPath();g.moveTo(X(sx-.35),Y(zb));g.lineTo(X(sx),Y(zb-sg*h));g.lineTo(X(sx+.35),Y(zb));g.fillStyle=rcol(zc(q,i*2),q.cold);g.fill();g.strokeStyle=wall(q);g.lineWidth=3;g.stroke()}
       const r2=rnd(q.i*3+i,7);if(r2>.6&&!q.cold&&zc(q,i*2)<35){ // yosun yalnız sığda (ışık), soğukta yok
-        const lean=-q.flow*(.6+.2*Math.sin(TM*6+i));const zf=zc(q,i*2+.9)+q.r;g.strokeStyle='#1f8f66';g.lineWidth=3;
+        const lean=-q.flow*(.6+.2*Math.sin(TM*6+i));const zf=wallZ(q,i*2+.9,1);g.strokeStyle='#1f8f66';g.lineWidth=3;
         for(let w=0;w<3;w++){const x0=sx+.7+w*.22,hh=(.6+r2*.7-w*.12)*m;g.beginPath();g.moveTo(X(x0),Y(zf));
           g.quadraticCurveTo(X(x0-.2+lean*.4),Y(zf-hh/2),X(x0+Math.sin(TM*2+i+w)*.3*(1-q.flow*.6)+lean),Y(zf-hh*(1-q.flow*.25)));g.stroke()}}}}
   envSide(list,X,Y,k);
@@ -314,10 +423,11 @@ function drawSide(){
   for(const b of BUB){g.strokeStyle='rgba(220,245,255,'+(1-b.a/2)*.8+')';g.lineWidth=2;g.beginPath();g.arc(X(b.s+Math.sin(b.a*5)*.08),Y(b.z-b.a*.8),2+b.a*2,0,7);g.stroke()}
   if(narc()>.15)for(const q of list){const j=Math.floor(q.len/14);for(let i=0;i<j;i++)if(rnd(q.i+70,i)<.4){const sx=q.s0+i*14+7;
     if(Math.abs(sx-ps)<LR()*1.5&&Math.abs(sx-ps)>2){g.globalAlpha=narc()*(.5+.5*Math.sin(TM+i));label('Yan kol · haritaya geç',X(sx),Y(zc(q,i*14+7)-q.r)-20,'#ffd23f');g.globalAlpha=1}}}
-  rsDrawSide(list,X,Y,k);guideSide(list,X,Y);fogSide(list,X,Y,k,zb0);
-  g.save();g.translate(W/2+shake(),H/2+shake(1));g.scale(f,1);diver(0);g.restore();
-  lamp(k);
-  if(Y(-1.2)>0){const r=entExt(CAVE.ent),ex=atExit()&&S.scr==='dive';g.setLineDash([10,8]);g.strokeStyle='#ffd23f';g.lineWidth=4;
+  rsDrawSide(list,X,Y,k);guideSide(list,X,Y);fogSide(list,X,Y,k,zb0,lampC(k,f,0));
+  {const fx=diverFx(0,pz);animFx(0,Y,fx);g.save();g.globalAlpha=fx.al;g.translate(W/2+fx.dx+shake(),H/2+fx.dy+shake(1));g.rotate(fx.rot*f);g.scale(f,1);diver(0);g.restore()}
+  // dış ortam (gökyüzü, kara, giriş havuzu) karartılmaz
+  lamp(k,lampC(k,f,0),Y(-1.2)>0?()=>{g.rect(0,0,W,Y(GL)+4);g.rect(X(BANK),Y(GL)+4,X(1.5)-X(BANK),Y(zb0)-Y(GL)-4)}:null);
+  if(Y(-1.2)>0){const r=entExt(CAVE.ent),ex=atExit()&&S.scr==='dive'&&!S.anim;g.setLineDash([10,8]);g.strokeStyle='#ffd23f';g.lineWidth=4;
     g.beginPath();g.moveTo(X(-r),Y(0));g.lineTo(X(r),Y(0));g.stroke();g.setLineDash([]);
     label(ex?'E: yüzeye çık':'Entrance',X(0),Y(-1.2),'#ffd23f')}}
 // --- Kılavuz hat (Cave Survey) ---

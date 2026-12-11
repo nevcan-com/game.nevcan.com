@@ -31,34 +31,35 @@ const MAIN=mk({A:[0,0,3],B:[60,-8,10],C:[120,15,18],D:[180,0,22],E:[248,-22,30],
 for(const e of MAIN.E)if(['BC','OP'].includes(e.a+e.b))e.silt=.7;
 // Kurs şamandıralarının uzaklığı (C'den sonra, dipteki düz tünelde), stage sürtünmesi dahil ayarlı:
 // Tech 1 (60 m, 18/45): stage'e geçmeden yetmez. Tech 2 (90 m, 12/65): bir stage yetmez, ikisi yeter.
-const TECH1_T=30,TECH2_T=25,TECH3_T=48;
+const TECH1_T=75,TECH2_T=55,TECH3_T=48;
 // Tech 3 (110 m, 10/90, çiftli tüp + 2 stage): bir stage yetmez, ikisi yeter.
 const buoy=(e,t)=>[{e,t,goal:1,ty:'buoy',n:'Şamandıra'}];
 // Kurslar: ayrı satılır (c: fiyat $), geçilince sertifika verir. pre: önce gereken sertifika. icon: kurs kartındaki ekipman ikonu.
 // load: kursta zorunlu donanım ve gaz karışımı (mix). Kurslarda palet her zaman standart: kurs mesafeleri standart palete göre ayarlı.
+// xp: kursa yazılmak için gereken katkı puanı; cty: kursun verildiği ülkeler (Homeland'de hepsi). Mağaza her ülkede tam set.
 const TR={
-  side:{n:'Sidemount',c:1000,icon:'side',d:'Yan tüplerle dar geçitlerden geçmeyi öğrenirsin. Sidemount takımını açar.',
+  side:{n:'Sidemount',c:1000,xp:100,cty:'mx',icon:'side',d:'Yan tüplerle dar geçitlerden geçmeyi öğrenirsin. Sidemount takımını açar.',
     goal:'Dar geçitten geç, şamandıraya dokun ve girişe dön. G ile iki yan tüp arasında geçebilirsin.',load:{tank:'side',fins:'f0',mix:'air'},
     cave:()=>mk({A:[0,0,3],B:[25,0,5],C:[40,4,6],D:[60,0,6]},[['A','B',2.6],['B','C',1,'side'],['C','D',2.3]],buoy(2,15))},
-  nitrox:{n:'Nitrox',c:500,icon:'nx',d:'Zenginleştirilmiş hava (EAN32) ve MOD. Nitrox dolumunu açar: dip süresi uzar (SCR %15 düşük), MOD 33 m.',
+  nitrox:{n:'Nitrox',c:500,xp:10,cty:'tr mx',icon:'nx',d:'Zenginleştirilmiş hava (EAN32) ve MOD. Nitrox dolumunu açar: dip süresi uzar (SCR %15 düşük), MOD 33 m.',
     goal:'Nitrox 32 ile 30 metredeki şamandıraya in ve dön. MOD 33 m: daha derine inme.',load:{fins:'f0',mix:'ean32',comp:'c1'},
     cave:()=>mk({A:[0,0,3],B:[30,0,20],C:[60,4,30],D:[95,0,40]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,3))},
-  tech1:{n:'Tech 1',c:1000,icon:'stage',d:'Bir stage tüp taşıma ve G ile gaz değişimi. 1 stage yuvasını ve Trimix 18/45 (60 m) dolumunu açar.',
-    goal:'Trimix 18/45 ile 60 metredeki şamandıraya ulaş ve dön. Tek tüp yetmez: G ile stage’e geç.',load:{tank:'single',st1:'stage',st2:null,fins:'f0',mix:'tx1845'},
-    cave:()=>mk({A:[0,0,3],B:[30,0,35],C:[70,6,60],D:[150,0,60]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,TECH1_T))},
-  tech2:{n:'Tech 2',c:2000,pre:'tech1',icon:'stage',d:'İki stage tüple uzun ve derin dalış, Trimix 12/65. 2. stage yuvasını ve Trimix 12/65 (90 m) dolumunu açar.',
-    goal:'İki stage gerekir: Trimix 12/65 ile 90 metredeki şamandıraya ulaş, tüpler arasında G ile geç ve dön.',load:{tank:'single',st1:'stage',st2:'stage',fins:'f0',mix:'tx1265'},
+  tech1:{n:'Tech 1',c:1000,xp:50,cty:'tr',icon:'stage',d:'Çiftli tüple derin dalış, Trimix 18/45. Çiftli tüp almayı ve Trimix 18/45 (60 m) dolumunu açar.',
+    goal:'Çiftli tüp ve Trimix 18/45 ile 60 metredeki şamandıraya ulaş ve dön. Tek tüp yetmez.',load:{tank:'twin',st1:null,st2:null,fins:'f0',mix:'tx1845'},
+    cave:()=>mk({A:[0,0,3],B:[30,0,35],C:[70,6,60],D:[180,0,60]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,TECH1_T))},
+  tech2:{n:'Tech 2',c:2000,pre:'tech1',xp:200,cty:'tr fr',icon:'stage',d:'Çiftli tüp ve bir stage, Trimix 12/65. Stage tüp almayı (1 adet), G ile gaz değişimini ve Trimix 12/65 (90 m) dolumunu açar.',
+    goal:'Çiftli tüp yetmez: Trimix 12/65 ile 90 metredeki şamandıraya ulaş, G ile stage’e geç ve dön.',load:{tank:'twin',st1:'stage',st2:null,fins:'f0',mix:'tx1265'},
     cave:()=>mk({A:[0,0,3],B:[30,0,40],C:[80,8,90],D:[235,0,90]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,TECH2_T))},
-  tech3:{n:'Tech 3',c:3000,pre:'tech2',icon:'twin',d:'Çiftli tüp ve iki stage ile 100 metrenin altı, Trimix 10/90. Trimix 10/90 (100 m+) dolumunu açar.',
+  tech3:{n:'Tech 3',c:3000,pre:'tech2',xp:500,cty:'fr',icon:'twin',d:'Çiftli tüp ve iki stage ile 100 metrenin altı, Trimix 10/90. 2. stage tüpü ve Trimix 10/90 (100 m+) dolumunu açar.',
     goal:'Trimix 10/90 ile 110 metredeki şamandıraya ulaş ve dön. Çiftli tüp ve iki stage: tüpler arasında G ile geç.',load:{tank:'twin',st1:'stage',st2:'stage',fins:'f0',mix:'tx1090'},
     cave:()=>mk({A:[0,0,3],B:[30,0,45],C:[80,8,110],D:[260,0,110]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,TECH3_T))},
-  dpv:{n:'DPV',c:1500,icon:'dpv',d:'Scooter kullanımı ve güçlü akıntıya karşı ilerleme. DPV’yi açar.',
+  dpv:{n:'DPV',c:1500,xp:100,cty:'tr',icon:'dpv',d:'Scooter kullanımı ve güçlü akıntıya karşı ilerleme. DPV’yi açar.',
     goal:'Shift ile DPV’yi çalıştır: 70 saniyede şamandıraya ulaş ve girişe dön.',load:{fins:'f0',mix:'air'},tl:70,
     cave:()=>mk({A:[0,0,3],B:[50,6,5],C:[100,-6,5],D:[155,0,4]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,45))},
-  ccr:{n:'CCR',c:4000,icon:'ccr',d:'Kapalı devre solunum cihazıyla derin dalış. CCR’yi açar.',
+  ccr:{n:'CCR',c:4000,xp:300,cty:'fr',icon:'ccr',d:'Kapalı devre solunum cihazıyla derin dalış. CCR’yi açar.',
     goal:'CCR ile 50 metredeki şamandıraya in ve girişe dön.',load:{tank:'ccr',st1:null,st2:null,fins:'f0',mix:'air'},
     cave:()=>mk({A:[0,0,3],B:[30,0,25],C:[60,4,45],D:[100,0,50]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,30))},
-  survey:{n:'Cave Survey',c:800,icon:'compass',d:'Pusulayla mağara ölçümü. Yüzerken hat kendiliğinden çekilir, kavşaklara çıkış makarası ve oku konur. Pusula takılıyken ilk kez yüzdüğün her metre ödenir.',
+  survey:{n:'Cave Survey',c:800,xp:150,cty:'tr mx',icon:'compass',d:'Pusulayla mağara ölçümü. Yüzerken hat kendiliğinden çekilir, kavşaklara çıkış makarası ve oku konur. Pusula takılıyken ilk kez yüzdüğün her metre ödenir.',
     goal:'Pusulayla üç ölçüm istasyonuna ulaş ve girişe dön. Hat ve çıkış makaraları kendiliğinden konur; kollar arasında üstten görünümde geçilir.',load:{fins:'f0',mix:'air'},
     cave:()=>mk({A:[0,0,3],B:[25,0,6],C:[42,-18,8],D:[42,18,8],E:[55,0,10]},[['A','B',2.6],['B','C',2.2],['B','D',2.2],['B','E',2.2]],
       [1,2,3].map(e=>({e,t:20,goal:1,ty:'buoy',n:'Ölçüm istasyonu'})))}};

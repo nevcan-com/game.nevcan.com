@@ -88,24 +88,24 @@ function thSurfaceFail(dead,why){const T=S.th;if(!T)return false;if(T.failed)ret
   if(need>0&&need>left){thFail('water');return true}
   return false}
 // Başarılı çıkış: su yükselir, ilerleme kaydedilir; mesaj ve sahneler
-function thEnd(){const T=S.th;S.th=null;if(!T)return null;S.resc=null;const s=S.seen,out=[];let msg='',add=0;
+function thEnd(){const T=S.th;S.th=null;if(!T)return null;S.resc=null;const s=S.seen,out=[];let msg='';
   s.th_lv=thLv()+1;
   if(T.reached)s.th_line=Math.max(s.th_line??-1,T.room);
-  if(T.reached&&!s.th_found){s.th_found=1;add+=10;msg+=' Çocuklar bulundu! Oraya kadar hat döşendi.';
+  if(T.reached&&!s.th_found){s.th_found=1;msg+=' Çocuklar bulundu! Oraya kadar hat döşendi.';
     sc(null,'th',[[null,'Çamurlu bir kayanın üstünde dört çift göz, fenerinin ışığında parlıyor.'],
       ['hasan','Dördü de hayatta! Yorgun ve aç, ama hayatta. Hattı oraya kadar döşedik.'],
-      ['niran','Aileler girişte ağlıyor… Bu sefer sevinçten. Şimdi onları birer birer çıkarmalıyız. (+10 katkı)'],
+      ['niran','Aileler girişte ağlıyor… Bu sefer sevinçten. Şimdi onları birer birer çıkarmalıyız.'],
       {news:{h:'Tayland’da kayıp dört çocuk mağarada sağ bulundu',s:'Haritası olmayan mağarada günlerdir aranan çocuklara uluslararası ekibin dalgıcı ulaştı. Kurtarma başlıyor.',ic:{ty:'reel'},cty:'th'}}])}
-  if(T.kid){s.th_kids=thKids()+1;S.bank+=2000;add+=10;msg+=' '+T.kid.n+' dışarıda, sağlık ekibine teslim edildi: +'+money(2000)+'.';
+  if(T.kid){s.th_kids=thKids()+1;msg+=' '+T.kid.n+' dışarıda, sağlık ekibine teslim edildi.';
     if(s.th_kids<4)sc(null,'th',[['niran',T.kid.n+' ailesine kavuştu! '+(4-s.th_kids)+' çocuk daha içeride. (+10 katkı)'],
       ['hasan',s.th_kids<3?'Su yine yükseldi; diğerleri daha içeriye, daha yüksek bir çıkıntıya çekilmiş olmalı. Hattın bittiği yerden sonrasını bulman gerek.':'Son çocuk aynı yerde bekliyor; daha yükseğe çıkacak yer kalmadı. Acele et.']]);
-    else{s.th_done=1;S.bank+=5000;add+=40;msg+=' Dört çocuğun tamamı kurtarıldı! Ekipten teşekkür: +'+money(5000)+'.';
+    else{s.th_done=1;msg+=' Dört çocuğun tamamı kurtarıldı!';
       sc(null,'th',[['niran',T.kid.n+' '+TH_DA[T.kid.n]+' dışarıda. Dördü de evde… Bu dağlar bu kadar mutlu bir gün görmedi.'],
-        ['hasan','Haritasız mağara, çamur, yükselen su… Ve kimse geride kalmadı. Seninle çalışmak onurdu. (+50 katkı)'],
+        ['hasan','Haritasız mağara, çamur, yükselen su… Ve kimse geride kalmadı. Seninle çalışmak onurdu. (+'+(KP_KID+KP_TH)+' katkı)'],
         {news:{h:'Dört çocuğun tamamı mağaradan kurtarıldı',s:'Muson yağmurlarıyla dolan mağaradan çocuklar tam yüz maskeleriyle tek tek çıkarıldı. Kurtarma ekibi gönüllü dalgıçlara teşekkür etti.',ic:{ty:'reel'},cty:'th'}}])}}
   else if(T.found)msg+=' Çocuksuz döndün.';
   if(!s.th_done){msg+=' Su yükseliyor: seviye '+s.th_lv+'/'+TH_MAX+', kalan dalış hakkı '+(TH_MAX-s.th_lv)+'.'}
-  S.kp+=add;if(add)msg+=' Katkı puanı +'+add+'.';thLines();thWater();
+  thLines();thWater();
   return {msg,log:{found:T.reached,kid:T.kid&&T.kid.n}}}
 
 // --- HUD (#hud-rescue) ---
@@ -142,7 +142,7 @@ function thCard(){const card=el('div','cave rescue'),pv=document.createElement('
     el('p','dim',S.seen.th_found?(S.seen.th_line>=thRoomIdx()?'Çocuklar hattın sonunda bekliyor.':'Su yükseldi: çocuklar hattın bittiği yerden daha içeriye çekildi.')+' Tam yüz maskesini tak ve birini yanında taşıyarak çıkar.':'Haritasız, çamurlu ve çok kollu bir mağara. Çocukların kuru odasını bul ve dön.'));
   const cs=el('dl','cstats');
   for(const [a,b] of [['Su seviyesi',lv+' / '+TH_MAX+' · görüş %'+Math.round((.75-.06*lv)*100)],['Kalan dalış hakkı',(TH_MAX-lv)+' (gereken '+thLeft()+')'],
-    ['Kurtarılan',k+' / 4'],['Ödül','Çocuk başına '+money(2000)+' · +10 katkı']])cs.append(el('dt','',a),el('dd','',b));
+    ['Kurtarılan',k+' / 4'],['Ödül','Çocuk başına +'+KP_KID+' katkı · tamamlayınca +'+KP_TH]])cs.append(el('dt','',a),el('dd','',b));
   const b=el('button','','Kurtarmaya hazırlan');b.onclick=thPrep;meta.append(cs,b);card.append(pv,meta);return card}
 const _rlT=renderLevels;renderLevels=()=>{_rlT();if(S.country==='th'&&thOpen())$('caveList').prepend(thCard())};
 // Kasaba: ACİL çubuğu (başka ülkedeyken Havalimanı'na yönlendirir)

@@ -175,17 +175,23 @@ $('scSkip').onclick=()=>sceneEnd();
 addEventListener('keydown',e=>{if(!SC.cur)return;const k=e.key;e.stopImmediatePropagation();e.preventDefault();
   if(k===' '||k==='Enter'||k==='ArrowRight'||k==='ArrowDown')sceneNext();if(k==='Escape')sceneEnd()},true);
 
-// --- Katkı puanı (citizen science): görev, sertifika ve ölçümle birikir ---
-const KP_CERT=5,KP_SURVEY=20; // sertifika başına 5; her 20 m yeni ölçülen tünel 1
-const qKP=q=>Math.round(q.r/100);
-const kp=()=>Math.floor(S.kp);
-// Karadüden şartları
-const KD_KP=400;
-// Tek şart katkı puanı: keşif talebi o zaman açılır. Gereken ekipman ve sertifika yazılmaz; oyuncu koşullardan kendisi çıkarır.
-const KD_REQ=[['Katkı puanı '+KD_KP,()=>kp()>=KD_KP,()=>kp()+'/'+KD_KP]];
+// --- Katkı puanı (XP): her zaman kayıttan hesaplanır, ayrıca saklanmaz ---
+// Görev: q.xp · kurtarma: r.kp · Tayland: çocuk başına 10 + tamamlama 60 · her 100 m yeni ölçülen tünel 1 ·
+// her başarılı dalış 1 (kurs ve kurtarılarak çıkış sayılmaz) · başarım 2. Kurs, sertifika ve gazete XP vermez.
+const KP_SURVEY=100,KP_DIVE=1,KP_ACH=2,KP_KID=10,KP_TH=60;
+const qKP=q=>q.xp||0;
+function kpRaw(){const s=S.seen;
+  return QUESTS.filter(q=>S.qd[q.id]).reduce((a,q)=>a+qKP(q),0)
+    +RESCUES.filter(r=>s[r.id+'_done']).reduce((a,r)=>a+r.kp,0)
+    +(s.th_kids||0)*KP_KID+(s.th_done?KP_TH:0)
+    +surveyed()/KP_SURVEY
+    +S.log.filter(d=>!d.course&&!d.dead).length*KP_DIVE
+    +achHave().length*KP_ACH
+    +(s.xpB||0)} // xpB: test kolaylığı (banka kutusuna 5 tıklama)
+const kp=()=>Math.floor(kpRaw());
+// Karadüden: XP şartı yok. Kartta yalnız koşullar; oyuncu hazır olunca kendisi girer. Keşif ekibi sahnesi Tech 3 sertifikasıyla gelir.
+const kdReady=()=>!!cert.tech3;
 const KD_COND=['Tahmini derinlik 100+ m','Su sıcaklığı 4 °C','Girişte yüksek akıntı, hemen ardından ani derinleşme','Dar ve soğuk bir baca','Haritası yok, hat yok'];
-const kdDone=()=>KD_REQ.filter(r=>r[1]()).length;
-const kdReady=()=>kdDone()===KD_REQ.length;
 
 // --- Metinler ---
 // Görev verirken (say) ve teslimde (thx); bazı görevler gazeteye çıkar (news)
@@ -236,8 +242,8 @@ const BUY={
   side:'Sidemount takımı: dar geçitler artık senin.'};
 const CERT={side:'Sidemount kartın hayırlı olsun! Dar geçitler artık seni durdurmaz. Takımını Mağaza’dan alabilirsin.',
   nitrox:'Nitrox tamam. Unutma: MOD 33 metre. Daha derinde oksijen dosttan düşmana döner.',
-  tech1:'Tech 1! Stage taşımak ve gaz değişimi artık senin işin. 60 metre seni bekliyor.',
-  tech2:'Tech 2: iki stage, 90 metre. Gaz planın artık bir sayfa değil, bir defter.',
+  tech1:'Tech 1! Sırtında çiftli tüp, karışımın trimix. 60 metre seni bekliyor.',
+  tech2:'Tech 2: ilk stage ve gaz değişimi, 90 metre. Gaz planın artık bir sayfa değil, bir defter.',
   tech3:'Tech 3! 100 metrenin altına inen çok az dalgıç var. Karadüden’in de 100 metreyi geçtiği söyleniyor.',
   dpv:'DPV kartın hazır. Akıntıya karşı bile ilerlersin; yeter ki dönüş gazını unutma.',
   ccr:'CCR! Kapalı devre gazını uzatır, ama cihazına hep güvenme, kontrol et. Uzun dalışların kapısı bu.',
@@ -263,8 +269,8 @@ function storyAfterShow(s){
     if(pg==='center'&&!S.seen.trial)sc('v_trial','center',[['selin','Deneme dalışı ücretsiz. Kısa ve sığ bir tünel: yüzmeyi, hızlı yüzmeyi, görünümü ve bir şey almayı deneyeceksin.'],
       ['selin','Başlamadan önce sana yapacaklarını ve tuşları özetleyeceğim. Her kurstan önce de böyle bir özet var.']]);
     else if(pg==='center')sc('v_center','center',[['selin','Kurslar burada. Her kurs bir eğitim dalışı: geçersen kartın açılır, kalırsan ücretsiz tekrar.'],
-      ['selin','Sidemount dar geçitler için, Nitrox dip süresi için. Tech 1-2-3 derinlik için: trimix ve stage tüplerle.'],
-      ['selin','Karadüden’i soracaksın, biliyorum. Ne alman gerektiğini söylemeyeceğim: kartındaki koşullara bak, kararı sen ver. Keşif talebi için çok deneyim, yani 400 katkı puanı lazım.']]);
+      ['selin','Burada Nitrox, Tech 1, Tech 2, DPV ve Cave Survey veriyoruz. Sidemount, CCR ve Tech 3 gibi kursları başka ülkelerin dalış merkezlerinde bulursun.'],
+      ['selin','Karadüden’i soracaksın, biliyorum. Ne alman gerektiğini söylemeyeceğim: kartındaki koşullara bak, kararı sen ver. Kursların her biri deneyim ister: kartında kaç katkı puanı gerektiği yazar. Görevler, dalışlar ve ölçüm puan kazandırır.']]);
     if(pg==='travel')sc('v_travel','airport',[[null,'Havalimanının küçük salonu. Kalkış tablosunda Cancún ve Lyon yazıyor.'],
       [null,'Ekipmanın ve kartların seninle gelir. Her ülkenin kendi mağaraları, buluntuları ve görevleri var.']]);
     if(pg==='museum')sc('v_museum','museum',[['mudur','Ah, dalgıcımız! Kemal Aydın, müze müdürü. Bulduğun her şey burada sergileniyor; adın da vitrinin altında.'],
@@ -282,28 +288,32 @@ function storyBuy(k){const first=!S.seen.buy_any;
   if(BUY[k])sc('buy_'+k,'shop',[['tolga',(first?'İlk alışverişin hayırlı olsun! ':'')+BUY[k]]]);
   else if(first)sc(null,'shop',[['tolga','İlk alışverişin hayırlı olsun! Yeni ekipmanı dalış hazırlığında takarsın.']]);
   S.seen.buy_any=1;playScenes()}
+// Yeni ülkede rehber: buradaki dalış merkezinin kursları (kurslar ülkeye bağlı)
+const crsTalk=c=>{const l=crsIn(c);return 'Dalış merkezimize de uğra: burada '+l.slice(0,-1).join(', ')+(l.length>1?' ve ':'')+l[l.length-1]+' kursları var. Her ülkenin dalış merkezi farklı kurslar verir; yenilerini orada bulursun.'};
 function storyArrive(k){
   if(k==='mx')sc('arr_mx','mx',[['ana','¡Bienvenido! Ben Ana, cenote rehberiyim. Yucatán’da su 25 derece; kuru elbiseyi bavulda bırakabilirsin.'],
     ['ana','Sak Ha uzun ve sığ; Yax Ch’en ise derin bir kuyu. Cenoteler bizim için kutsaldır, buluntulara saygılı ol.'],
-    ['ana','Kemal Bey’in müzesiyle ortak çalışıyoruz: bulduğun her şey belgelenip burada sergilenecek.']]);
+    ['ana','Kemal Bey’in müzesiyle ortak çalışıyoruz: bulduğun her şey belgelenip burada sergilenecek.'],
+    ['ana',crsTalk('mx')]]);
   if(k==='fr')sc('arr_fr','fr',[['luc','Bonjour ! Ben Luc, mağara rehberi. Burada su 11–12 derece, akıntı da güçlü.'],
     ['luc','Fontaine Noire’ın ana galerisi DPV’siz zor geçilir. Gouffre de l’Ours’un bacası 70 metreye iner: trimixsiz düşünme bile.'],
-    ['luc','Ama karşılığında Paleolitik el izleri var. Dünyada çok az kişi gördü.']]);
+    ['luc','Ama karşılığında Paleolitik el izleri var. Dünyada çok az kişi gördü.'],
+    ['luc',crsTalk('fr')]]);
   if(k==='tr')sc('arr_tr','town',[['selin','Döndün! Yolculuk nasıldı? Mavi Kuyu seni bekliyordu.']])}
 
 // Yüzeye çıkış: kurs, görev teslimi, gazete, kilometre taşları, katkı puanı
-function storySurface(L){let add=0;
+function storySurface(L){
   if(L.ck==='trial'&&L.res==='Tamamlandı')sc('trial_done','center',[['selin','Harika! Tuşlar elinde. Unutma: C’yi basılı tutmazsan hiçbir şey kendiliğinden çantana girmez; gözün açık olsun.'],
     ['selin','Şimdi gerçek dalış: Mağaralar’dan Mavi Kuyu’yu seç.']]);
-  if(L.ck&&L.res==='Sertifika'){add+=KP_CERT;if(CERT[L.ck])sc('cert_'+L.ck,'center',[['selin',CERT[L.ck]]])}
+  if(L.ck&&L.res==='Sertifika'){if(CERT[L.ck])sc('cert_'+L.ck,'center',[['selin',CERT[L.ck]]])}
   if(L.dead&&!L.course)sc('ms_dead','town',[['selin','Kurtarma ekibi seni çıkardı, iyisin. Bu sefer şanslıydın.'],
     ['selin','Dönüş basıncını hep aklında tut. Gazın üçte ikisine inince dön; soğuk suda daha da erken.']]);
   else if(!L.course&&!L.dead){
     if(S.log.filter(d=>!d.course&&!d.dead).length===1)sc('ms_first','town',[['selin','Tekrar hoş geldin! İlk dalış hep en uzun gelir.'],
       ['selin','Bulduklarını Müze’ye teslim ettik, vitrinde görebilirsin. Görevler için Üniversite’ye uğra; araştırmacılar seni bekliyor.']]);
-    if(L.sv){add+=L.sv/KP_SURVEY;sc('ms_survey','center',[['selin','İlk ölçüm notların üniversitede! Haritalar artık senin çizdiğin çizgilerle büyüyecek.']])}
+    if(L.sv){sc('ms_survey','center',[['selin','İlk ölçüm notların üniversitede! Haritalar artık senin çizdiğin çizgilerle büyüyecek.']])}
     const lines=[];
-    for(const q0 of L.quests||[]){const q=QUESTS.find(x=>x.id===q0.id);if(!q)continue;add+=qKP(q);S.seen['qd_'+q.id]=1;
+    for(const q0 of L.quests||[]){const q=QUESTS.find(x=>x.id===q0.id);if(!q)continue;S.seen['qd_'+q.id]=1;
       const T=QTXT[q.id]||{};lines.push([q.who,(T.thx||'Teşekkürler, görev tamam!')+' (+'+qKP(q)+' katkı)']);
       if(T.news)lines.push({news:{...T.news,cty:q.cty}});
       const nx=qCur(q.who,q.cty);if(nx&&nx.cty===S.country&&!S.seen['qg_'+nx.id]){S.seen['qg_'+nx.id]=1;lines.push(qSay(nx))}}
@@ -313,7 +323,7 @@ function storySurface(L){let add=0;
     if(d>=60)sc('ms_60','town',[['selin','Altmış metre. Burası trimix dünyası; her dalış artık ciddi bir plan ister.']]);
     if(d>=100)sc('ms_100','town',[['selin','Yüz metreyi geçtin! Kasabada bundan başka bir şey konuşulmuyor.'],
       {news:{h:'Yerel dalgıç 100 metreyi geçti',s:'Trimixle inen mağara dalgıcı, ülkede çok az kişinin ulaştığı derinliğe ulaştı ve güvenle döndü.',cty:L.cty}}])}
-  S.kp+=add;if(add)$('msg').textContent+=' Katkı puanı +'+Math.round(add)+' (toplam '+kp()+').'}
+  if(L.xp)$('msg').textContent+=' Katkı puanı +'+L.xp+' (toplam '+kp()+').'}
 function kpCheck(){
   if(kp()>=50)sc('kp_50','museum',[['mudur','Katkı puanın 50’yi geçti. Üniversitede adını konuşmaya başladılar.']]);
   if(kp()>=150)sc('kp_150','museum',[['mudur','Artık ciddi bir dalgıçsın. Karadüden’den bahsederken kimse gülmüyor.']]);
@@ -339,7 +349,7 @@ function obCheck(){if(!S.seen.ob_done&&!S.seen.ob_off&&S.seen.v_uni&&S.seen.v_sh
 // Kasaba: hedef çubuğu, rehber ve vurgulanan yer; Mağaralar: vurgulanan mağara
 function storyDecorate(s){const st=obStep();
   if(s==='hub'){const box=$('places');for(const o of document.querySelectorAll('#hub .guide,#hub .goalbar'))o.remove();
-    const gb=el('button','goalbar');gb.append(el('span','l','HEDEF'),el('b','','Karadüden'),el('span','small','Katkı puanı '+kp()+'/'+KD_KP));
+    const gb=el('button','goalbar');gb.append(el('span','l','HEDEF'),el('b','','Karadüden'),el('span','small','Katkı puanı '+kp()));
     gb.onclick=()=>show('levels');box.before(gb);
     if(st){const gd=el('div','guide'),av=document.createElement('canvas');av.width=av.height=120;av.className='gav';
       const x=av.getContext('2d');x.scale(.4,.4);x.translate(0,-30);portrait(x,'selin',0,false,false);
@@ -373,8 +383,8 @@ const BRIEF={
     k:[['Shift (basılı)','hızlı yüz: gaz tüketimi 2,5 kat'],['C (basılı, 1 sn)','al / fotoğraf çek']]},
   side:{s:['İki yan tüple dalarsın: sağ ve sol tüp ayrı ayrı.','Tüpleri dengeli kullan: birinden biraz kullanınca G ile diğerine geç.','Yalnızca sidemount ile geçilen dar geçitten geç.','Şamandıraya dokun ve girişe dön.'],k:[['G','diğer yan tüpe geç']]},
   nitrox:{s:['Nitrox 32 ile dalarsın: MOD 33 metre.','Bilgisayarda ppO2’yi izle; 1,4’ü geçme.','30 metredeki şamandıraya in ve dön. Daha derine inme.'],k:[]},
-  tech1:{s:['Ana tüp ve bir stage ile dalarsın; karışım Trimix 18/45.','Tek tüp yetmez: ana tüpün bir kısmını kullanınca G ile stage’e geç.','60 metredeki şamandıraya ulaş ve girişe dön.','Bir tüp biterse 5 saniye içinde G ile gazı olan tüpe geç.'],k:[['G','sıradaki tüpe geç']]},
-  tech2:{s:['Ana tüp ve iki stage; karışım Trimix 12/65.','Tüpleri sırayla kullan: G ile aralarında geç. Bir stage yetmez, ikisi yeter.','Stage’ler sürtünme yapar, yavaşlarsın: gaz planını ona göre yap.','90 metredeki şamandıraya ulaş ve dön.'],k:[['G','sıradaki tüpe geç']]},
+  tech1:{s:['Çiftli tüple dalarsın; karışım Trimix 18/45.','Tek tüp bu mesafeye yetmezdi: çiftli tüpün iki katı gazı var.','60 metredeki şamandıraya ulaş ve girişe dön.'],k:[]},
+  tech2:{s:['Çiftli tüp ve bir stage; karışım Trimix 12/65.','Çiftli tüp tek başına yetmez: G ile stage’e geç. Bir tüp biterse 5 saniye içinde gazı olan tüpe geç.','Stage sürtünme yapar, yavaşlarsın: gaz planını ona göre yap.','90 metredeki şamandıraya ulaş ve dön.'],k:[['G','sıradaki tüpe geç']]},
   tech3:{s:['Çiftli tüp ve iki stage; karışım Trimix 10/90.','Tüpler arasında G ile geç; bir stage yetmez, ikisi yeter.','110 metredeki şamandıraya ulaş ve dön.'],k:[['G','sıradaki tüpe geç']]},
   dpv:{s:['Shift’i basılı tuttuğun sürece DPV çalışır: dört kat hız.','Süren 70 saniye: şamandıraya ulaş ve girişe dön.','DPV’yi bırakınca palete dönersin; hız düşer.'],k:[['Shift (basılı)','DPV’yi çalıştır']]},
   ccr:{s:['CCR ile dalarsın: kapalı devre, gaz çok daha uzun yeter.','50 metredeki şamandıraya in ve girişe dön.'],k:[]},
@@ -396,8 +406,8 @@ function drawKara(x,w,h){const sb=document.createElement('canvas');sb.width=w;sb
 function finalCard(card,meta,pv){card.classList.add('final');const cl=el('ul','req cond');
   for(const n of KD_COND)cl.append(el('li','','• '+n));
   const ok=kdReady();
-  meta.append(el('div','l','KOŞULLAR'),cl,el('div','l','KEŞİF TALEBİ · KATKI PUANI '+kp()+'/'+KD_KP),
-    el('div','lock',ok?'Keşif ekibi kuruldu · dalış yakında':'Keşif talebi '+KD_KP+' katkı puanıyla açılır'))}
+  meta.append(el('div','l','KOŞULLAR'),cl,
+    el('div','lock',ok?'Keşif ekibi kuruldu · dalış yakında':'Hazır olduğunda kendin girersin · dalış yakında'))}
 
 // --- Logbook: gazete kupürleri ---
 function renderNews(v){if(!S.news.length)return;v.append(el('h3','shelf-title','Gazete kupürleri'));const g0=el('div','clips');
@@ -406,6 +416,5 @@ function renderNews(v){if(!S.news.length)return;v.append(el('h3','shelf-title','
 
 // --- Hikâyeden önceki kayıt: katkı puanını geriye dönük hesapla, oynanmış yerlerin sahnelerini atla ---
 if(S.oldSave){delete S.oldSave;
-  S.kp=QUESTS.filter(q=>S.qd[q.id]).reduce((s,q)=>s+qKP(q),0)+Object.keys(cert).length*KP_CERT+surveyed()/KP_SURVEY;
   if(S.log.length)for(const k of ['intro','v_prep','ms_first','trial','v_trial','ob_done'])S.seen[k]=1;
   for(const q of QUESTS)if(S.qd[q.id])S.seen['qd_'+q.id]=S.seen['qg_'+q.id]=1}

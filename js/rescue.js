@@ -4,12 +4,12 @@
 //  2. C basılı: yedek stage'i ver (o ana kadar sen taşırsın: stage kadar sürtünme).
 //  3. Dalgıç izini takip eder; standart paletle yüzer, arkanda durur. Aradaki mesafe (iz boyunca) R_CONTACT'ı geçerse temas kopar: durur, bekler.
 //  4. Kendi tüpünden (verilen stage) solur. Gaz paylaşımı şimdilik yok (kullanıcı kararı): tüpü biterse görev başarısız.
-//  5. Girişte birlikte E ile çıkınca görev tamam: para, katkı puanı, gazete.
+//  5. Girişte birlikte E ile çıkınca görev tamam: katkı puanı (görevler para vermez), gazete.
 // Başarısızlık: hava cebi süresi dolması, kazazedenin tüpünün bitmesi, senin gazının bitmesi / hipotermi, onsuz ya da ona ulaşmadan çıkmak.
 // Başarısız görev hiç yaşanmamış gibi olur: dalıştan önceki kayda dönülür; ekranda "Tekrar dene" ve "Ana menüye dön".
 // Çağrı: yarı kuru ya da kuru elbise alındıktan sonra bir gerçek dalış yapılınca (soğuk kol 8 °C).
 const RESCUES=[
-  {id:'r1',cave:'mavi',cty:'tr',e:'OP',back:4,who:'can',t:'Soğuk kolda mahsur dalgıç',r:3000,kp:30,pocket:40,
+  {id:'r1',cave:'mavi',cty:'tr',e:'OP',back:4,who:'can',t:'Soğuk kolda mahsur dalgıç',kp:50,pocket:40,
     open:()=>suitDives()>=1,req:'Yarı kuru ya da kuru elbise (su 8 °C)',hint:'soğuk kolun sonunda',nm:['Can','Can’a','Can’ın'], // ad: yalın, yönelme, tamlayan (Türkçe ekler)
     
     d:'Can Erdem soğuk kolda tortu kalkınca hattı kaybetti; kolun sonundaki hava cebinde bekliyor. Ona yedek stage götür ve birlikte çık.',
@@ -87,8 +87,8 @@ function rsSurfaceFail(dead,why){const R=S.rs;if(!R||R.failed)return !!(R&&R.fai
   return false}
 // Başarılı çıkış: ödül (katkı puanı ve sahneler storySurface'te)
 function rsEnd(dead){const R=S.rs;S.rs=null;if(!R)return null;S.resc=null;const r=R.r;
-  S.seen[r.id+'_done']=1;S.bank+=r.r;return {id:r.id,ok:true,n:R.it.n,t:r.t,r:r.r}}
-const rsMsg=x=>' Kurtarma: '+x.n+' sağ salim yüzeyde, +'+money(x.r)+'.';
+  S.seen[r.id+'_done']=1;return {id:r.id,ok:true,n:R.it.n,t:r.t}}
+const rsMsg=x=>' Kurtarma: '+x.n+' sağ salim yüzeyde.';
 // --- Başarısızlık: hiç yaşanmamış gibi. Dalış öncesi kayıt (rsSnap) geri yazılır, sayfa yeniden yüklenir. ---
 const RS_RETRY='caveDiver.rescueRetry';
 function rsSnap(){save();S.rsSnap=localStorage.getItem(SAVE_KEY)}
@@ -108,7 +108,7 @@ addEventListener('load',()=>{const nx=sessionStorage.getItem(RS_RETRY);sessionSt
 // Dalış hazırlığı alt başlığı
 const rsSub=()=>S.resc==='th'?thSub():'ACİL · Kurtarma dalışı · '+CAVES[S.cave].n+' · kazazedenin tek gazı verdiğin stage: dönüşü planla';
 const _ssR=storySurface;storySurface=L=>{const x=L.rs;
-  if(x&&x.ok){const r=RESCUES.find(q=>q.id===x.id);S.kp+=r.kp;$('msg').textContent+=' Katkı puanı +'+r.kp+'.';
+  if(x&&x.ok){const r=RESCUES.find(q=>q.id===x.id);
     sc(null,'town',[...RTXT[x.id].ok.map((l,i)=>i===RTXT[x.id].ok.length-1?[l[0],l[1]+' (+'+r.kp+' katkı)']:l),{news:{...r.news,cty:r.cty}}])}
   _ssR(L)};
 
@@ -152,7 +152,7 @@ function rsCards(L0){for(const r of rsOpen()){const i=caveIdx(r.cave),cv0=CAVES[
   const pv=document.createElement('canvas');pv.width=520;pv.height=260;pv.className='pv';cavePreview(pv,cv0.cave,520,260);
   const x=pv.getContext('2d');x.fillStyle='rgba(216,50,42,.85)';x.fillRect(0,0,520,40);x.fillStyle='#fff';x.font='bold 22px Nunito,system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('ACİL · KURTARMA',260,21);
   const meta=el('div','meta');meta.append(el('div','l','ACİL · '+cv0.n.toLocaleUpperCase('tr-TR')),el('h2','',r.t),el('p','dim',r.d));
-  const cs=el('dl','cstats');for(const [a,b] of [['Nerede',r.where],['Hava cebi','~'+r.pocket+' dk (dalış başından)'],['Ödül',money(r.r)+' · +'+r.kp+' katkı puanı'],['Gereken',r.req+' · yedek stage ekipten']])cs.append(el('dt','',a),el('dd','',b));
+  const cs=el('dl','cstats');for(const [a,b] of [['Nerede',r.where],['Hava cebi','~'+r.pocket+' dk (dalış başından)'],['Ödül','+'+r.kp+' katkı puanı'],['Gereken',r.req+' · yedek stage ekipten']])cs.append(el('dt','',a),el('dd','',b));
   const b=el('button','','Kurtarmaya hazırlan');b.onclick=()=>{S.cave=i;S.resc=r.id;use(cv0.cave);openPage('prep')};
   meta.append(cs,b);card.append(pv,meta);L0.append(card)}}
 const _rlR=renderLevels;renderLevels=()=>{_rlR();const L0=$('caveList');if(!rsOpen().length)return;

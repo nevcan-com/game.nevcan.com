@@ -5,7 +5,7 @@ const SAVE_KEY='caveDiver.v1';let wiping=false;
 function save(){if(wiping)return;
   try{const caves={};for(const c of CAVES)if(c.cave)caves[c.id]={edges:c.cave.E.map(e=>[e.seen?1:0,e.vis?1:0,Math.round((e.sv||0)*10)/10]),
       items:c.cave.items.filter(it=>!it.rnd).map(it=>it.banked?1:0)};
-    localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,bank:S.bank,line:S.line,own,cert,paid,L,mix:S.mix,st:S.st,log:S.log,cave:S.cave,country:S.country,q:S.q,qd:S.qd,story:{seen:S.seen,kp:S.kp,news:S.news},caves}))}catch(e){}}
+    localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,bank:S.bank,line:S.line,own,cert,paid,L,mix:S.mix,st:S.st,log:S.log,cave:S.cave,country:S.country,q:S.q,qd:S.qd,story:{seen:S.seen,news:S.news},caves}))}catch(e){}}
 // Mağara durumunu yükle: kenarlar (görüldü, ziyaret, ölçülen m) ve sabit buluntular (teslim edildi). Uzunluk tutmazsa yok sayılır.
 function loadCave(c,d){if(!d)return;
   if(d.edges&&d.edges.length===c.E.length)c.E.forEach((e,i)=>{const q=d.edges[i];e.seen=!!q[0];e.vis=!!q[1];e.sv=e.mx=q[2]||0});svFix(c.E);for(const e of c.E)e.mx=e.sv||0;
@@ -19,7 +19,7 @@ function load(){let d;try{d=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){
   Object.assign(own,d.own);Object.assign(cert,d.cert);Object.assign(paid,d.paid);
   for(const k in L)if(d.L&&k in d.L)L[k]=d.L[k];
   S.country=CTY[d.country]?d.country:'tr';S.q=d.q||{};S.qd=d.qd||{};
-  if(d.story){S.seen=d.story.seen||{};S.kp=d.story.kp||0;S.news=d.story.news||[]}else S.oldSave=true; // hikâyeden önceki kayıt: story.js tamamlar
+  if(d.story){S.seen=d.story.seen||{};S.news=d.story.news||[]}else S.oldSave=true; // hikâyeden önceki kayıt: story.js tamamlar
   if(d.caves){for(const c of CAVES)if(c.cave)loadCave(c.cave,d.caves[c.id])}
   else loadCave(MAIN,{edges:d.edges,items:d.items}); // eski kayıt: yalnız Mavi Kuyu
   if(!CAVES[S.cave]||!CAVES[S.cave].cave||CAVES[S.cave].cty!==S.country)S.cave=CAVES.findIndex(c=>c.cty===S.country&&c.cave);

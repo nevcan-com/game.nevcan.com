@@ -83,6 +83,7 @@ body:not(.diving) .hud{display:none}
   background:#17407a;border-bottom:4px solid #1a1430}
 .sign .till{margin-left:auto;text-align:right;background:#0a1838;border:2px solid #2f6fb0;border-radius:10px;padding:6px 12px}
 .sign .till .l{display:block}
+.sign .till+.till{margin-left:0}
 #msg{margin:0 0 14px;color:#a9c4e6;line-height:1.5}
 #tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 #view{margin-bottom:16px}
@@ -198,7 +199,7 @@ table.log tr.det td{padding:0 8px 8px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}
 .chips .l{font-size:10px;letter-spacing:.06em;color:#7f9cc4;width:70px}
 .chip{font-size:12px;padding:1px 7px;border-radius:9px;background:#14305a;color:#d6e6ff}
-.chip.c-photo{background:#1d3d4a;color:#a8ecff}.chip.c-quest{background:#3a2d16;color:#ffd58a}.chip.c-ach{background:#2c2350;color:#d4c4ff}
+.chip.c-photo{background:#1d3d4a;color:#a8ecff}.chip.c-quest{background:#3a2d16;color:#ffd58a}.chip.c-ach{background:#2c2350;color:#d4c4ff}.chip.c-note{background:#4a2a1e;color:#ffc6a8;font-style:italic}.chip.c-gear{background:#22303f;color:#b8c8da}
 .v-log .stats{grid-template-columns:repeat(4,1fr)}
 
 /* Yazı tipleri: metin Nunito, başlık/logo/düğme Baloo 2 (ikisi de Türkçe karakter destekli, latin-ext) */
@@ -217,6 +218,21 @@ button{font-weight:700}
 /* Hikâye sahnesi (js/story.js) */
 #scene{position:fixed;inset:0;z-index:40;display:none;cursor:pointer;user-select:none}
 #sceneBg{position:absolute;inset:0;width:100%;height:100%}
+#cut{position:fixed;inset:0;z-index:45;display:none;cursor:pointer;user-select:none;animation:cutin .35s ease-out}
+@keyframes cutin{from{opacity:0}}
+#cutCv{position:absolute;inset:0;width:100%;height:100%}
+#cutCap{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:min(900px,92vw);min-height:64px;background:rgba(10,24,52,.96);border:2px solid #2f6fb0;border-radius:16px;padding:18px 26px;box-sizing:border-box}
+#cutSkip{position:absolute;top:16px;right:16px;background:rgba(10,24,52,.8)}
+#cutLog{display:none;position:absolute;right:max(3vw,calc(50% - 560px));top:50%;transform:translateY(-58%) rotate(1deg);width:min(440px,90vw);max-height:68vh;overflow:auto;
+  background:repeating-linear-gradient(#f3ead8 0 27px,#d9cdb3 27px 28px);color:#2a2418;padding:18px 24px 14px 44px;box-sizing:border-box;border-radius:6px;
+  box-shadow:0 20px 60px rgba(0,0,0,.55);font-family:Georgia,'Times New Roman',serif;animation:pin .45s ease-out;border-left:6px solid #c0392b}
+#cutLog .lh{font:700 12px Nunito,system-ui;letter-spacing:.12em;color:#8a3a2a}
+#cutLog h3{margin:2px 0 8px;font-size:22px;font-family:Georgia,serif}
+#cutLog .lg{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:15px;margin-bottom:6px}#cutLog .lg .k{color:#6a5a40}
+#cutLog .ls{font:700 11px Nunito,system-ui;letter-spacing:.12em;color:#8a3a2a;margin-top:10px}
+#cutLog .chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}#cutLog .chip{background:#e4d8bd;border:1px solid #b9a988;border-radius:10px;padding:1px 8px;font:13px Nunito,system-ui;color:#2a2418}
+#cutLog ul{margin:4px 0;padding-left:18px;font-size:15px;line-height:1.55;font-style:italic}#cutLog p.ok{margin:4px 0;font-style:italic}
+#cutLog .nx{margin-top:10px;text-align:right;font:700 12px Nunito,system-ui;color:#8a3a2a;animation:scb 1s infinite}
 .por{position:absolute;bottom:120px;width:300px;height:360px;transition:transform .35s,opacity .35s,filter .3s}
 #porL{left:max(3vw,calc(50% - 500px))}#porR{right:max(3vw,calc(50% - 500px));transform:scaleX(-1)}
 .por.off{opacity:0;transform:translateY(40px)}#porR.off{transform:scaleX(-1) translateY(40px)}

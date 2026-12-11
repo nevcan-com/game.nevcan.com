@@ -85,41 +85,41 @@ const GIV={
 // m: eşleşme (ty, n: ad, sp: herhangi bir tür, q: görevin kendi numunesi). cty/cave: nerede sayılır. n: adet, r: ödül ($).
 // spawn: görev açıkken mağaraya konan görev eşyaları (numuneler). need: gereken ekipman.
 const QUESTS=[
-  {id:'m1',who:'mudur',cty:'tr',t:'3 sikke getir',d:'Mavi Kuyu’da sikke bul ve müzeye teslim et.',m:{ty:'coin'},n:3,r:600},
-  {id:'m2',who:'mudur',cty:'tr',t:'İki amfora',d:'Mavi Kuyu’daki iki amforayı vitrine getir. Biri dar geçidin ardında.',m:{ty:'amph'},n:2,r:2500},
-  {id:'m3',who:'mudur',cty:'mx',t:'Maya çömleği',d:'Meksika’da Sak Ha cenotesinden bir Maya çömleği getir.',m:{n:'Maya çömleği'},n:1,r:2000},
-  {id:'m4',who:'mudur',cty:'mx',t:'5 yeşim boncuk',d:'Meksika cenotelerinden yeşim boncuk topla.',m:{n:'Yeşim boncuk'},n:5,r:1500},
-  {id:'m5',who:'mudur',cty:'fr',t:'4 Gallo-Roma sikkesi',d:'Fransa’daki kaynak mağaralarından Roma dönemi sikkeleri.',m:{n:'Gallo-Roma sikkesi'},n:4,r:1500},
-  {id:'m6',who:'mudur',cty:'fr',t:'Neolitik çanak',d:'Fontaine Noire’ın yan kolundaki çanağı getir.',m:{n:'Neolitik çanak'},n:1,r:3000},
-  {id:'l1',who:'leyla',cty:'tr',t:'Mağara resimleri',d:'Mavi Kuyu’daki mağara resimlerini fotoğrafla.',m:{n:'Mağara resimleri'},n:1,r:800,need:'cam'},
-  {id:'l2',who:'leyla',cty:'tr',t:'Antik yazıt',d:'Akıntılı kolun ardındaki yazıtı fotoğrafla.',m:{n:'Antik yazıt'},n:1,r:1500,need:'cam'},
-  {id:'l3',who:'leyla',cty:'mx',t:'Maya duvar resmi',d:'Sak Ha’daki duvar resmini fotoğrafla.',m:{n:'Maya duvar resmi'},n:1,r:2000,need:'cam'},
-  {id:'l4',who:'leyla',cty:'fr',t:'El izleri',d:'Fontaine Noire’daki Paleolitik el izlerini fotoğrafla.',m:{n:'Paleolitik el izleri'},n:1,r:2500,need:'cam'},
-  {id:'d1',who:'deniz',cty:'tr',t:'2 tür',d:'Mavi Kuyu’da iki farklı canlı türünü fotoğrafla.',m:{sp:1},n:2,r:1000,need:'cam'},
-  {id:'d2',who:'deniz',cty:'mx',t:'3 tür',d:'Meksika cenotelerinde üç farklı türü fotoğrafla (Remipedia dahil).',m:{sp:1},n:3,r:2500,need:'cam'},
-  {id:'d3',who:'deniz',cty:'fr',t:'2 tür',d:'Fransa’da iki türü fotoğrafla: Niphargus ve yılan balığı.',m:{sp:1},n:2,r:2500,need:'cam'},
-  {id:'w1',who:'mert',cty:'tr',t:'Soğuk koldan su',d:'Mavi Kuyu’nun soğuk kolundan (8 °C) su numunesi al.',m:{q:1},n:1,r:1200,spawn:[{cave:'mavi',e:'OP',t:20,ty:'sample',n:'Su numunesi'}]},
-  {id:'w2',who:'mert',cty:'tr',t:'30 m altından su',d:'Mavi Kuyu’da E–F tünelinden, 30 metrenin altından su numunesi.',m:{q:1},n:1,r:1500,spawn:[{cave:'mavi',e:'EF',t:30,ty:'sample',n:'Su numunesi'}]},
-  {id:'w3',who:'mert',cty:'fr',t:'Kaynak suyu',d:'Fontaine Noire’ın akıntılı galerisinden su numunesi.',m:{q:1},n:1,r:2500,spawn:[{cave:'noire',e:'CD',t:30,ty:'sample',n:'Su numunesi'}]},
-  {id:'a1',who:'asli',cty:'tr',t:'Tortu numunesi',d:'Mavi Kuyu’da B–C tünelinden tortu numunesi.',m:{q:1},n:1,r:700,spawn:[{cave:'mavi',e:'BC',t:40,ty:'sample',n:'Tortu numunesi'}]},
-  {id:'a2',who:'asli',cty:'mx',t:'Kuyu dibi tortusu',d:'Yax Ch’en’de C–D tünelinden tortu numunesi.',m:{q:1},n:1,r:1800,spawn:[{cave:'yaxchen',e:'CD',t:20,ty:'sample',n:'Tortu numunesi'}]},
-  {id:'a3',who:'asli',cty:'fr',t:'75 m tortusu',d:'Gouffre de l’Ours’un dibinden, 75 metreden tortu numunesi.',m:{q:1},n:1,r:3500,spawn:[{cave:'ours',e:'DE',t:30,ty:'sample',n:'Tortu numunesi'}]},
+  {id:'m1',who:'mudur',cty:'tr',t:'3 sikke getir',d:'Mavi Kuyu’da sikke bul ve müzeye teslim et.',m:{ty:'coin'},n:3,xp:5},
+  {id:'m2',who:'mudur',cty:'tr',t:'İki amfora',d:'Mavi Kuyu’daki iki amforayı vitrine getir. Biri dar geçidin ardında.',m:{ty:'amph'},n:2,xp:15},
+  {id:'m3',who:'mudur',cty:'mx',t:'Maya çömleği',d:'Meksika’da Sak Ha cenotesinden bir Maya çömleği getir.',m:{n:'Maya çömleği'},n:1,xp:10},
+  {id:'m4',who:'mudur',cty:'mx',t:'5 yeşim boncuk',d:'Meksika cenotelerinden yeşim boncuk topla.',m:{n:'Yeşim boncuk'},n:5,xp:10},
+  {id:'m5',who:'mudur',cty:'fr',t:'4 Gallo-Roma sikkesi',d:'Fransa’daki kaynak mağaralarından Roma dönemi sikkeleri.',m:{n:'Gallo-Roma sikkesi'},n:4,xp:10},
+  {id:'m6',who:'mudur',cty:'fr',t:'Neolitik çanak',d:'Fontaine Noire’ın yan kolundaki çanağı getir.',m:{n:'Neolitik çanak'},n:1,xp:15},
+  {id:'l1',who:'leyla',cty:'tr',t:'Mağara resimleri',d:'Mavi Kuyu’daki mağara resimlerini fotoğrafla.',m:{n:'Mağara resimleri'},n:1,xp:5,need:'cam'},
+  {id:'l2',who:'leyla',cty:'tr',t:'Antik yazıt',d:'Akıntılı kolun ardındaki yazıtı fotoğrafla.',m:{n:'Antik yazıt'},n:1,xp:10,need:'cam'},
+  {id:'l3',who:'leyla',cty:'mx',t:'Maya duvar resmi',d:'Sak Ha’daki duvar resmini fotoğrafla.',m:{n:'Maya duvar resmi'},n:1,xp:15,need:'cam'},
+  {id:'l4',who:'leyla',cty:'fr',t:'El izleri',d:'Fontaine Noire’daki Paleolitik el izlerini fotoğrafla.',m:{n:'Paleolitik el izleri'},n:1,xp:15,need:'cam'},
+  {id:'d1',who:'deniz',cty:'tr',t:'2 tür',d:'Mavi Kuyu’da iki farklı canlı türünü fotoğrafla.',m:{sp:1},n:2,xp:5,need:'cam'},
+  {id:'d2',who:'deniz',cty:'mx',t:'3 tür',d:'Meksika cenotelerinde üç farklı türü fotoğrafla (Remipedia dahil).',m:{sp:1},n:3,xp:15,need:'cam'},
+  {id:'d3',who:'deniz',cty:'fr',t:'2 tür',d:'Fransa’da iki türü fotoğrafla: Niphargus ve yılan balığı.',m:{sp:1},n:2,xp:10,need:'cam'},
+  {id:'w1',who:'mert',cty:'tr',t:'Soğuk koldan su',d:'Mavi Kuyu’nun soğuk kolundan (8 °C) su numunesi al.',m:{q:1},n:1,xp:10,spawn:[{cave:'mavi',e:'OP',t:20,ty:'sample',n:'Su numunesi'}]},
+  {id:'w2',who:'mert',cty:'tr',t:'30 m altından su',d:'Mavi Kuyu’da E–F tünelinden, 30 metrenin altından su numunesi.',m:{q:1},n:1,xp:10,spawn:[{cave:'mavi',e:'EF',t:30,ty:'sample',n:'Su numunesi'}]},
+  {id:'w3',who:'mert',cty:'fr',t:'Kaynak suyu',d:'Fontaine Noire’ın akıntılı galerisinden su numunesi.',m:{q:1},n:1,xp:20,spawn:[{cave:'noire',e:'CD',t:30,ty:'sample',n:'Su numunesi'}]},
+  {id:'a1',who:'asli',cty:'tr',t:'Tortu numunesi',d:'Mavi Kuyu’da B–C tünelinden tortu numunesi.',m:{q:1},n:1,xp:5,spawn:[{cave:'mavi',e:'BC',t:40,ty:'sample',n:'Tortu numunesi'}]},
+  {id:'a2',who:'asli',cty:'mx',t:'Kuyu dibi tortusu',d:'Yax Ch’en’de C–D tünelinden tortu numunesi.',m:{q:1},n:1,xp:15,spawn:[{cave:'yaxchen',e:'CD',t:20,ty:'sample',n:'Tortu numunesi'}]},
+  {id:'a3',who:'asli',cty:'fr',t:'75 m tortusu',d:'Gouffre de l’Ours’un dibinden, 75 metreden tortu numunesi.',m:{q:1},n:1,xp:25,spawn:[{cave:'ours',e:'DE',t:30,ty:'sample',n:'Tortu numunesi'}]},
   // Mağaracılık kulübü: haritalama (m.sv: o mağarada Cave Survey ile ölçülen toplam metre). Pusula ve Cave Survey sertifikası ister.
-  {id:'e1',who:'ece',cty:'tr',t:'Mavi Kuyu: 150 m',d:'Mavi Kuyu’nun ilk 150 metresini pusulayla ölç.',m:{sv:'mavi'},n:150,r:1200,need:'compass',cert:'survey'},
-  {id:'e2',who:'ece',cty:'tr',t:'Mavi Kuyu: 500 m',d:'Yan kollar dahil Mavi Kuyu’nun 500 metresini haritala.',m:{sv:'mavi'},n:500,r:3000,need:'compass',cert:'survey'},
-  {id:'e3',who:'ece',cty:'mx',t:'Sak Ha: 250 m',d:'Sak Ha’nın uzun galerilerinden 250 metresini ölç.',m:{sv:'sakha'},n:250,r:2500,need:'compass',cert:'survey'},
-  {id:'e4',who:'ece',cty:'fr',t:'Fontaine Noire: 200 m',d:'Akıntılı galeri dahil Fontaine Noire’ın 200 metresini ölç.',m:{sv:'noire'},n:200,r:3000,need:'compass',cert:'survey'}];
+  {id:'e1',who:'ece',cty:'tr',t:'Mavi Kuyu: 150 m',d:'Mavi Kuyu’nun ilk 150 metresini pusulayla ölç.',m:{sv:'mavi'},n:150,xp:10,need:'compass',cert:'survey'},
+  {id:'e2',who:'ece',cty:'tr',t:'Mavi Kuyu: 500 m',d:'Yan kollar dahil Mavi Kuyu’nun 500 metresini haritala.',m:{sv:'mavi'},n:500,xp:25,need:'compass',cert:'survey'},
+  {id:'e3',who:'ece',cty:'mx',t:'Sak Ha: 250 m',d:'Sak Ha’nın uzun galerilerinden 250 metresini ölç.',m:{sv:'sakha'},n:250,xp:20,need:'compass',cert:'survey'},
+  {id:'e4',who:'ece',cty:'fr',t:'Fontaine Noire: 200 m',d:'Akıntılı galeri dahil Fontaine Noire’ın 200 metresini ölç.',m:{sv:'noire'},n:200,xp:20,need:'compass',cert:'survey'}];
 const qCur=(who,cty)=>QUESTS.find(q=>q.who===who&&q.cty===cty&&!S.qd[q.id]);  // görev verenin o ülkedeki sıradaki (açık) görevi
 const qActive=()=>Object.keys(GIV).flatMap(w=>Object.keys(CTY).map(c=>qCur(w,c))).filter(Boolean);
 const qMatch=(q,it,cave)=>!q.m.sv&&ctyOf(cave)===q.cty&&(!q.m.ty||it.ty===q.m.ty)&&(!q.m.n||it.n===q.m.n)&&(!q.m.sp||it.ty==='species')&&(!q.m.q||it.q===q.id);
 // İlerleme: sabit buluntularda müzeye teslim edilmiş (banked) olanlar sayılır; rastgele ve görev eşyalarında dalış sonunda biriken sayaç
 function qProg(q){if(q.m.sv)return Math.min(q.n,Math.floor(surveyedIn(CAVES[caveIdx(q.m.sv)].cave)));let n=S.q[q.id]||0;for(const c of CAVES)if(c.cave&&c.cty===q.cty)n+=c.cave.items.filter(it=>!it.rnd&&it.banked&&qMatch(q,it,c.cave)).length;return Math.min(n,q.n)}
-// Yüzeye başarıyla çıkınca: bu dalışta alınan rastgele/görev eşyalarını say, biten görevlerin ödülünü öde. Mesaj listesi döner.
+// Yüzeye başarıyla çıkınca: bu dalışta alınan rastgele/görev eşyalarını say, biten görevleri işaretle (ödül XP: storySurface). Mesaj listesi döner.
 function qSurface(){const out=[]; // tamamlanan görevler: {who,t,r}
   // rastgele buluntular o ülkenin tamamlanmamış bütün görevlerine sayılır (sıra gelince boşa gitmesin); görev eşyaları yalnız kendi görevine
   for(const q of QUESTS)if(!S.qd[q.id])for(const it of items)if(it.rnd&&it.dv&&qMatch(q,it,CAVE))S.q[q.id]=(S.q[q.id]||0)+1;
   for(let again=true;again;){again=false;
-    for(const q of qActive())if(qProg(q)>=q.n){S.qd[q.id]=1;S.bank+=q.r;out.push(q);again=true}}
+    for(const q of qActive())if(qProg(q)>=q.n){S.qd[q.id]=1;out.push(q);again=true}}
   return out}
 // Dalış başında görev eşyalarını mağaraya koy (yalnızca açık görevlerin, eksik adet kadar)
 function qSpawn(){const id=CAVES[S.cave].id;

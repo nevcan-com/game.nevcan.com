@@ -2,17 +2,17 @@
 // c: fiyat ($). need: satın almak için gereken sertifika (TR anahtarı). Stage için gereken sertifika adet sayısına göre değişir (bkz. need()).
 const CAT={
   single:{slot:'tank',n:'Tek tüp',cap:1},
-  twin:{slot:'tank',n:'Çiftli tüp',cap:2,c:1200,d:'Gaz kapasitesi 2 katı'},
+  twin:{slot:'tank',n:'Çiftli tüp',cap:2,c:1200,d:'Gaz kapasitesi 2 katı',need:'tech1'},
   side:{slot:'tank',n:'Sidemount',cap:2,c:2500,d:'İki ayrı yan tüp (G ile geçilir), dar geçitlerden geçer',need:'side'},
   ccr:{slot:'tank',n:'CCR',cap:5,c:15000,d:'Gaz kapasitesi 5 katı',need:'ccr'},
-  stage:{slot:'stage',n:'Stage tüp',c:1500,d:'Ayrı tüp, yarım tüp gaz. G ile geçilir. En fazla 2',max:2,need:'tech1'},
+  stage:{slot:'stage',n:'Stage tüp',c:1500,d:'Ayrı tüp, yarım tüp gaz. G ile geçilir. En fazla 2',max:2,need:'tech2'},
   c1:{slot:'comp',n:'Dalış bilgisayarı',c:500,d:'Dönüş basıncı ve stage uyarısı'},
   c2:{slot:'comp',n:'Teknik bilgisayar',c:1500,d:'Uyarılar ve bu derinlikte kalan dakika'},
   c3:{slot:'comp',n:'HUD bilgisayar',c:3500,d:'Bilgiler maskede: aktif tüp, derinlik, dönüşe kalan mesafe'},
-  l0:{slot:'light',n:'Yedek fener'},
+  l0:{slot:'light',n:'Yedek fener',d:'Küçük el feneri. Başlangıç donanımı'},
   l1:{slot:'light',n:'Ana ışık',c:900,d:'2 kat görüş mesafesi'},
   l2:{slot:'light',n:'Kanister ışık',c:2200,d:'Yaklaşık 4 kat görüş mesafesi'},
-  f0:{slot:'fins',n:'Standart palet'},
+  f0:{slot:'fins',n:'Standart palet',d:'Başlangıç donanımı'},
   f1:{slot:'fins',n:'Teknik palet',c:700,d:'%50 daha hızlı',spd:1.5},
   dpv:{slot:'acc',n:'DPV',c:4000,d:'Shift ile 4 kat hız',need:'dpv'},
   cam:{slot:'acc',n:'Kamera',c:600,d:'Fotoğraf gerektiren buluntular'},
@@ -61,7 +61,7 @@ const gasLeft=()=>S.tanks.reduce((s,t)=>s+t.gas,0);
 // Stage yuvaları sertifikayla açılır: Tech 1 ilkini, Tech 2 ikincisini
 const slotOpen=s=>s==='st1'?!!cert.tech1:s==='st2'?!!cert.tech2:true;
 // Bir parçanın n. adedini almak için gereken sertifika
-const need=(k,n)=>k==='stage'?(n>=1?'tech2':'tech1'):CAT[k].need;
+const need=(k,n)=>k==='stage'?(n>=1?'tech3':'tech2'):CAT[k].need; // 1. stage Tech 2, 2. stage Tech 3
 // --- Gaz karışımları: O2 ve He oranı, tüp başına dolum ücreti ($), gereken sertifika ---
 // Narkoz: END = (derinlik+10)(1-He)-10; END 30 m'yi geçince başlar. MOD: ppO2 = O2 x (derinlik/10+1); 1,4 üstünde bilgisayar uyarır (toksisite şimdilik yok).
 // scr: SCR çarpanı (nitrox şimdilik dip süresini uzatır: SCR düşer; deko gelince asıl faydası oraya taşınır). max: önerilen en derin (m).
@@ -88,7 +88,7 @@ const lineTxt=()=>Math.floor(S.line)>=1000?(Math.floor(S.line)/1000).toFixed(2).
 const handHas=k=>k==='dpv'?S.train==='dpv'||!!(own.dpv&&cert.dpv):k==='cam'?!!own.cam:k==='reel'?S.train==='survey'||!!(cert.survey&&own.compass&&S.line>=1):false;
 // Slotlar: oyuncunun seçimi (L.hs); seçim yoksa sahip olunanlar sırayla. Sahip olunmayan ya da tekrar eden boş sayılır.
 // Slot sayısı katkı puanıyla artar: başta 1, 200 puanda 2, 500 puanda 3.
-const HAND_KP=[0,200,500],handN=()=>HAND_KP.filter(k=>Math.floor(S.kp||0)>=k).length;
+const HAND_KP=[0,200,500],handN=()=>HAND_KP.filter(k=>kp()>=k).length;
 function handSlots(){const h=L.hs||HANDK.filter(handHas),out=[];for(let i=0;i<handN();i++){const k=h[i];out.push(k&&handHas(k)&&!out.includes(k)?k:null)}return out}
 const dpvOn=()=>!!keys.shift&&S.hand==='dpv'&&handHas('dpv');
 const compassOn=()=>!!own.compass||S.train==='survey';
