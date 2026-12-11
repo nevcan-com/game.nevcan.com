@@ -28,6 +28,7 @@
   <div id="bag" class="small"></div>
   <div id="goal" class="small"></div>
 </div>
+<div id="hud-rescue" style="display:none"></div>
 <div class="p hud" id="hud-help">
   <b id="mode">Üstten görünüm</b><br>
   <span class="dim">WASD / oklar: yüz · Boşluk / Tab: görünüm · Shift: hızlı yüz / DPV · C (basılı): al / fotoğraf · G: tüp değiştir · E: yüzeye çık (girişte) · Esc / P: duraklat</span>
@@ -35,6 +36,7 @@
 <button id="tog" class="hud">Görünüm değiştir</button>
 <div class="p" id="toast"></div>
 <div class="p hud" id="tip"></div>
+<div id="rfail"><div class="box"></div></div>
 <div id="pause"><div class="box"><h1>Duraklatıldı</h1><p class="dim">Esc ya da P ile devam et.</p><button id="resume">Devam</button></div></div>
 
 <!-- Hikâye sahnesi: görsel roman (js/story.js). Arka plan, iki portre yuvası, diyalog kutusu, gazete -->
@@ -133,6 +135,7 @@
 <script src="js/center.js"></script>
 <script src="js/save.js"></script>
 <script src="js/story.js"></script>
+<script src="js/rescue.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/main.js"></script>
 </body>

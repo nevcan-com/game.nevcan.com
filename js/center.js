@@ -49,7 +49,7 @@ function renderLevels(){const L0=$('caveList');L0.innerHTML='';$('levelsTitle').
         sm=Math.round(cv0.cave.E.reduce((s,e)=>s+Math.min(e.len,e.sv||0),0)),tot=Math.round(cv0.cave.E.reduce((s,e)=>s+e.len,0));
       const cs=el('dl','cstats');for(const [a,b] of [['Buluntu',got+' / '+fx.length],['Keşif kartı',cg+' / '+cards.length],['Ziyaret edilen tünel',seen+' / '+cv0.cave.E.length],['Haritalanan',sm+' / '+tot+' m']])cs.append(el('dt','',a),el('dd','',b));
       meta.append(cs);
-      const b=el('button','','Dalışa hazırlan');b.onclick=()=>{S.cave=i;use(cv0.cave);openPage('prep')};meta.append(b)}
+      const b=el('button','','Dalışa hazırlan');b.onclick=()=>{S.cave=i;S.resc=null;use(cv0.cave);openPage('prep')};meta.append(b)}
     else if(cv0.final)finalCard(card,meta,pv);
     else meta.append(el('div','lock','Kilitli · yakında'));
     card.append(pv,meta);L0.append(card)})}
@@ -64,7 +64,7 @@ const PAGES={center:['Dalış merkezi','Kurslar ve sertifikalar','p_center',rend
   prep:['Dalış hazırlığı',null,'p_caves',renderInv]};
 function render(){const [t,sub,ic,f]=PAGES[S.page],prep=S.page==='prep';
   for(const b of document.querySelectorAll('.bank'))b.textContent=money(S.bank);
-  $('pageTitle').textContent=t;$('pageSub').textContent=sub||CAVES[S.cave].n+' · donanımını kur, gazını seç';
+  $('pageTitle').textContent=t;$('pageSub').textContent=sub||(S.resc?'ACİL · Kurtarma dalışı · '+CAVES[S.cave].n+' · kazazedenin tek gazı verdiğin stage: dönüşü planla':CAVES[S.cave].n+' · donanımını kur, gazını seç');
   gearIcon($('pageIcon').getContext('2d'),ic,88,88);
   $('back').textContent=prep?'← Mağaralar':'← Kasaba';$('mix').style.display=$('dive').style.display=prep?'':'none';
   const v=$('view');v.innerHTML='';v.className='v-'+S.page;f(v);if(prep)renderMix()}
@@ -278,7 +278,7 @@ function renderLog(v){const lg=S.log,ok=lg.filter(d=>!d.dead);
       for(const c of [d.no,d.cty?CTY[d.cty].n:'—',d.where,d.mix,Math.round(d.maxD)+' m',d.avgD!=null?Math.round(d.avgD)+' m':'—',Math.round(d.min)+' dk',Math.round(d.dist)+' m',Math.round(d.gas).toLocaleString('en-US')+' L',d.res])r.append(el('td','',c));
       t.append(r);
       // Ayrıntı satırı: buluntular, fotoğraflar, görevler (kimin), başarımlar
-      const ch=[['find','Buluntu',d.finds],['photo','Fotoğraf',d.photos],['quest','Görev',(d.quests||[]).map(q=>GIV[q.who].n+' ('+GIV[q.who].r.toLowerCase()+'): '+q.t)],['ach','Başarım',d.ach]].filter(x=>x[2]&&x[2].length);
+      const ch=[['find','Buluntu',d.finds],['photo','Fotoğraf',d.photos],['quest','Görev',(d.quests||[]).map(q=>GIV[q.who].n+' ('+GIV[q.who].r.toLowerCase()+'): '+q.t)],['resc','Kurtarma',d.rs&&[d.rs.n+(d.rs.ok?': sağ salim çıkarıldı':': başarısız')]],['ach','Başarım',d.ach]].filter(x=>x[2]&&x[2].length);
       if(ch.length){const dr=el('tr','det'+(d.dead?' bad':'')),td=el('td');td.colSpan=cols.length;
         for(const [k,l,a] of ch){const g=el('div','chips');g.append(el('span','l',l.toLocaleUpperCase('tr-TR')));for(const x of a)g.append(el('span','chip c-'+k,x));td.append(g)}
         dr.append(td);t.append(dr);r.classList.add('has-det')}}
@@ -298,7 +298,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();
   if(k==='enter'&&S.scr==='title')return show('hub');
   if(k==='g'&&!S.paused&&!e.repeat)return switchTank();
   if(k.startsWith('arrow'))e.preventDefault();
-  if(k==='e'&&!S.paused&&atExit())surface(false);keys[k]=true});
+  if(k==='e'&&!S.paused&&atExit()&&rsExitOk())surface(false);keys[k]=true});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 
 // Test kolaylığı: herhangi bir banka kutusuna 3 sn içinde 5 kez tıklayınca +$50.000

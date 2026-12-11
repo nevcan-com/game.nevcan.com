@@ -39,7 +39,7 @@ function label(s,x,y,c){g.font=FONT;const w=g.measureText(s).width+16;
   g.fillStyle='#eaf6ff';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y+1)}
 function shape(fill,f){g.beginPath();f();g.fillStyle=fill;g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke()}
 function cap2(x,y,w,h,c){shape(c,()=>g.roundRect(x,y,w,h,Math.min(w,h)/2))}
-function icon(it,x,y){const t=it.ty;if(it.photo){if(it.got)g.globalAlpha=.5}else y+=Math.sin(TM*2+x*.05)*2;
+function icon(it,x,y){if(it.resc)return;const t=it.ty;if(it.photo){if(it.got)g.globalAlpha=.5}else y+=Math.sin(TM*2+x*.05)*2;
   if(t==='species'){g.strokeStyle='rgba(180,240,255,'+(.4+.3*Math.sin(TM*3+x))+')';g.lineWidth=2;g.beginPath();g.arc(x,y,14,0,7);g.stroke();
     shape('#eef6ff',()=>{g.moveTo(x-5,y);g.lineTo(x-12,y-5);g.lineTo(x-12,y+5);g.closePath()});shape('#eef6ff',()=>g.ellipse(x+1,y,8,4,0,0,7))}
   else if(t==='sample'){const c=it.n.startsWith('Tortu')?'#b08a5a':'#7df0ff';shape('#eef6ff',()=>g.roundRect(x-5,y-11,10,22,4));
@@ -158,6 +158,7 @@ function drawTop(){
     label(LK[e.lock],mx,my-bl-18,'#ff5a4d')}
   fishes((e,t,off,dir,col)=>fish(X(e.A[0]+e.ux*t-e.uy*off),Y(e.A[1]+e.uy*t+e.ux*off),Math.atan2(e.uy,e.ux),dir,col));
   for(const it of items)if((!it.got||it.photo)&&lit(it)){const q=ipos(it);icon(it,X(q[0]),Y(q[1]))}
+  rsDrawTop(X,Y,k);
   for(const b of BUB){g.strokeStyle='rgba(220,245,255,'+(1-b.a/2)*.7+')';g.lineWidth=2;g.beginPath();g.arc(X(b.x),Y(b.y),3+b.a*7,0,7);g.stroke()}
   envTop(X,Y,k);treesTop(X,Y,k);phantomsTop(X,Y,k);guideTop(X,Y);
   g.save();g.translate(W/2+shake(),H/2+shake(1));g.rotate(Math.atan2(p.hy,p.hx));diver(1);g.restore();
@@ -290,7 +291,7 @@ function drawSide(){
   for(const b of BUB){g.strokeStyle='rgba(220,245,255,'+(1-b.a/2)*.8+')';g.lineWidth=2;g.beginPath();g.arc(X(b.s+Math.sin(b.a*5)*.08),Y(b.z-b.a*.8),2+b.a*2,0,7);g.stroke()}
   if(narc()>.15)for(const q of list){const j=Math.floor(q.len/14);for(let i=0;i<j;i++)if(rnd(q.i+70,i)<.4){const sx=q.s0+i*14+7;
     if(Math.abs(sx-ps)<LR()*1.5&&Math.abs(sx-ps)>2){g.globalAlpha=narc()*(.5+.5*Math.sin(TM+i));label('Yan kol · haritaya geç',X(sx),Y(zc(q,i*14+7)-q.r)-20,'#ffd23f');g.globalAlpha=1}}}
-  guideSide(list,X,Y);
+  rsDrawSide(list,X,Y,k);guideSide(list,X,Y);
   g.save();g.translate(W/2+shake(),H/2+shake(1));g.scale(f,1);diver(0);g.restore();
   lamp(k);
   if(Y(-1.2)>0){const r=entExt(CAVE.ent),ex=atExit()&&S.scr==='dive';g.setLineDash([10,8]);g.strokeStyle='#ffd23f';g.lineWidth=4;
@@ -381,13 +382,13 @@ function miniMap(){if(!compassOn())return;
     g.beginPath();g.moveTo(X(e.A[0]),Y(e.A[1]));g.lineTo(X(e.B[0]),Y(e.B[1]));g.stroke()}
   const en=E[0].A;g.fillStyle='#ffd23f';g.beginPath();g.arc(X(en[0]),Y(en[1]),4,0,7);g.fill();
   const qx=S.side?p.e.A[0]+p.e.ux*p.t:p.x,qy=S.side?p.e.A[1]+p.e.uy*p.t:p.y,px=X(qx),py=Y(qy),hl=Math.hypot(p.hx,p.hy)||1,ux=p.hx/hl,uy=p.hy/hl;
-  g.fillStyle='#fff';g.beginPath();g.moveTo(px+ux*8,py+uy*8);g.lineTo(px-ux*4-uy*4,py-uy*4+ux*4);g.lineTo(px-ux*4+uy*4,py-uy*4-ux*4);g.closePath();g.fill();
+  rsMini(X,Y);g.fillStyle='#fff';g.beginPath();g.moveTo(px+ux*8,py+uy*8);g.lineTo(px-ux*4-uy*4,py-uy*4+ux*4);g.lineTo(px-ux*4+uy*4,py-uy*4-ux*4);g.closePath();g.fill();
   g.restore();
   g.font='10px Nunito,system-ui';g.fillStyle='#a9c4e6';g.textAlign='left';g.textBaseline='top';g.fillText('HARİTA · K↑',x0+8,y0+5)}
 // C ile alma: dalgıcın üstünde ipucu ve dolan halka (HOLD sn)
 function holdUI(){const it=S.near;if(!it||S.paused||S.pause)return;const ok=canTake(it),x=W/2,y=H/2-58;
   g.save();g.font='bold 13px Nunito,system-ui';g.textAlign='center';g.textBaseline='middle';
-  const lab=ok===true?(it.photo?'Fotoğraf çek':'Al')+': '+it.n:it.n+' · '+ok,w=g.measureText(lab).width+58;
+  const lab=ok===true?(it.act||(it.photo?'Fotoğraf çek':'Al'))+': '+it.n:it.n+' · '+ok,w=g.measureText(lab).width+58;
   g.fillStyle='rgba(6,16,30,.8)';g.strokeStyle=ok===true?'#ffd23f':'#ff8a7a';g.lineWidth=2;g.beginPath();g.roundRect(x-w/2,y-17,w,34,17);g.fill();g.stroke();
   const cx=x-w/2+19;g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=4;g.beginPath();g.arc(cx,y,11,0,7);g.stroke();
   if(ok===true&&S.hold>0){g.strokeStyle='#ffd23f';g.beginPath();g.arc(cx,y,11,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,S.hold/HOLD));g.stroke()}

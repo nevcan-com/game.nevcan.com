@@ -7,5 +7,5 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   // Narkoz: sahne hafifçe salınır
   const n=narc();g.save();if(n)g.translate(Math.sin(TM*1.7)*7*n,Math.cos(TM*1.3)*5*n);
   S.side?drawSide():drawTop();g.restore();
-  if(S.scr==='dive'){narcosisTint();coldTint();mask();outOfGas();hud();miniMap();holdUI();diveTips()}requestAnimationFrame(frame)}
+  if(S.scr==='dive'){narcosisTint();coldTint();mask();outOfGas();hud();miniMap();holdUI();diveTips();rsHUD()}requestAnimationFrame(frame)}
 show('title');requestAnimationFrame(frame);

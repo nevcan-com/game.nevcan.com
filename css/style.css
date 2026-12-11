@@ -259,3 +259,16 @@ dl.cstats dt{color:#a9c4e6}dl.cstats dd{margin:0;font-weight:700;color:#eaf6ff}
 #brief .actions{display:flex;gap:10px;justify-content:flex-end}
 .sign .logbtn+.logbtn{margin-left:0}
 canvas.av{width:44px;height:44px;border-radius:50%;flex:none}
+/* Kurtarma (hikâye 2. aşama): dalışta üstte durum, Mağaralar'da ACİL kartı, kasabada ACİL çubuğu */
+#hud-rescue{position:absolute;top:140px;left:50%;transform:translateX(-50%);background:rgba(60,10,10,.88);border:2px solid #d8322a;border-radius:14px;padding:8px 16px;font-size:14px;font-weight:700;color:#ffe0dc;white-space:nowrap}
+#hud-rescue.warn{animation:rpulse 1s infinite}
+@keyframes rpulse{50%{border-color:#ffd23f;color:#ffd23f}}
+body:not(.diving) #hud-rescue{display:none!important}
+.cave.rescue{border-color:#d8322a;box-shadow:0 0 0 2px rgba(216,50,42,.35)}
+.cave.rescue .l{color:#ff8a7a}
+.rbar{display:flex;gap:10px;align-items:baseline;width:100%;margin:0 0 10px;padding:10px 14px;border:2px solid #d8322a;border-radius:12px;background:rgba(60,10,10,.85);color:#ffe0dc;text-align:left;cursor:pointer}
+.rbar .l{font-size:11px;letter-spacing:.08em;color:#ff8a7a;font-weight:800}
+.chip.c-resc{background:#4a1a18;color:#ffb3aa}
+#rfail{position:fixed;inset:0;z-index:36;display:none;align-items:center;justify-content:center;background:rgba(30,4,4,.7)}
+#rfail .box{text-align:center;width:min(440px,90vw);border-color:#d8322a}#rfail .l{color:#ff8a7a;font-size:12px;letter-spacing:.08em;font-weight:800}
+#rfail .actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
