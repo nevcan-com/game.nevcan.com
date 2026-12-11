@@ -93,22 +93,27 @@ const rsMsg=x=>' Kurtarma: '+x.n+' sağ salim yüzeyde, +'+money(x.r)+'.';
 const RS_RETRY='caveDiver.rescueRetry';
 function rsSnap(){save();S.rsSnap=localStorage.getItem(SAVE_KEY)}
 function rsFail(k,why){const R=S.rs;if(!R||R.failed)return;R.failed=true;S.paused=true;for(const q in keys)keys[q]=false;sfx('deny');
-  const box=$('rfail').querySelector('.box');box.innerHTML='';
-  box.append(el('div','l','KURTARMA BAŞARISIZ'),el('h1','',R.r.t),el('p','',k==='dead'?(why||'Dalış bitti.'):RFAIL[k]),
+  failScreen(R.r.t,k==='dead'?(why||'Dalış bitti.'):RFAIL[k],R.r.id)}
+// Ortak başarısızlık ekranı (Mavi Kuyu ve Tayland): next = "Tekrar dene"nin açacağı görev kimliği
+function failScreen(t,msg,next){const box=$('rfail').querySelector('.box');box.innerHTML='';
+  box.append(el('div','l','KURTARMA BAŞARISIZ'),el('h1','',t),el('p','',msg),
     el('p','dim','Görev hiç yaşanmamış gibi geri alınır: bu dalıştan önceki duruma dönersin.'));
   const act=el('div','actions'),menu=el('button','t','Ana menüye dön'),again=el('button','','Tekrar dene');
-  menu.onclick=()=>rsRestore('menu');again.onclick=()=>rsRestore(R.r.id);act.append(menu,again);box.append(act);$('rfail').style.display='flex'}
+  menu.onclick=()=>rsRestore('menu');again.onclick=()=>rsRestore(next);act.append(menu,again);box.append(act);$('rfail').style.display='flex'}
 function rsRestore(next){wiping=true;if(S.rsSnap)localStorage.setItem(SAVE_KEY,S.rsSnap);sessionStorage.setItem(RS_RETRY,next);location.reload()}
 // Yeniden yüklemeden sonra: "Tekrar dene" kurtarmanın dalış hazırlığını açar (ana menü: giriş ekranı kalır)
 addEventListener('load',()=>{const nx=sessionStorage.getItem(RS_RETRY);sessionStorage.removeItem(RS_RETRY);const r=RESCUES.find(x=>x.id===nx);
-  if(r&&rsOpen().includes(r)){S.cave=caveIdx(r.cave);S.resc=r.id;use(CAVES[S.cave].cave);openPage('prep')}});
+  if(r&&rsOpen().includes(r)){S.cave=caveIdx(r.cave);S.resc=r.id;use(CAVES[S.cave].cave);openPage('prep')}
+  else if(nx==='th'&&thOpen())thPrep()});
+// Dalış hazırlığı alt başlığı
+const rsSub=()=>S.resc==='th'?thSub():'ACİL · Kurtarma dalışı · '+CAVES[S.cave].n+' · kazazedenin tek gazı verdiğin stage: dönüşü planla';
 const _ssR=storySurface;storySurface=L=>{const x=L.rs;
   if(x&&x.ok){const r=RESCUES.find(q=>q.id===x.id);S.kp+=r.kp;$('msg').textContent+=' Katkı puanı +'+r.kp+'.';
     sc(null,'town',[...RTXT[x.id].ok.map((l,i)=>i===RTXT[x.id].ok.length-1?[l[0],l[1]+' (+'+r.kp+' katkı)']:l),{news:{...r.news,cty:r.cty}}])}
   _ssR(L)};
 
 // --- HUD ---
-function rsHUD(){const h=$('hud-rescue'),R=S.rs;if(!R||S.scr!=='dive'){h.style.display='none';return}h.style.display='';
+function rsHUD(){const h=$('hud-rescue'),R=S.rs;if(S.th&&S.scr==='dive'){h.style.display='';return thHUD(h)}if(!R||S.scr!=='dive'){h.style.display='none';return}h.style.display='';
   const n=R.r.nm[0];let t,w=false;
   if(!R.given){t='ACİL · '+n+' '+R.r.hint+' · hava cebi ~'+Math.max(0,Math.ceil(R.air))+' dk';w=R.air<10}
   else{t=n+' · '+Math.round(R.gas/TANK*220)+' bar'+' · '+(R.lost?'TEMAS YOK · '+Math.round(R.gap)+' m':'temas '+Math.round(R.gap)+' m');w=R.lost||R.gas<TANK/4}
@@ -127,18 +132,18 @@ function buddy(x,y,ang,top,st,dir){g.save();g.translate(x,y);g.rotate(ang);if(di
 function pocketGlow(x,y,k){const r=(1.2+.15*Math.sin(TM*3))*k,gr=g.createRadialGradient(x,y,0,x,y,r*2.2);
   gr.addColorStop(0,'rgba(255,240,180,.5)');gr.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r*2.2,0,7);g.fill()}
 const rsSeen=(x,y)=>Math.hypot(x-p.x,y-p.y)<LR()*1.1+8; // fenerinin ışığı biraz daha uzaktan görünür
-function rsDrawTop(X,Y,k){const R=S.rs;if(!R)return;
+function rsDrawTop(X,Y,k){thDrawTop(X,Y,k);const R=S.rs;if(!R)return;
   if(!R.given){const q=ipos(R.it);if(!rsSeen(q[0],q[1]))return;pocketGlow(X(q[0]),Y(q[1]),k);
     const e=E[R.it.e];buddy(X(q[0]),Y(q[1]),Math.atan2(-e.uy,-e.ux)+Math.sin(TM*1.5)*.2,1,false)}
   else if(R.given)buddy(X(R.f.x),Y(R.f.y),Math.atan2(R.hy,R.hx),1,true)}
-function rsDrawSide(list,X,Y,k){const R=S.rs;if(!R)return;
+function rsDrawSide(list,X,Y,k){thDrawSide(list,X,Y,k);const R=S.rs;if(!R)return;
   if(!R.given){const e=E[R.it.e];if(!list.includes(e))return;const q=ipos(R.it);if(!rsSeen(q[0],q[1]))return;
     const s=e.s0+R.it.t,zt=zc(e,R.it.t)-e.r;
     g.fillStyle='rgba(220,240,255,.45)';g.beginPath();g.ellipse(X(s),Y(zt)+3,2.2*k,.35*k,0,0,7);g.fill(); // tavandaki hava cebi
     g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.moveTo(X(s-2),Y(zt)+3+Math.sin(TM*2)*2);g.lineTo(X(s+2),Y(zt)+3+Math.sin(TM*2+1)*2);g.stroke();
     pocketGlow(X(s),Y(zt+.8),k);buddy(X(s),Y(zt+.8),-.5,false,false,-1)}
   else if(R.given&&list.includes(R.f.e))buddy(X(R.f.e.s0+R.f.t),Y(R.f.z),0,false,true,(R.hx*R.f.e.ux+R.hy*R.f.e.uy)<0?-1:1)}
-function rsMini(X,Y){const R=S.rs;if(!R)return;
+function rsMini(X,Y){thMini(X,Y);const R=S.rs;if(!R)return;
   if(!R.given){const q=ipos(R.it);g.fillStyle='rgba(255,90,77,'+(.6+.4*Math.sin(TM*5))+')';g.beginPath();g.arc(X(q[0]),Y(q[1]),5,0,7);g.fill()}
   else if(R.given){g.fillStyle='#3a7bd5';g.beginPath();g.arc(X(R.f.x),Y(R.f.y),3.5,0,7);g.fill()}}
 

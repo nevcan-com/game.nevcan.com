@@ -25,7 +25,7 @@ function update(dt){const ox0=p.x,oy0=p.y;
     const h=Math.hypot(p.x-ox,p.y-oy);if(h){p.hx=(p.x-ox)/h;p.hy=(p.y-oy)/h}
   }
   // Akıntı: tünel boyunca girişe doğru iter (yüzerken de, dururken de)
-  if(p.e.flow){const c=CUR*KT/60*dt;
+  if(p.e.flow){const c=CUR*(CAVE.curK??1)*KT/60*dt; // curK: mağaraya özgü akıntı katsayısı (Tayland: su seviyesi)
     if(S.side){let e=p.e,t=p.t-c;if(t<0){if(e.par){e=e.par;t+=e.len}else t=0}place(e,t)}
     else{const sx=-p.e.ux*c,sy=-p.e.uy*c;if(locate(p.x+sx,p.y+sy)){p.x+=sx;p.y+=sy}else if(locate(p.x+sx,p.y))p.x+=sx;else if(locate(p.x,p.y+sy))p.y+=sy;
       const M=locate(p.x,p.y);if(M){p.e=M.e;p.t=M.t}}}
@@ -39,7 +39,7 @@ function update(dt){const ox0=p.x,oy0=p.y;
   if(near&&near.ty==='buoy'){take(near);near=null}
   if(near!==S.near)S.hold=0;S.near=near;
   if(near&&keys.c&&canTake(near)===true){S.hold+=dt;if(S.hold>=HOLD){S.hold=0;keys.c=false;take(near)}}else S.hold=0;
-  rsUpdate(dt); // kurtarma: hava cebi süresi, takip ve gaz (bkz. rescue.js)
+  rsUpdate(dt);thUpdate(dt); // kurtarma: hava cebi süresi, takip ve gaz (bkz. rescue.js)
   // Gaz: yalnızca nefes alınan tüpten (S.cur) tüketilir. Tüp biterse OUT_SEC saniyelik geri sayım başlar.
   const T=S.tanks[S.cur];
   if(T.gas>0){T.gas-=scr()*(depth()/10+1)*KT/60*dt*(run?2.5:1)*(1+drag())*shiver();
@@ -57,9 +57,9 @@ function update(dt){const ox0=p.x,oy0=p.y;
   if(S.out!=null){S.out-=dt;if(S.out<=0)return surface(true,'Gazın bitti.')}}
 // G: sıradaki gazı olan tüpe geç. Boş tüpe geçilmez.
 // Alınabilir mi: true ya da engelin açıklaması (ekranda gösterilir)
-function canTake(it){if(it.resc)return true;if(it.photo&&!own.cam)return 'Fotoğraf için kamera gerekli';
+function canTake(it){if(it.resc||it.fn)return true;if(it.photo&&!own.cam)return 'Fotoğraf için kamera gerekli';
   const sz=size(it);if(S.load+sz>bagCap())return 'Çanta dolu: '+sz+' birim sığmıyor · '+S.load+'/'+bagCap();return true}
-function take(it){if(it.resc)return rsGive(it);const c=canTake(it);if(c!==true){toast(it.n+': '+c);sfx('deny');return}
+function take(it){if(it.fn)return it.fn(it);if(it.resc)return rsGive(it);const c=canTake(it);if(c!==true){toast(it.n+': '+c);sfx('deny');return}
   it.got=it.dv=true;S.load+=size(it);S.carry+=it.v||0;if(!S.train&&!it.goal)(S.dive.found[it.n]=(S.dive.found[it.n]||0)+1);
   sfx(it.photo?'photo':it.ty==='buoy'?'buoy':it.ty==='sample'?'sample':it.ty==='coin'||it.ty==='gem'?'coin':'item');
   const left=items.filter(q=>q.goal&&!q.got).length;
@@ -71,7 +71,7 @@ const atExit=()=>inEnt(p.x,p.y);
 // Ölçüm: pusula takılı ve Cave Survey sertifikası varsa, ilk kez yüzülen metreler (mx - sv) yüzeyde ödenir
 const surveyable=()=>!S.train&&!!cert.survey&&compassOn();
 const newMeters=()=>E.reduce((s,e)=>s+Math.max(0,(e.mx||0)-(e.sv||0)),0);
-function surface(dead,why){if(rsSurfaceFail(dead,why))return; // kurtarma başarısız: rescue.js ekranı açar
+function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))return; // kurtarma başarısız: rescue.js ekranı açar
   S.paused=true;S.out=S.ox=null;S.dive.course=S.train;let m,qs=[],sm=0;const a0=achHave();
   // logbook için bu dalışın buluntu ve fotoğrafları (gaz biterse buluntular mağarada kalır, kaydedilmez)
   const dv=!S.train&&!dead?items.filter(it=>it.dv&&it.got&&!it.goal):[],cnt=a=>Object.entries(a.reduce((o,it)=>(o[it.n]=(o[it.n]||0)+1,o),{})).map(([n,k])=>k>1?n+' ×'+k:n);
@@ -97,8 +97,8 @@ function surface(dead,why){if(rsSurfaceFail(dead,why))return; // kurtarma başar
     for(const k in S.dive.found)st.found[k]=(st.found[k]||0)+S.dive.found[k];
     m='Yüzeye çıktın.'+(S.carry?' Buluntular müzeye teslim edildi, bulucu ödülü: +'+money(S.carry)+'.':'')+(sm?' Ölçüm: '+sm+' m yeni tünel, +'+money(pay)+'.':'');
     qs=qSurface();if(qs.length)m+=' Görev: '+qs.map(q=>GIV[q.who].n+': “'+q.t+'” tamam, +'+money(q.r)).join(' · ')+'.'}
-  const rr=dead?null:rsEnd(dead);if(rr)m+=rsMsg(rr);
-  logDive(dead,why,{rs:rr,finds:cnt(dv.filter(it=>!it.photo)),photos:cnt(dv.filter(it=>it.photo)),quests:qs.map(q=>({who:q.who,t:q.t,id:q.id})),sv:sm});
+  const rr=dead?null:rsEnd(dead);if(rr)m+=rsMsg(rr);const tr=dead||S.train?null:thEnd();if(tr)m+=tr.msg;
+  logDive(dead,why,{rs:rr,th:tr&&tr.log,finds:cnt(dv.filter(it=>!it.photo)),photos:cnt(dv.filter(it=>it.photo)),quests:qs.map(q=>({who:q.who,t:q.t,id:q.id})),sv:sm});
   const L=S.log[S.log.length-1];L.ach=achHave().filter(n=>!a0.includes(n)); // bu dalışta kazanılan başarımlar
   S.carry=0;S.load=0;$('msg').textContent=m;storySurface(L);show('hub')}
 // Logbook kaydı: her dalış (kurslar dahil) bir satır
@@ -123,5 +123,5 @@ function spawn(){CAVE.items=items=CAVE.items.filter(it=>!it.rnd);const R=CTY[CAV
 $('dive').onclick=()=>{const c=fillCost(S.mix);
   if(c>S.bank)return toast(MIX[S.mix].n+' dolumu için para yetmiyor');
   if(S.resc)rsSnap(); // kurtarma başarısız olursa bu kayda dönülür
-  S.bank-=c;S.train=S.TL=null;use(CAVES[S.cave].cave);spawn();rsStart();begin();
+  S.bank-=c;S.train=S.TL=null;use(CAVES[S.cave].cave);spawn();rsStart();thStart();begin();
   toast(MIX[S.mix].n+(c?' dolumu: −'+money(c):' · ücretsiz dolum'))};

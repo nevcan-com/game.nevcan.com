@@ -6,9 +6,11 @@
 const CTY={
   tr:{n:'Türkiye',d:'Ev. Karstik kaynaklar, 16 °C su, akıntılı ve soğuk kollar.',rnd:{ty:'coin',n:'Sikke'}},
   mx:{n:'Meksika',d:'Yucatán cenoteleri: 25 °C, berrak, sığ ve uzun yatay galeriler. Maya buluntuları.',rnd:{ty:'gem',n:'Yeşim boncuk'}},
-  fr:{n:'Fransa',d:'Kireçtaşı vadisinde kaynak mağaraları: 11–12 °C, derin ve akıntılı. Tarih öncesi izler.',rnd:{ty:'coin',n:'Gallo-Roma sikkesi'}}};
+  fr:{n:'Fransa',d:'Kireçtaşı vadisinde kaynak mağaraları: 11–12 °C, derin ve akıntılı. Tarih öncesi izler.',rnd:{ty:'coin',n:'Gallo-Roma sikkesi'}},
+  // Tayland: yalnızca kurtarma (hikâye 2. aşama, js/thai.js). Acil çağrıdan önce Havalimanı'nda görünmez.
+  th:{n:'Tayland',d:'Kuzeyin kireçtaşı dağları ve muson yağmurları. 26 °C, çamurlu su, haritası olmayan mağaralar.',rnd:{ty:'coin',n:'Siam sikkesi'},hide:()=>!S.seen.th_call}};
 // Uçak bileti (tek yön, $)
-const TICKET={'fr-tr':450,'mx-tr':1400,'fr-mx':1100};
+const TICKET={'fr-tr':450,'mx-tr':1400,'fr-mx':1100,'th-tr':900,'fr-th':1000,'mx-th':1600};
 const ticket=(a,b)=>a===b?0:TICKET[[a,b].sort().join('-')];
 
 // Sabit buluntu eklemek için: kenar adı (ör. 'CR') mk() içinde dizine çevrilir; sonradan eklenenler burada çevrilir
@@ -41,6 +43,13 @@ const OURS=mk({A:[0,0,3],B:[12,0,40],C:[30,4,70],D:[80,-10,72],E:[120,20,75],F:[
    {e:'CD',t:20,ty:'species',photo:1,v:600,n:'Niphargus amfipodu'}]);
 OURS.temp=OURS.cold=11;
 
+// Tham Khao Mek (Tayland, kurtarma): haritasız, çamurlu, çok kollu. Doğru yol A-B-C-D-E-F-N-O-Q (~590 m); F'de düz devam eden kol (F-G-H) çıkmaz.
+// Çocukların kuru odası O-Q'nun sonunda (Q). Bütün mağara akıntılı işaretli; akıntının gücü ve görüş su seviyesine göre thai.js'de ayarlanır.
+const MEK=mk({A:[0,0,3],B:[60,10,6],C:[130,-5,8],D:[200,20,10],E:[270,0,7],F:[345,30,9],N:[410,-20,8],O:[475,-50,6],Q:[545,-25,4],
+    L:[160,-80,9],M:[225,-125,11],J:[235,95,12],K:[295,155,14],R:[300,-70,8],G:[425,70,9],H:[505,105,10],P:[440,30,7]},
+  [['A','B',2.4,'flow'],['B','C',2.2],['C','D',1.6],['D','E',2.2],['E','F',1.4],['F','N',1.6],['N','O',2],['O','Q',2.2],
+   ['C','L',2],['L','M',1.8],['D','J',2.2],['J','K',2],['E','R',1.8],['F','G',2.2],['G','H',2.2],['N','P',1.6]],[]);
+MEK.temp=MEK.cold=26;MEK.ent={shape:'ellipse',rx:4,ry:3,a:.2};MEK.vis=.75;MEK.curK=0;
 // Bölümler: her biri ayrı bir mağara, bir ülkeye ait. cave:null olanlar "yakında".
 const CAVES=[
   {id:'mavi',cty:'tr',n:'Mavi Kuyu',cave:MAIN,info:'~320 m · 3–44 m · 16 °C',d:'Girişte yol ayrımı olan dallı bir mağara. Dar geçitler, akıntılı ve soğuk kollar.'},
@@ -49,6 +58,7 @@ const CAVES=[
   {id:'yaxchen',cty:'mx',n:'Yax Ch’en',cave:YAXCHEN,info:'~260 m · 3–36 m · 24 °C',d:'“Yeşil kuyu”. Derin bir kurban kuyusu; dipte Maya adakları.'},
   {id:'noire',cty:'fr',n:'Fontaine Noire',cave:NOIRE,info:'~370 m · 3–55 m · 12 °C',d:'Kara kaynak. Ana galeride güçlü akıntı: DPV ile geçilir. Tarih öncesi el izleri.'},
   {id:'ours',cty:'fr',n:'Gouffre de l’Ours',cave:OURS,info:'~200 m · 3–75 m · 11 °C',d:'Ayı kuyusu. Dik bir baca 70 metreye iner: trimix ister.'},
+  {id:'mek',cty:'th',n:'Tham Khao Mek',cave:MEK,info:'Haritasız · ~600 m · 3–14 m · 26 °C',d:'“Bulut Dağı Mağarası”. Çamurlu, uzun ve çok kollu; muson yağmurunda girişten itibaren su altında.',hide:()=>!S.seen.th_done},
   {id:'kara',cty:'tr',n:'Karadüden',final:1,info:'Hiç dalınmadı · derinliği bilinmiyor',d:'Dağın eteğindeki kara kuyu. Efsaneye göre dibi yok; girişteki dar ve soğuk bacayı bugüne kadar kimse geçemedi.'}];
 const caveIdx=id=>CAVES.findIndex(c=>c.id===id);
 const ctyOf=cave=>(CAVES.find(c=>c.cave===cave)||{}).cty;

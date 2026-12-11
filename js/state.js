@@ -29,7 +29,7 @@ const SLOTS=[['tank','TÜP','tank'],['st1','STAGE 1','stage'],['st2','STAGE 2','
   ['comp','BİLGİSAYAR','comp'],['light','IŞIK','light'],['fins','PALET','fins'],['hood','BAŞLIK','hood'],['suit','ELBİSE','suit']];
 const STS=['st1','st2'];
 const own={single:1,l0:1,f0:1},cert={},paid={},L={tank:'single',st1:null,st2:null,comp:null,light:'l0',fins:'f0',hood:null,suit:null};
-const S={bank:0,log:[],page:'center',mix:'air',st:{dives:0,maxD:0,earned:0,saves:0,found:{}},scr:'title',cave:0,country:'tr',q:{},qd:{},seen:{},kp:0,news:[],pause:false,hold:0,near:null,rs:null,resc:null,carry:0,load:0,heat:100,side:false,paused:true,tanks:[],cur:0,out:null,tab:'shop',train:null,TL:null,tl:0};
+const S={bank:0,log:[],page:'center',mix:'air',st:{dives:0,maxD:0,earned:0,saves:0,found:{}},scr:'title',cave:0,country:'tr',q:{},qd:{},seen:{},kp:0,news:[],pause:false,hold:0,near:null,rs:null,resc:null,th:null,carry:0,load:0,heat:100,side:false,paused:true,tanks:[],cur:0,out:null,tab:'shop',train:null,TL:null,tl:0};
 const p={x:0,y:0,v:0,e:E[0],t:0,hx:1,hy:0},keys={};
 // Gaz modeli: tüketim = SCR x (derinlik/10 + 1). SCR: yüzeydeki gaz tüketim hızı (L/dk). KT, oyun saatinin gerçeğe göre hızlanma katsayısı.
 const SCR=25,TANK=11*220,KT=10,SWIM=10; // SWIM: m/dk (gerçek), KT: oyun saati gerçeğin kaç katı
@@ -42,7 +42,7 @@ const size=it=>it.photo||it.goal?0:(SIZE[it.ty]||1); // fotoğraf ve kurs hedefl
 const bagCap=()=>own.bag2?CAT.bag2.vol:own.bag1?CAT.bag1.vol:POCKET;
 // Sürtünme: her stage %5, çantadaki her hacim birimi %1. Hız (1 - sürtünme) ile çarpılır, gaz tüketimi (1 + sürtünme) ile.
 const DRAG_ST=.05,DRAG_VOL=.01;
-const drag=()=>DRAG_ST*(nStage(A())+(S.rs&&!S.rs.given?1:0))+DRAG_VOL*(S.load||0); // kurtarmada taşınan yedek stage de sayılır
+const drag=()=>DRAG_ST*(nStage(A())+(S.rs&&!S.rs.given?1:0))+DRAG_VOL*(S.load||0)+(S.th&&S.th.kid?TH_DRAG:0); // kurtarmada taşınan yedek stage de sayılır
 // --- Isı (hipotermi): vücut ısısı 100'den başlar. Oyun dakikası başına kayıp = (KONFOR - su °C) x (1 - yalıtım) x HEAT_K.
 // Su sıcaklığı mağaranın temp değerinden derinlikle (her 20 m'de 1 °C) düşer; soğuk kollarda cold değeri kullanılır.
 // 50'nin altında titreme gaz tüketimini artırır (0'da +%30); 0 olunca dalış biter. Kurslarda ısı kaybı yok.
@@ -76,7 +76,7 @@ const modOf=m=>Math.floor((1.4/m.o2-1)*10);
 // Bir dalışın dolum ücreti (seçili karışım ve donanımla)
 function fillCost(mix,a){a=a||L;const m=MIX[mix],st=nStage(a)*.5;
   return Math.round(a.tank==='ccr'?CCR_FILL*(m.he?3:1)+st*m.c:(CAT[a.tank].cap+st)*m.c)}
-const LR=()=>({l0:4,l1:8,l2:15})[A().light]*(1-.35*narc()); // narkoz görüşü daraltır
+const LR=()=>({l0:4,l1:8,l2:15})[A().light]*(1-.35*narc())*(S.scr==='dive'&&!S.train?CAVE.vis||1:1); // narkoz görüşü daraltır
 const dpvOn=()=>!!keys.shift&&(S.train==='dpv'||!!(own.dpv&&cert.dpv));
 const compassOn=()=>!!own.compass||S.train==='survey';
 const LK={side:'Dar geçit · sidemount'};

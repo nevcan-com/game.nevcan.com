@@ -39,7 +39,7 @@ function label(s,x,y,c){g.font=FONT;const w=g.measureText(s).width+16;
   g.fillStyle='#eaf6ff';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y+1)}
 function shape(fill,f){g.beginPath();f();g.fillStyle=fill;g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke()}
 function cap2(x,y,w,h,c){shape(c,()=>g.roundRect(x,y,w,h,Math.min(w,h)/2))}
-function icon(it,x,y){if(it.resc)return;const t=it.ty;if(it.photo){if(it.got)g.globalAlpha=.5}else y+=Math.sin(TM*2+x*.05)*2;
+function icon(it,x,y){if(it.resc||it.fn)return;const t=it.ty;if(it.photo){if(it.got)g.globalAlpha=.5}else y+=Math.sin(TM*2+x*.05)*2;
   if(t==='species'){g.strokeStyle='rgba(180,240,255,'+(.4+.3*Math.sin(TM*3+x))+')';g.lineWidth=2;g.beginPath();g.arc(x,y,14,0,7);g.stroke();
     shape('#eef6ff',()=>{g.moveTo(x-5,y);g.lineTo(x-12,y-5);g.lineTo(x-12,y+5);g.closePath()});shape('#eef6ff',()=>g.ellipse(x+1,y,8,4,0,0,7))}
   else if(t==='sample'){const c=it.n.startsWith('Tortu')?'#b08a5a':'#7df0ff';shape('#eef6ff',()=>g.roundRect(x-5,y-11,10,22,4));
@@ -301,7 +301,8 @@ function drawSide(){
 // Ölçüm yapılırken hat kendiliğinden çekilir: her tünelde ulaşılan en uzak noktaya kadar. Kalıcı kısım e.sv.
 // Hat üzerinde 12 m'de bir çıkış oku (girişi gösterir), her kolun başında çıkış makarası (kavşak bağlantısı).
 const lineOn=()=>S.train==='survey'||surveyable();
-const lineLen=e=>Math.min(e.len,lineOn()?Math.max(e.mx||0,e.sv||0):(e.sv||0));
+const lineLen=e=>e.rl?e.len:Math.min( // e.rl: kurtarma hattı (Tayland, arama sonrası)
+  e.len,lineOn()?Math.max(e.mx||0,e.sv||0):(e.sv||0));
 function reel(x,y){g.fillStyle='#ff8a3d';g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.arc(x,y,6,0,7);g.fill();g.stroke();
   g.fillStyle='#f4f1e6';g.beginPath();g.arc(x,y,2.5,0,7);g.fill();g.strokeStyle=INK;g.beginPath();g.moveTo(x+5,y+3);g.lineTo(x+10,y+8);g.stroke()}
 function lineArrow(x,y,dx,dy){const l=7,nx=-dy,ny=dx;g.fillStyle='#f4f1e6';g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();
