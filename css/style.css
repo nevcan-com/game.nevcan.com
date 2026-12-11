@@ -211,10 +211,12 @@ button{font-weight:700}
 .quests{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:8px}
 .quest{background:#12305c;border:2px solid #2f6fb0;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
 .quest.done{opacity:.6}
+.quest.main{border-color:#ffd23f}.quest .qh .l{color:#ffd23f}.quest.side .qh .l{color:#a9c4e6}
 .quest .qh{display:flex;gap:8px;align-items:center;margin-bottom:4px}
 .quest .av{width:38px;height:38px;border-radius:50%;border:2px solid #1a1430;display:flex;align-items:center;justify-content:center;font-weight:800;color:#1a1430;flex:none}
 .quest .qt{font-size:17px}
 .card.country button{margin-top:6px}
+.card.country.locked{opacity:.6}
 
 /* Hikâye sahnesi (js/story.js) */
 #scene{position:fixed;inset:0;z-index:40;display:none;cursor:pointer;user-select:none}

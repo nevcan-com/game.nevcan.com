@@ -43,7 +43,7 @@ function renderLevels(){const L0=$('caveList');L0.innerHTML='';$('levelsTitle').
     if(on){const fx=cv0.cave.items.filter(it=>!it.rnd&&!it.goal),got=fx.filter(it=>it.banked).length,cards=fx.filter(it=>it.card),
         cg=cards.filter(it=>it.banked).length,seen=cv0.cave.E.filter(e=>e.vis).length,
         sm=Math.round(cv0.cave.E.reduce((s,e)=>s+Math.min(e.len,e.sv||0),0)),tot=Math.round(cv0.cave.E.reduce((s,e)=>s+e.len,0));
-      const cs=el('dl','cstats');for(const [a,b] of [['Buluntu',got+' / '+fx.length],['Keşif kartı',cg+' / '+cards.length],['Ziyaret edilen tünel',seen+' / '+cv0.cave.E.length],['Haritalanan',sm+' / '+tot+' m']])cs.append(el('dt','',a),el('dd','',b));
+      const cs=el('dl','cstats');for(const [a,b] of [['Buluntu',got+' / '+fx.length],['Keşif kartı',cg+' / '+cards.length],['Ziyaret edilen tünel',seen+' / '+cv0.cave.E.length],['Haritalanan',svDone(cv0)?'Tamamı ölçüldü ✓':sm?sm+' m':'Ölçülmedi']])cs.append(el('dt','',a),el('dd','',b));
       meta.append(cs);
       const b=el('button','','Dalışa hazırlan');b.onclick=()=>{S.cave=i;S.resc=null;use(cv0.cave);openPage('prep')};meta.append(b)}
     else if(cv0.final)finalCard(card,meta,pv);
@@ -213,7 +213,7 @@ const ACH=[
   ['Altın maske','En derindeki maskeyi bul',()=>banked('mask'),1],
   ['Fotoğrafçı','Beş keşfin hepsini fotoğrafla',()=>MAIN.items.filter(it=>it.card&&it.banked).length,5],
   ['Haritacı','200 m tünel ölç (Cave Survey)',()=>Math.round(surveyed()),200],
-  ['Tam harita','Mavi Kuyu’nun tamamını ölç',()=>Math.round(surveyedIn(MAIN)/caveLen()*100),100,'%'],
+  ['Tam harita','Mavi Kuyu’nun tamamını ölç',()=>svDone(CAVES[0])?1:0,1], // yüzde gösterilmez: ne kadarının kaldığı ancak bitince anlaşılır
   ['Son nefes','Gaz bittikten sonra 5 saniye içinde tüp değiştir',()=>S.st.saves,1],
   ['Bulucu','Toplam $10.000 kazan',()=>S.st.earned,10000,'$'],
   ['Tam donanım','Bütün sertifikaları topla',()=>Object.keys(cert).length,Object.keys(TR).length],
@@ -236,16 +236,16 @@ function itemCanvas(it,size){const c=document.createElement('canvas');c.width=c.
 function avatar(k,size){const c=document.createElement('canvas');c.width=c.height=size*2;c.className='av';c.style.background=GIV[k].col;
   const x=c.getContext('2d');x.scale(size*2/300,size*2/300);x.translate(0,20);x.scale(1,1);portrait(x,k,0,false,false);return c}
 function renderUni(v){
-  v.append(el('h3','shelf-title','Görev panosu · '+CTY[S.country].n),el('div','small','Her görev verenin her ülkede sıradaki görevi açık. Görev yüzeye başarıyla çıkınca tamamlanır ve katkı puanı kazandırır (para değil: para buluntulardan ve ölçümden gelir). Diğer ülkelerin görevleri Havalimanı’nda.'));
+  v.append(el('h3','shelf-title','Görev panosu · '+CTY[S.country].n),el('div','small','Bu ülkede aynı anda iki görev açık: bir ana, bir yan. Biri bitince yerine sıradaki gelir. Görev yüzeye başarıyla çıkınca tamamlanır ve katkı puanı kazandırır (para değil: para buluntulardan gelir). Diğer ülkelerin görevleri Havalimanı’nda.'));
   const qg=el('div','quests');
-  for(const k in GIV){const G=GIV[k],q=qCur(k,S.country),c=el('div','quest'+(q?'':' done'));
-    const head=el('div','qh');head.append(avatar(k,44),el('div'));head.lastChild.append(el('b','',G.n),el('div','small',G.r+' · '+G.in));c.append(head);
-    if(!q){c.append(el('div','small','Bu ülkede şimdilik görev yok.'));qg.append(c);continue}
+  const op=qOpen(S.country);if(!op.length)qg.append(el('div','small','Bu ülkede şimdilik görev yok.'));
+  op.forEach((q,i)=>{const G=GIV[q.who],c=el('div','quest'+(i?' side':' main'));
+    const head=el('div','qh');head.append(avatar(q.who,44),el('div'));head.lastChild.append(el('div','l',i?'YAN GÖREV':'ANA GÖREV'),el('b','',G.n),el('div','small',G.r+' · '+G.in));c.append(head);
     const pr=qProg(q),u=q.m.sv?' m':'',miss=[q.cert&&!cert[q.cert]?TR[q.cert].n+' sertifikası':null,q.need&&!own[q.need]?CAT[q.need].n:null].filter(Boolean);
     c.append(el('div','l',CTY[q.cty].n.toLocaleUpperCase('tr-TR')),el('b','qt',q.t),el('div','small',q.d),el('div','prog'));
     c.lastChild.append(el('div'));c.lastChild.firstChild.style.width=pr/q.n*100+'%';
-    c.append(el('div','small',pr+u+' / '+q.n+u+' · +'+q.xp+' katkı puanı'+(miss.length?' · '+miss.join(', ')+' gerekli':'')));qg.append(c)}
-  v.append(qg);
+    c.append(el('div','small',pr+u+' / '+q.n+u+' · +'+q.xp+' katkı puanı'+(miss.length?' · '+miss.join(', ')+' gerekli':'')));qg.append(c)});
+  const rest=(QORD[S.country]||[]).filter(id=>!S.qd[id]).length-op.length;v.append(qg);if(rest>0)v.append(el('div','small','Bu ülkede sırada '+rest+' görev daha var.'));
   const dn=QUESTS.filter(q=>S.qd[q.id]);
   if(dn.length){v.append(el('h3','shelf-title','Tamamlanan görevler'));const t=el('div','cards');
     for(const q of dn){const c=el('div','card has');c.append(el('div','l',CTY[q.cty].n.toLocaleUpperCase('tr-TR')+' · '+GIV[q.who].in.toLocaleUpperCase('tr-TR')),el('b','',q.t),el('div','small',GIV[q.who].n+' · +'+q.xp+' katkı'));t.append(c)}
@@ -269,11 +269,12 @@ function renderTravel(v){v.append(el('h3','shelf-title','Uçuşlar'),el('div','s
   const g0=el('div','cards');
   for(const k in CTY){if(CTY[k].hide&&CTY[k].hide())continue;const C=CTY[k],here=k===S.country,c=el('div','card country'+(here?' has':'')),cs=CAVES.filter(x=>x.cty===k);
     const open=qActive().filter(q=>q.cty===k).length;
-    c.append(el('div','l',here?'BURADASIN':'BİLET '+money(ticket(S.country,k))),el('b','',C.n),el('div','small',C.d),
+    c.append(el('div','l',here?'BURADASIN':k==='th'?'SPONSORLU · ÜCRETSİZ BİLET':'BİLET '+money(ticket(S.country,k))),el('b','',C.n),el('div','small',C.d),
       el('div','small','Mağaralar: '+cs.map(x=>x.n+(x.cave?'':' (yakında)')).join(', ')),el('div','small','Açık görev: '+(open?qActive().filter(q=>q.cty===k).map(q=>GIV[q.who].r+': '+q.t).join(' · '):'yok')));
-    if(!here){const b=el('button','',money(ticket(S.country,k))+' · Uç');const t=ticket(S.country,k);b.disabled=S.bank<t;
+    if(!here&&!ctyOpen(k)){c.classList.add('locked');c.firstChild.textContent='KİLİTLİ';c.append(el('span','badge','🔒 '+CTY[k].kp+' katkı puanıyla davet gelir ('+kp()+')'))}
+    else if(!here){const t=ticket(S.country,k),b=el('button','',(t?money(t):k==='th'||S.country==='th'?'Sponsorlu':'Ücretsiz')+' · Uç');b.disabled=S.bank<t;
       b.onclick=()=>{S.bank-=t;S.country=k;const i=CAVES.findIndex(x=>x.cty===k&&x.cave);S.cave=i;use(CAVES[i].cave);
-        $('msg').textContent=C.n+'’ya indin. Bilet: −'+money(t)+'.';storyArrive(k);show('hub')};c.append(b)}
+        $('msg').textContent=C.n+'’ya indin.'+(t?' Bilet: −'+money(t)+'.':k==='th'||S.country==='th'?' Bilet sponsorlu: kurtarma ekibi karşıladı.':'');storyArrive(k);show('hub')};c.append(b)}
     g0.append(c)}
   v.append(g0)}
 

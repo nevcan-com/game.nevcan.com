@@ -1,4 +1,4 @@
-// --- 3B mağara haritası: yalnızca Cave Survey ile ölçülen tüneller (e.sv), derinlikle birlikte ---
+// --- 3B mağara haritası: yalnızca hat çekilmiş tüneller (Cave Survey ile döşenen e.sv, Tayland'da e.rl), derinlikle birlikte ---
 // Kütüphane yok: Canvas 2D üstünde ortografik izdüşüm. Görünüm: yaw (dikey eksen etrafında dönüş), pitch (0: yandan, π/2: üstten),
 // ex: derinlik büyütmesi (mağaralar yatayda yüzlerce, düşeyde onlarca metre), zoom.
 // Derinlik algısı için: derinliğe göre renk, yüzeyde (0 m) 50 m'lik ızgara ve tünellerin yüzeydeki gölgesi, en derin noktadan yüzeye kesikli çizgi.
@@ -6,7 +6,7 @@
 
 // Ölçülen parçalar: her tünelde ölçülen uzunluk kadar, başı ve sonu derinliğiyle
 function map3dSegs(cave){const out=[];
-  for(const e of cave.E){const s=Math.min(e.len,e.sv||0);if(s<.5)continue;const f=s/e.len;
+  for(const e of cave.E){const s=Math.min(e.len,Math.max(e.sv||0,e.rl||0));if(s<.5)continue;const f=s/e.len; // yalnız hat çekilmiş yer
     out.push({a:[e.A[0],e.A[1],e.A[2]],b:[e.A[0]+e.ux*s,e.A[1]+e.uy*s,e.A[2]+(e.B[2]-e.A[2])*f],r:e.r})}
   return out}
 // Derinlik rengi: sığ açık turkuaz → derin mor

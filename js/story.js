@@ -177,16 +177,17 @@ addEventListener('keydown',e=>{if(!SC.cur)return;const k=e.key;e.stopImmediatePr
 
 // --- Katkı puanı (XP): her zaman kayıttan hesaplanır, ayrıca saklanmaz ---
 // Görev: q.xp · kurtarma: r.kp · Tayland: çocuk başına 10 + tamamlama 60 · her 100 m yeni ölçülen tünel 1 ·
-// her başarılı dalış 1 (kurs ve kurtarılarak çıkış sayılmaz) · başarım 2. Kurs, sertifika ve gazete XP vermez.
-const KP_SURVEY=100,KP_DIVE=1,KP_ACH=2,KP_KID=10,KP_TH=60;
+// her başarılı dalış 1 (kurs ve kurtarılarak çıkış sayılmaz) · başarım 2 (zor olanlar 3). Kurs, sertifika ve gazete XP vermez.
+const KP_SURVEY=100,KP_DIVE=1,KP_ACH=2,KP_ACH_HARD=3,KP_KID=10,KP_TH=60;
+const ACH_HARD=['Altın maske','Fotoğrafçı','Tam harita','Tam donanım','Gezgin','Görev adamı']; // zor başarımlar 3 puan
 const qKP=q=>q.xp||0;
 function kpRaw(){const s=S.seen;
   return QUESTS.filter(q=>S.qd[q.id]).reduce((a,q)=>a+qKP(q),0)
     +RESCUES.filter(r=>s[r.id+'_done']).reduce((a,r)=>a+r.kp,0)
     +(s.th_kids||0)*KP_KID+(s.th_done?KP_TH:0)
-    +surveyed()/KP_SURVEY
+    +surveyed()/KP_SURVEY+svCaves().filter(c=>s['svd_'+c.id]).length*KP_SVDONE
     +S.log.filter(d=>!d.course&&!d.dead).length*KP_DIVE
-    +achHave().length*KP_ACH
+    +achHave().reduce((a,n)=>a+(ACH_HARD.includes(n)?KP_ACH_HARD:KP_ACH),0)
     +(s.xpB||0)} // xpB: test kolaylığı (banka kutusuna 5 tıklama)
 const kp=()=>Math.floor(kpRaw());
 // Karadüden: XP şartı yok. Kartta yalnız koşullar; oyuncu hazır olunca kendisi girer. Keşif ekibi sahnesi Tech 3 sertifikasıyla gelir.
@@ -196,13 +197,9 @@ const KD_COND=['Tahmini derinlik 100+ m','Su sıcaklığı 4 °C','Girişte yük
 // --- Metinler ---
 // Görev verirken (say) ve teslimde (thx); bazı görevler gazeteye çıkar (news)
 const QTXT={
-  e1:{say:'Selam! Ece, mağaracılık kulübünden. Haritası olmayan mağara yok sayılır. Pusulan ve Cave Survey kartın varsa Mavi Kuyu’nun ilk 150 metresini ölçelim mi?',thx:'Çizimlerin temiz! Kulüp arşivine girdi.'},
-  e2:{say:'Şimdi büyüğü: yan kollar dahil 500 metre. Soğuk kolu ve akıntılı kolu da unutma.',thx:'Mavi Kuyu’nun ilk eksiksiz haritası! Bunu çerçeveletiyorum.',
-    news:{h:'Mavi Kuyu’nun haritası çıkarıldı',s:'Gönüllü dalgıç ve mağaracılık kulübü, mağaranın 500 metrelik ilk ayrıntılı haritasını tamamladı.',ic:{ty:'reel'}}},
-  e3:{say:'Sak Ha’nın galerileri kilometrelerce uzanıyor olabilir. 250 metresini ölçersen Ana’nın ekibiyle birleştiririz.',thx:'Harita Ana’ya ulaştı; cenote haritasına yeni bir kol eklendi.'},
-  e4:{say:'Fontaine Noire’ın akıntılı galerisi hiç ölçülmedi. 200 metre yeter; akıntıda pusulayı sıkı tut.',thx:'Akıntılı galerinin ilk ölçümü! Luc çok sevindi.'},
+  e1:{say:'Selam! Ece, mağaracılık kulübünden. Haritası olmayan mağara yok sayılır. Pusulan ve Cave Survey kartın varsa Mavi Kuyu’nun ilk 150 metresini ölçelim mi?',thx:'Çizimlerin temiz! Kulüp arşivine girdi. Bundan sonrası senin: hangi mağarayı baştan sona ölçersen ölç, kulüp her biri için +'+KP_SVDONE+' katkı puanı verir.'},
   m1:{say:'İlk işin basit: Mavi Kuyu’dan üç sikke getir. Her sikke vitrinde bir hikâye anlatır.',thx:'Üç sikke! Biri Bizans dönemi gibi duruyor. Çok iyi iş.'},
-  m2:{say:'Şimdi iki amfora istiyorum. Biri dar geçidin ardında; sidemount olmadan sığmazsın.',thx:'İki amfora birden! Vitrin hazır, basın da yolda.',
+  m2:{say:'Mavi Kuyu’da iki amfora var. Biri dar geçidin ardında; sidemount olmadan sığmazsın. Kursu Meksika’da veriyorlar.',thx:'İki amfora birden! Vitrin hazır, basın da yolda.',
     news:{h:'Mavi Kuyu’dan iki antik amfora çıkarıldı',s:'Gönüllü mağara dalgıcı, müze ekibiyle birlikte çalışarak iki amforayı vitrine kazandırdı.',ic:{ty:'amph'}}},
   m3:{say:'Meksika’dayken bir ricam var: Sak Ha’dan bir Maya çömleği. Oradaki müzeyle ortak sergi açacağız.',thx:'Çömlek sağlam geldi! Ortak sergi kesinleşti.'},
   m4:{say:'Cenotelerde yeşim boncuklar var. Beş tane toplarsan bir kolyeyi yeniden dizebiliriz.',thx:'Beş boncuk, tam bir dizi. Restoratörler çok sevindi.'},
@@ -219,8 +216,8 @@ const QTXT={
   d2:{say:'Meksika’da Remipedia yaşar: çok eski bir kabuklu soyu. Üç tür lazım, biri o olursa çok mutlu olurum.',thx:'Remipedia! Bunu görmek için yıllarca bekledim.',
     news:{h:'Cenotede nadir Remipedia fotoğraflandı',s:'Mağaralara özgü bu kabuklunun yeni kaydı biyologları heyecanlandırdı.',ic:{ty:'species',n:'Remipedia'}}},
   d3:{say:'Fransa’da Niphargus amfipodu yaşar. Yılan balıkları da kaynak suyuna kadar çıkar.',thx:'İki tür daha. Avrupa kaydı için çok değerli.'},
-  w1:{say:'Mert ben, hidrojeolog. Mavi Kuyu’nun soğuk kolundaki su başka bir kaynaktan geliyor olabilir. Numune lazım; su 8 derece, iyi giyin.',thx:'Bu su yağmurdan değil, derinden geliyor. Analiz başlıyor.'},
-  w2:{say:'Şimdi 30 metrenin altından numune istiyorum. İki su katmanını karşılaştıracağım.',thx:'Katmanlar farklı! Mağara iki ayrı sistemi birleştiriyor.'},
+  w1:{say:'Mavi Kuyu’nun soğuk kolundaki su başka bir kaynaktan geliyor olabilir. Oradan da numune lazım; su 8 derece, iyi giyin.',thx:'Bu su yağmurdan değil, derinden geliyor. Analiz başlıyor.'},
+  w2:{say:'Mert ben, hidrojeolog. Mavi Kuyu’da iki su katmanı olduğunu düşünüyorum. 30 metrenin altından, E–F tünelinden bir numune alır mısın?',thx:'Katmanlar farklı! Mağara iki ayrı sistemi birleştiriyor.'},
   w3:{say:'Fontaine Noire’ın akıntısı bütün vadiyi besliyor. Akıntılı galeriden numune alabilir misin?',thx:'Bu numuneyle vadinin içme suyunu koruma planı yazılacak.'},
   a1:{say:'Merhaba, Aslı. Jeoloğum. Tortu katmanları mağaranın günlüğüdür. B–C tünelinden bir numune alır mısın?',thx:'Katmanlar çok net. Bu mağara sandığımızdan yaşlı.'},
   a2:{say:'Yax Ch’en’in dibindeki tortu, Maya döneminin iklimini anlatıyor olabilir.',thx:'Kuraklık izleri var! Tarihçiler bunu çok tartışacak.'},
@@ -257,7 +254,7 @@ function storyAfterShow(s){
       ['selin','Kasabada her şey birkaç adım ötede: Mağaralar, Mağaza, dalış merkezi, Üniversite ve Müze. Havalimanı da yukarıda, Logbook’un yanında.'],
       ['selin','Burada bilim insanlarıyla çalışırız. Bulduğun eserler müzeye, numuneler üniversiteye gider; sen de bulucu ödülü alırsın.'],
       ['selin','Önce dalış merkezinde kısa bir deneme dalışı yapalım; tuşları orada öğrenirsin. Sonra ilk gerçek dalışın Mavi Kuyu.'],
-      ['selin','Kuralı biliyorsun: gazın üçte biri içeri, üçte biri dışarı, üçte biri yedek.']]);
+      ['selin','Kuralı biliyorsun: gazın üçte biri içeri, üçte biri dışarı, üçte biri rezerv.']]);
     obCheck();kpCheck()}
   if(s==='page'){const pg=S.page;
     if(pg==='prep')sc('v_prep','center',[['selin','Burası dalış hazırlığı. Soldaki dolaptan ekipmanı dalgıcın üstüne sürükle ya da tıkla.'],
@@ -305,7 +302,10 @@ function storyArrive(k){
 function storySurface(L){
   if(L.ck==='trial'&&L.res==='Tamamlandı')sc('trial_done','center',[['selin','Harika! Tuşlar elinde. Unutma: C’yi basılı tutmazsan hiçbir şey kendiliğinden çantana girmez; gözün açık olsun.'],
     ['selin','Şimdi gerçek dalış: Mağaralar’dan Mavi Kuyu’yu seç.']]);
-  if(L.ck&&L.res==='Sertifika'){if(CERT[L.ck])sc('cert_'+L.ck,'center',[['selin',CERT[L.ck]]])}
+  if(L.ck&&L.res==='Sertifika'){if(CERT[L.ck])sc('cert_'+L.ck,'center',[['selin',CERT[L.ck]]]);
+    if(L.ck==='survey')sc('ece_intro','uni',[['ece','Selam! Ece, mağaracılık kulübünden. Cave Survey kartını duydum, hoş geldin aramıza.'],
+      ['ece','Bizim için haritası olmayan mağara yok sayılır. Hangi mağarayı baştan sona ölçersen ölç, kulüp her biri için +'+KP_SVDONE+' katkı puanı verir; ölçtüğün her 100 metre de ayrıca 1 puan. Kulüp para ödemez, ama haritalar senin adınla arşive girer.'],
+      ['ece','Panoda yazmaz, ama hepsi açık bir iş: her ülkede, her mağarada. Ne zaman bittiğini ancak son tüneli ölçünce anlarsın.']])}
   if(L.dead&&!L.course)sc('ms_dead','town',[['selin','Kurtarma ekibi seni çıkardı, iyisin. Bu sefer şanslıydın.'],
     ['selin','Dönüş basıncını hep aklında tut. Gazın üçte ikisine inince dön; soğuk suda daha da erken.']]);
   else if(!L.course&&!L.dead){
@@ -316,7 +316,11 @@ function storySurface(L){
     for(const q0 of L.quests||[]){const q=QUESTS.find(x=>x.id===q0.id);if(!q)continue;S.seen['qd_'+q.id]=1;
       const T=QTXT[q.id]||{};lines.push([q.who,(T.thx||'Teşekkürler, görev tamam!')+' (+'+qKP(q)+' katkı)']);
       if(T.news)lines.push({news:{...T.news,cty:q.cty}});
-      const nx=qCur(q.who,q.cty);if(nx&&nx.cty===S.country&&!S.seen['qg_'+nx.id]){S.seen['qg_'+nx.id]=1;lines.push(qSay(nx))}}
+    }
+    lines.push(...giveLines()); // yerine gelen yeni görevler
+    for(const c of svCaves())if(!S.seen['svd_'+c.id]&&svDone(c)){S.seen['svd_'+c.id]=1;L.xp=(L.xp||0)+KP_SVDONE; // mağaranın ölçümü tamam
+      lines.push(['ece',c.n+': son tünel de ölçüldü, haritası eksiksiz! Kulüp arşivine giriyor. (+'+KP_SVDONE+' katkı)'],
+        {news:{h:'Haritası tamamlandı: '+c.n,s:'Gönüllü dalgıç ve mağaracılık kulübü, mağaranın bütün tünellerini ölçerek ilk eksiksiz haritayı çıkardı.',ic:{ty:'reel'},cty:c.cty}})}
     if(lines.length)sc(null,'uni',lines);
     const d=L.maxD;
     if(d>=30)sc('ms_30','town',[['selin','Otuz metrenin altı! Havayla narkoz yavaş yavaş başlar; gözüne bir şeyler görünürse sakin kal.']]);
@@ -325,6 +329,13 @@ function storySurface(L){
       {news:{h:'Yerel dalgıç 100 metreyi geçti',s:'Trimixle inen mağara dalgıcı, ülkede çok az kişinin ulaştığı derinliğe ulaştı ve güvenle döndü.',cty:L.cty}}])}
   if(L.xp)$('msg').textContent+=' Katkı puanı +'+L.xp+' (toplam '+kp()+').'}
 function kpCheck(){
+  // Ülke davetleri: katkı puanı yetince oradaki rehber arar
+  if(ctyOpen('mx'))sc('inv_mx','town',[[null,'Telefon çalıyor. Ekranda Meksika kodu.'],
+    ['ana','¡Hola! Ben Ana, Yucatán’da cenote rehberiyim. Kemal Bey’in müzesinden adını duydum.'],
+    ['ana','Cenotelerde belgelenmeyi bekleyen çok şey var. Gelirsen dalış merkezimiz seni bekliyor. Havalimanından bilet alabilirsin.']]);
+  if(ctyOpen('fr'))sc('inv_fr','town',[[null,'Bir e-posta: Lyon’dan, mağara rehberi Luc.'],
+    ['luc','Bonjour ! Fontaine Noire ve Gouffre de l’Ours’ta çalışan bir ekibiz. Senin gibi deneyimli bir dalgıca ihtiyacımız var.'],
+    ['luc','Sular soğuk ve derin; teknik dalış kurslarımız da burada. Havalimanında seni bekliyoruz.']]);
   if(kp()>=50)sc('kp_50','museum',[['mudur','Katkı puanın 50’yi geçti. Üniversitede adını konuşmaya başladılar.']]);
   if(kp()>=150)sc('kp_150','museum',[['mudur','Artık ciddi bir dalgıçsın. Karadüden’den bahsederken kimse gülmüyor.']]);
   if(kdReady())sc('kd_ready','kara',[[null,'Akşam, kasaba meydanı. Müze, üniversite, mağaracılık kulübü ve dalış merkezi aynı masada.'],

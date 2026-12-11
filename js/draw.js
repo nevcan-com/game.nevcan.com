@@ -515,16 +515,19 @@ function hud(){const lv=compLv(),c=lv>=2,rows=$('tanks').children;
   const hb=$('heat');hb.style.display=c&&!S.train?'':'none';hb.textContent='Vücut ısısı %'+Math.ceil(S.heat)+(S.heat<50?' · titreme':'');
   hb.className='small'+(S.heat<25?' cold2':S.heat<50?' cold1':'');$('time').textContent=Math.floor((S.time||0)*KT/60)+' dk';$('money').textContent=money(S.carry)+' / '+money(S.bank);
   const dr=Math.round(drag()*100);$('bag').textContent=S.train?'':'Çanta '+S.load+'/'+bagCap()+(dr?' · sürtünme %'+dr:'')}
-// Mini harita (pusula takılıyken): görülen tüneller gri, yüzülenler mavi, giriş sarı; dalgıç ve yönü. Kuzey yukarı, görülen alana sığdırılır
+// Mini harita (yalnız pusula takılıyken). Hatlı kısım her zaman görünür (önceki dalışların hattı e.sv, Tayland e.rl,
+// bu dalışta döşenen e.mx; lineLen yukarıda): mavi tünel ve beyaz hat. Hatsız kısımdan yalnız bu dalışta görülenler (e.kv) gri; yeni dalışta boştur.
 function miniMap(){if(!compassOn())return;
-  const w=190,h=150,x0=W-16-w,y0=128,pad=12,se=E.filter(e=>e.seen);
-  let a=p.x,b=p.y,c=p.x,d=p.y;for(const e of se)for(const P of [e.A,e.B]){a=Math.min(a,P[0]);b=Math.min(b,P[1]);c=Math.max(c,P[0]);d=Math.max(d,P[1])}
+  const w=190,h=150,x0=W-16-w,y0=128,pad=12,P=(e,t)=>[e.A[0]+e.ux*t,e.A[1]+e.uy*t],parts=[];
+  for(const e of E){const L=lineLen(e);if(L>.3)parts.push([e,0,L,1]);for(const r of e.kv||[]){const a=Math.max(r[0],L);if(r[1]-a>.3)parts.push([e,a,r[1],0])}}
+  let a=p.x,b=p.y,c=p.x,d=p.y;for(const [e,t0,t1] of parts)for(const q of [P(e,t0),P(e,t1)]){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}
   const k=Math.min((w-pad*2)/Math.max(c-a,20),(h-pad*2)/Math.max(d-b,20)),ox=x0+w/2-(a+c)/2*k,oy=y0+h/2-(b+d)/2*k,X=v=>ox+v*k,Y=v=>oy+v*k;
   g.save();g.fillStyle='rgba(6,16,30,.72)';g.strokeStyle='rgba(125,240,255,.35)';g.lineWidth=1;g.beginPath();g.roundRect(x0,y0,w,h,10);g.fill();g.stroke();g.clip();
   g.lineCap='round';
-  for(const pass of [0,1])for(const e of se){if(!!e.vis!==!!pass)continue;
-    g.strokeStyle=pass?'#5ad1ff':'rgba(170,190,215,.45)';g.lineWidth=Math.max(1.5,Math.min(5,e.r*k*.8));
-    g.beginPath();g.moveTo(X(e.A[0]),Y(e.A[1]));g.lineTo(X(e.B[0]),Y(e.B[1]));g.stroke()}
+  const seg=(e,t0,t1)=>{const u=P(e,t0),v=P(e,t1);g.beginPath();g.moveTo(X(u[0]),Y(u[1]));g.lineTo(X(v[0]),Y(v[1]));g.stroke()};
+  for(const pass of [0,1])for(const [e,t0,t1,ln] of parts){if(ln!==pass)continue;
+    g.strokeStyle=ln?'#5ad1ff':'rgba(170,190,215,.45)';g.lineWidth=Math.max(1.5,Math.min(5,e.r*k*.8));seg(e,t0,t1)}
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1;for(const [e,t0,t1,ln] of parts)if(ln)seg(e,t0,t1); // kılavuz hat
   const en=E[0].A;g.fillStyle='#ffd23f';g.beginPath();g.arc(X(en[0]),Y(en[1]),4,0,7);g.fill();
   const qx=S.side?p.e.A[0]+p.e.ux*p.t:p.x,qy=S.side?p.e.A[1]+p.e.uy*p.t:p.y,px=X(qx),py=Y(qy),hl=Math.hypot(p.hx,p.hy)||1,ux=p.hx/hl,uy=p.hy/hl;
   rsMini(X,Y);g.fillStyle='#fff';g.beginPath();g.moveTo(px+ux*8,py+uy*8);g.lineTo(px-ux*4-uy*4,py-uy*4+ux*4);g.lineTo(px-ux*4+uy*4,py-uy*4-ux*4);g.closePath();g.fill();

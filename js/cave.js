@@ -59,7 +59,7 @@ const TR={
   ccr:{n:'CCR',c:4000,xp:300,cty:'fr',icon:'ccr',d:'Kapalı devre solunum cihazıyla derin dalış. CCR’yi açar.',
     goal:'CCR ile 50 metredeki şamandıraya in ve girişe dön.',load:{tank:'ccr',st1:null,st2:null,fins:'f0',mix:'air'},
     cave:()=>mk({A:[0,0,3],B:[30,0,25],C:[60,4,45],D:[100,0,50]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,30))},
-  survey:{n:'Cave Survey',c:800,xp:150,cty:'tr mx',icon:'compass',d:'Pusulayla mağara ölçümü. Yüzerken hat kendiliğinden çekilir, kavşaklara çıkış makarası ve oku konur. Pusula takılıyken ilk kez yüzdüğün her metre ödenir.',
+  survey:{n:'Cave Survey',c:800,xp:150,cty:'tr mx',icon:'compass',d:'Pusulayla mağara ölçümü. Yüzerken hat kendiliğinden çekilir, kavşaklara çıkış makarası ve oku konur. Ölçtüğün tüneller katkı puanı kazandırır (para değil).',
     goal:'Pusulayla üç ölçüm istasyonuna ulaş ve girişe dön. Hat ve çıkış makaraları kendiliğinden konur; kollar arasında üstten görünümde geçilir.',load:{fins:'f0',mix:'air'},
     cave:()=>mk({A:[0,0,3],B:[25,0,6],C:[42,-18,8],D:[42,18,8],E:[55,0,10]},[['A','B',2.6],['B','C',2.2],['B','D',2.2],['B','E',2.2]],
       [1,2,3].map(e=>({e,t:20,goal:1,ty:'buoy',n:'Ölçüm istasyonu'})))}};

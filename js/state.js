@@ -38,7 +38,6 @@ const p={x:0,y:0,v:0,e:E[0],t:0,hx:1,hy:0},keys={};
 // Gaz modeli: tüketim = SCR x (derinlik/10 + 1). SCR: yüzeydeki gaz tüketim hızı (L/dk). KT, oyun saatinin gerçeğe göre hızlanma katsayısı.
 const SCR=25,TANK=11*220,KT=10,SWIM=10; // SWIM: m/dk (gerçek), KT: oyun saati gerçeğin kaç katı
 const OUT_SEC=5;      // tüpte gaz bitince tüp değiştirmek için verilen süre (gerçek saniye)
-const SURVEY_RATE=5;  // Cave Survey: ilk kez ölçülen her metre için ödül ($)
 const A=()=>S.TL||L;
 // --- Çanta: buluntular hacim kaplar. Çanta yoksa cepte 2 birim yer var. En büyük çanta otomatik kullanılır.
 const POCKET=2,SIZE={coin:1,gem:1,pot:2,mask:2,chest:4,amph:4,sample:1};

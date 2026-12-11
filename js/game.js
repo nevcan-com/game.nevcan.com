@@ -121,19 +121,19 @@ function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))r
         nitrox:'Dalış merkezinde artık Nitrox 32 dolumu seçebilirsin.',
         tech1:'Çiftli tüpü Mağaza’dan alabilir, Trimix 18/45 dolumu seçebilirsin.',tech2:'İlk stage tüpünü alabilir, Trimix 12/65 dolumu seçebilirsin.',tech3:'İkinci stage tüpünü alabilir, Trimix 10/90 dolumu seçebilirsin: 100 metrenin altı.',
         dpv:'DPV’yi artık Mağaza’dan alabilirsin.',ccr:'CCR’yi artık Mağaza’dan alabilirsin.',
-        survey:'Pusula takılıyken ve makara elindeyken döşediğin her yeni metre için ölçüm ödülü alırsın. Kurs makarası: 200 m hat; yenisi Mağaza’da.'})[k]}
+        survey:'Pusula takılıyken ve makara elindeyken hat döşer, mağarayı ölçersin; ölçtüğün tüneller katkı puanı kazandırır. Kurs makarası: 200 m hat; yenisi Mağaza’da.'})[k]}
     else m=(dead?why:'Hedefe ulaşmadan çıktın.')+' Kursu dalış merkezinden ücretsiz tekrar deneyebilirsin.';
     S.train=S.TL=null;S.timed=false;use(CAVES[S.cave].cave)}
   else if(dead){S.st.dives++;m=why+' Kurtarıldın ama üzerindeki '+money(S.carry)+' değerindeki buluntular ve ölçüm notların mağarada kaldı.';
     for(const it of items)if(it.got&&!it.banked)it.got=false;
     for(const e of E)e.mx=e.sv||0}
-  else{sm=surveyable()?Math.round(newMeters()):0;const pay=sm*SURVEY_RATE;
+  else{sm=surveyable()?Math.round(newMeters()):0;const pay=0; // ölçüm para vermez (katkı puanı verir)
     if(sm){for(const e of E)e.sv=Math.max(e.sv||0,e.mx||0);svFix(E)}
     S.bank+=S.carry+pay;for(const it of items)if(it.got)it.banked=true;
     // İstatistikler (başarımlar için): yalnızca başarılı dönüşte toplananlar sayılır
     const st=S.st;st.dives++;st.maxD=Math.max(st.maxD,S.dive.maxD);st.earned+=S.carry+pay;
     for(const k in S.dive.found)st.found[k]=(st.found[k]||0)+S.dive.found[k];
-    m='Yüzeye çıktın.'+(S.carry?' Buluntular müzeye teslim edildi, bulucu ödülü: +'+money(S.carry)+'.':'')+(sm?' Ölçüm: '+sm+' m yeni tünel, +'+money(pay)+'.':'');
+    m='Yüzeye çıktın.'+(S.carry?' Buluntular müzeye teslim edildi, bulucu ödülü: +'+money(S.carry)+'.':'')+(sm?' Ölçüm: '+sm+' m yeni tünel.':'');
     qs=qSurface();if(qs.length)m+=' Görev: '+qs.map(q=>GIV[q.who].n+': “'+q.t+'” tamam').join(' · ')+'.'}
   const rr=dead?null:rsEnd(dead);if(rr)m+=rsMsg(rr);const tr=dead||S.train?null:thEnd();if(tr)m+=tr.msg;
   logDive(dead,why,{rs:rr,th:tr&&tr.log,finds:cnt(dv.filter(it=>!it.photo)),photos:cnt(dv.filter(it=>it.photo)),quests:qs.map(q=>({who:q.who,t:q.t,id:q.id})),sv:sm});

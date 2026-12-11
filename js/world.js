@@ -5,13 +5,16 @@
 // Ülkeler: rnd = her dalışta mağaraya saçılan ülkeye özgü küçük buluntu (bulucu ödülü değeri girişten uzaklıkla artar)
 const CTY={
   tr:{n:'Türkiye',d:'Ev. Karstik kaynaklar, 16 °C su, akıntılı ve soğuk kollar.',rnd:{ty:'coin',n:'Sikke'}},
-  mx:{n:'Meksika',d:'Yucatán cenoteleri: 25 °C, berrak, sığ ve uzun yatay galeriler. Maya buluntuları.',rnd:{ty:'gem',n:'Yeşim boncuk'}},
-  fr:{n:'Fransa',d:'Kireçtaşı vadisinde kaynak mağaraları: 11–12 °C, derin ve akıntılı. Tarih öncesi izler.',rnd:{ty:'coin',n:'Gallo-Roma sikkesi'}},
+  mx:{kp:40,n:'Meksika',d:'Yucatán cenoteleri: 25 °C, berrak, sığ ve uzun yatay galeriler. Maya buluntuları.',rnd:{ty:'gem',n:'Yeşim boncuk'}},
+  fr:{kp:150,n:'Fransa',d:'Kireçtaşı vadisinde kaynak mağaraları: 11–12 °C, derin ve akıntılı. Tarih öncesi izler.',rnd:{ty:'coin',n:'Gallo-Roma sikkesi'}},
   // Tayland: yalnızca kurtarma (hikâye 2. aşama, js/thai.js). Acil çağrıdan önce Havalimanı'nda görünmez.
   th:{n:'Tayland',d:'Kuzeyin kireçtaşı dağları ve muson yağmurları. 26 °C, çamurlu su, haritası olmayan mağaralar.',rnd:{ty:'coin',n:'Siam sikkesi'},hide:()=>!S.seen.th_call}};
+// Ülkeler sırayla açılır: kp = davetin geldiği katkı puanı (Türkiye baştan açık; Tayland acil çağrıyla)
+const ctyOpen=k=>!CTY[k].kp||kp()>=CTY[k].kp||S.country===k||S.log.some(d=>d.cty===k); // daha önce dalınmışsa açık kalır
 // Uçak bileti (tek yön, $)
 const TICKET={'fr-tr':450,'mx-tr':1400,'fr-mx':1100,'th-tr':900,'fr-th':1000,'mx-th':1600};
-const ticket=(a,b)=>a===b||a==='hm'||b==='hm'?0:TICKET[[a,b].sort().join('-')]; // Homeland (test ülkesi) ücretsiz
+// Homeland (test ülkesi) ücretsiz; Tayland gidiş-dönüş sponsorlu (kurtarma ekibi karşılar)
+const ticket=(a,b)=>a===b||a==='hm'||b==='hm'||a==='th'||b==='th'?0:TICKET[[a,b].sort().join('-')];
 
 // Sabit buluntu eklemek için: kenar adı (ör. 'CR') mk() içinde dizine çevrilir; sonradan eklenenler burada çevrilir
 function addItems(c,list){for(const it of list){it.e=c.E.findIndex(q=>q.a+q.b===it.e);c.items.push(it)}}
@@ -81,8 +84,10 @@ const GIV={
   mert:{n:'Dr. Mert Kaya',r:'Hidrojeolog',in:'Üniversite · Hidrojeoloji',col:'#5ad1ff',d:'Suyun nereden geldiğini araştırır: su numunesi.'},
   asli:{n:'Dr. Aslı Demir',r:'Jeolog',in:'Üniversite · Jeoloji',col:'#b8a0ff',d:'Mağaranın yaşını tortudan okur: tortu numunesi.'},
   ece:{n:'Ece Yıldız',r:'Mağara haritacısı',in:'Mağaracılık kulübü',col:'#e8833a',d:'Mağaraların haritasını çıkarır: keşif ve ölçüm (Cave Survey).'}};
-// Görevler: her görev verenin her ülkede sıralı bir zinciri var; her ülkede yalnızca sıradaki görevi açıktır.
-// m: eşleşme (ty, n: ad, sp: herhangi bir tür, q: görevin kendi numunesi). cty/cave: nerede sayılır. n: adet, r: ödül ($).
+// Görevler: her ülkede sıralı bir liste (QORD). Aynı anda ülke başına en fazla 2 görev açık: sıradaki ilk görev ana,
+// ikincisi yan görev; biri bitince yerine sıradaki gelir. Yoğunluk sırası: numune → fotoğraf → arkeolojik buluntu → ölçüm
+// (ama türler arada karışık gelir). Görevler para vermez, katkı puanı verir (xp); para yalnız buluntulardan gelir.
+// m: eşleşme (ty, n: ad, sp: herhangi bir tür, q: görevin kendi numunesi). cty/cave: nerede sayılır. n: adet.
 // spawn: görev açıkken mağaraya konan görev eşyaları (numuneler). need: gereken ekipman.
 const QUESTS=[
   {id:'m1',who:'mudur',cty:'tr',t:'3 sikke getir',d:'Mavi Kuyu’da sikke bul ve müzeye teslim et.',m:{ty:'coin'},n:3,xp:5},
@@ -104,13 +109,15 @@ const QUESTS=[
   {id:'a1',who:'asli',cty:'tr',t:'Tortu numunesi',d:'Mavi Kuyu’da B–C tünelinden tortu numunesi.',m:{q:1},n:1,xp:5,spawn:[{cave:'mavi',e:'BC',t:40,ty:'sample',n:'Tortu numunesi'}]},
   {id:'a2',who:'asli',cty:'mx',t:'Kuyu dibi tortusu',d:'Yax Ch’en’de C–D tünelinden tortu numunesi.',m:{q:1},n:1,xp:15,spawn:[{cave:'yaxchen',e:'CD',t:20,ty:'sample',n:'Tortu numunesi'}]},
   {id:'a3',who:'asli',cty:'fr',t:'75 m tortusu',d:'Gouffre de l’Ours’un dibinden, 75 metreden tortu numunesi.',m:{q:1},n:1,xp:25,spawn:[{cave:'ours',e:'DE',t:30,ty:'sample',n:'Tortu numunesi'}]},
-  // Mağaracılık kulübü: haritalama (m.sv: o mağarada Cave Survey ile ölçülen toplam metre). Pusula ve Cave Survey sertifikası ister.
-  {id:'e1',who:'ece',cty:'tr',t:'Mavi Kuyu: 150 m',d:'Mavi Kuyu’nun ilk 150 metresini pusulayla ölç.',m:{sv:'mavi'},n:150,xp:10,need:'compass',cert:'survey'},
-  {id:'e2',who:'ece',cty:'tr',t:'Mavi Kuyu: 500 m',d:'Yan kollar dahil Mavi Kuyu’nun 500 metresini haritala.',m:{sv:'mavi'},n:500,xp:25,need:'compass',cert:'survey'},
-  {id:'e3',who:'ece',cty:'mx',t:'Sak Ha: 250 m',d:'Sak Ha’nın uzun galerilerinden 250 metresini ölç.',m:{sv:'sakha'},n:250,xp:20,need:'compass',cert:'survey'},
-  {id:'e4',who:'ece',cty:'fr',t:'Fontaine Noire: 200 m',d:'Akıntılı galeri dahil Fontaine Noire’ın 200 metresini ölç.',m:{sv:'noire'},n:200,xp:20,need:'compass',cert:'survey'}];
-const qCur=(who,cty)=>QUESTS.find(q=>q.who===who&&q.cty===cty&&!S.qd[q.id]);  // görev verenin o ülkedeki sıradaki (açık) görevi
-const qActive=()=>Object.keys(GIV).flatMap(w=>Object.keys(CTY).map(c=>qCur(w,c))).filter(Boolean);
+  // Mağaracılık kulübü: ilk ölçüm görevi (m.sv: o mağarada Cave Survey ile ölçülen toplam metre); sonrası listelenmemiş %100 ölçüm (svDone). Pusula ve Cave Survey sertifikası ister.
+  {id:'e1',who:'ece',cty:'tr',t:'Mavi Kuyu: 150 m',d:'Mavi Kuyu’nun ilk 150 metresini pusulayla ölç.',m:{sv:'mavi'},n:150,xp:10,need:'compass',cert:'survey'}];
+const QORD={tr:['a1','m1','w2','l1','d1','w1','l2','m2','e1'],mx:['a2','d2','m4','l3','m3'],fr:['w3','d3','m5','a3','l4','m6']};
+// Ölçüm: listelenmemiş yan görev. Ölçülebilir her mağara baştan sona ölçülünce (Cave Survey ile hat döşenerek) +KP_SVDONE katkı.
+const KP_SVDONE=20;
+const svCaves=()=>CAVES.filter(c=>c.cave&&(c.cty==='tr'||c.cty==='mx'||c.cty==='fr'));
+const svDone=c=>{const E0=c.cave.E;return E0.reduce((s,e)=>s+Math.min(e.len,e.sv||0),0)>=E0.reduce((s,e)=>s+e.len,0)-.5};
+const qOpen=cty=>(QORD[cty]||[]).filter(id=>!S.qd[id]).slice(0,2).map(id=>QUESTS.find(q=>q.id===id)); // [ana, yan]
+const qActive=()=>Object.keys(QORD).flatMap(qOpen);
 const qMatch=(q,it,cave)=>!q.m.sv&&ctyOf(cave)===q.cty&&(!q.m.ty||it.ty===q.m.ty)&&(!q.m.n||it.n===q.m.n)&&(!q.m.sp||it.ty==='species')&&(!q.m.q||it.q===q.id);
 // İlerleme: sabit buluntularda müzeye teslim edilmiş (banked) olanlar sayılır; rastgele ve görev eşyalarında dalış sonunda biriken sayaç
 function qProg(q){if(q.m.sv)return Math.min(q.n,Math.floor(surveyedIn(CAVES[caveIdx(q.m.sv)].cave)));let n=S.q[q.id]||0;for(const c of CAVES)if(c.cave&&c.cty===q.cty)n+=c.cave.items.filter(it=>!it.rnd&&it.banked&&qMatch(q,it,c.cave)).length;return Math.min(n,q.n)}
