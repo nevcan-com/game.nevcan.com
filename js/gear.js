@@ -98,6 +98,12 @@ function gearIcon(c,k,w,h){
     case 'dpv':sh('#ffd23f',()=>c.ellipse(-2,0,24,11,0,0,7));sh('#8a94a6',()=>c.roundRect(18,-13,10,26,3));
       c.strokeStyle=GINK;c.lineWidth=2;c.beginPath();c.moveTo(23,-9);c.lineTo(23,9);c.stroke();
       sh('#3a4256',()=>c.roundRect(-20,-18,14,8,3));shine(-16,-6,18,3);break;
+    case 'reel200':case 'reel500':case 'reel1k':{// hat makarası: makara gövdesi, sarılı beyaz hat, kol; altında metre
+      const lab={reel200:'200',reel500:'500',reel1k:'1 km'}[k];
+      sh('#5b6478',()=>c.roundRect(14,-26,6,20,3));sh('#ff8a3d',()=>c.arc(0,-4,21,0,7));sh('#f3efe0',()=>c.arc(0,-4,15,0,7),2);
+      c.strokeStyle='rgba(26,20,48,.35)';c.lineWidth=1;c.beginPath();for(const r of [12,9])c.arc(0,-4,r,0,7);c.stroke();
+      sh('#3a4256',()=>c.arc(0,-4,5,0,7),2);
+      c.fillStyle=GINK;c.font='bold 11px Nunito,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(lab,0,26);break}
     case 'cam':c.strokeStyle=GINK;c.lineWidth=4;c.beginPath();c.moveTo(-14,-6);c.lineTo(-24,-22);c.moveTo(14,-6);c.lineTo(24,-22);c.stroke();
       sh('#fff6c8',()=>c.arc(-24,-22,5,0,7),2);sh('#fff6c8',()=>c.arc(24,-22,5,0,7),2);
       sh('#ff6b3d',()=>c.roundRect(-18,-10,36,26,5));sh('#3a4256',()=>c.arc(0,4,9,0,7));sh('#7df0ff',()=>c.arc(0,4,5,0,7),2);break;

@@ -180,10 +180,10 @@ const KP_CERT=5,KP_SURVEY=20; // sertifika başına 5; her 20 m yeni ölçülen 
 const qKP=q=>Math.round(q.r/100);
 const kp=()=>Math.floor(S.kp);
 // Karadüden şartları
-const KD_KP=250;
-const KD_REQ=[['Tech 3 sertifikası',()=>!!cert.tech3],['CCR sertifikası',()=>!!cert.ccr],['DPV sertifikası',()=>!!cert.dpv],
-  ['Cave Survey sertifikası',()=>!!cert.survey],['Katkı puanı '+KD_KP,()=>kp()>=KD_KP,()=>kp()+'/'+KD_KP],
-  ['Üç ülkede gazete manşeti',()=>new Set(S.news.filter(n=>n.cty).map(n=>n.cty)).size>=3,()=>new Set(S.news.map(n=>n.cty)).size+'/3']];
+const KD_KP=400;
+// Tek şart katkı puanı: keşif talebi o zaman açılır. Gereken ekipman ve sertifika yazılmaz; oyuncu koşullardan kendisi çıkarır.
+const KD_REQ=[['Katkı puanı '+KD_KP,()=>kp()>=KD_KP,()=>kp()+'/'+KD_KP]];
+const KD_COND=['Tahmini derinlik 100+ m','Su sıcaklığı 4 °C','Girişte yüksek akıntı, hemen ardından ani derinleşme','Dar ve soğuk bir baca','Haritası yok, hat yok'];
 const kdDone=()=>KD_REQ.filter(r=>r[1]()).length;
 const kdReady=()=>kdDone()===KD_REQ.length;
 
@@ -238,9 +238,9 @@ const CERT={side:'Sidemount kartın hayırlı olsun! Dar geçitler artık seni d
   nitrox:'Nitrox tamam. Unutma: MOD 33 metre. Daha derinde oksijen dosttan düşmana döner.',
   tech1:'Tech 1! Stage taşımak ve gaz değişimi artık senin işin. 60 metre seni bekliyor.',
   tech2:'Tech 2: iki stage, 90 metre. Gaz planın artık bir sayfa değil, bir defter.',
-  tech3:'Tech 3! 100 metrenin altına inen çok az dalgıç var. Karadüden için bir kart daha tamam.',
+  tech3:'Tech 3! 100 metrenin altına inen çok az dalgıç var. Karadüden’in de 100 metreyi geçtiği söyleniyor.',
   dpv:'DPV kartın hazır. Akıntıya karşı bile ilerlersin; yeter ki dönüş gazını unutma.',
-  ccr:'CCR! Kapalı devre gazını uzatır, ama cihazına hep güvenme, kontrol et. Karadüden için önemli bir adım.',
+  ccr:'CCR! Kapalı devre gazını uzatır, ama cihazına hep güvenme, kontrol et. Uzun dalışların kapısı bu.',
   survey:'Cave Survey tamam. Pusulayla yüzdüğün her yeni metre artık haritaya ve bilime geçiyor.'};
 
 // --- Tetikler ---
@@ -264,7 +264,7 @@ function storyAfterShow(s){
       ['selin','Başlamadan önce sana yapacaklarını ve tuşları özetleyeceğim. Her kurstan önce de böyle bir özet var.']]);
     else if(pg==='center')sc('v_center','center',[['selin','Kurslar burada. Her kurs bir eğitim dalışı: geçersen kartın açılır, kalırsan ücretsiz tekrar.'],
       ['selin','Sidemount dar geçitler için, Nitrox dip süresi için. Tech 1-2-3 derinlik için: trimix ve stage tüplerle.'],
-      ['selin','Karadüden’i soracaksın, biliyorum. O kapı için Tech 3, CCR, DPV ve Cave Survey şart. Bir de çok deneyim.']]);
+      ['selin','Karadüden’i soracaksın, biliyorum. Ne alman gerektiğini söylemeyeceğim: kartındaki koşullara bak, kararı sen ver. Keşif talebi için çok deneyim, yani 400 katkı puanı lazım.']]);
     if(pg==='travel')sc('v_travel','airport',[[null,'Havalimanının küçük salonu. Kalkış tablosunda Cancún ve Lyon yazıyor.'],
       [null,'Ekipmanın ve kartların seninle gelir. Her ülkenin kendi mağaraları, buluntuları ve görevleri var.']]);
     if(pg==='museum')sc('v_museum','museum',[['mudur','Ah, dalgıcımız! Kemal Aydın, müze müdürü. Bulduğun her şey burada sergileniyor; adın da vitrinin altında.'],
@@ -335,11 +335,11 @@ function obStep(){if(S.seen.ob_off||S.seen.ob_done)return null;
   return null}
 function obCheck(){if(!S.seen.ob_done&&!S.seen.ob_off&&S.seen.v_uni&&S.seen.v_shop&&S.seen.v_center&&S.log.length){S.seen.ob_done=1;
   sc('ob_end','town',[['selin','Artık kasabayı biliyorsun. Bundan sonrası senin.'],
-    ['selin','Hedefin Mağaralar sayfasında: Karadüden. Şartları orada görürsün. İyi dalışlar!']])}}
+    ['selin','Hedefin Mağaralar sayfasında: Karadüden. Koşullarını orada görürsün. İyi dalışlar!']])}}
 // Kasaba: hedef çubuğu, rehber ve vurgulanan yer; Mağaralar: vurgulanan mağara
 function storyDecorate(s){const st=obStep();
   if(s==='hub'){const box=$('places');for(const o of document.querySelectorAll('#hub .guide,#hub .goalbar'))o.remove();
-    const gb=el('button','goalbar');gb.append(el('span','l','HEDEF'),el('b','','Karadüden'),el('span','small','Şartlar '+kdDone()+'/'+KD_REQ.length+' · Katkı puanı '+kp()));
+    const gb=el('button','goalbar');gb.append(el('span','l','HEDEF'),el('b','','Karadüden'),el('span','small','Katkı puanı '+kp()+'/'+KD_KP));
     gb.onclick=()=>show('levels');box.before(gb);
     if(st){const gd=el('div','guide'),av=document.createElement('canvas');av.width=av.height=120;av.className='gav';
       const x=av.getContext('2d');x.scale(.4,.4);x.translate(0,-30);portrait(x,'selin',0,false,false);
@@ -393,9 +393,11 @@ function brief(k){const c=crs(k),B=BRIEF[k]||{s:[c.goal],k:[]};let bx=$('brief')
 // --- Mağaralar: Karadüden kartı (final) ---
 function drawKara(x,w,h){const sb=document.createElement('canvas');sb.width=w;sb.height=h;sceneBg(sb.getContext('2d'),w,h,'kara');x.drawImage(sb,0,0);
   x.fillStyle='rgba(255,255,255,.85)';x.font='bold 18px Nunito,system-ui';x.textAlign='center';x.fillText(kdReady()?'Keşif ekibi hazır':'Hiç dalınmadı',w/2,h-24)}
-function finalCard(card,meta,pv){card.classList.add('final');const ul=el('ul','req');
-  for(const [n,f,pr] of KD_REQ){const ok=f(),li=el('li',ok?'ok':'',(ok?'✓ ':'○ ')+n+(pr&&!ok?' · '+pr():''));ul.append(li)}
-  meta.append(el('div','l','HEDEF · '+kdDone()+'/'+KD_REQ.length+' ŞART'),ul,el('div','lock',kdReady()?'Keşif ekibi kuruldu · dalış yakında':'Kilitli · şartları tamamla'))}
+function finalCard(card,meta,pv){card.classList.add('final');const cl=el('ul','req cond');
+  for(const n of KD_COND)cl.append(el('li','','• '+n));
+  const ok=kdReady();
+  meta.append(el('div','l','KOŞULLAR'),cl,el('div','l','KEŞİF TALEBİ · KATKI PUANI '+kp()+'/'+KD_KP),
+    el('div','lock',ok?'Keşif ekibi kuruldu · dalış yakında':'Keşif talebi '+KD_KP+' katkı puanıyla açılır'))}
 
 // --- Logbook: gazete kupürleri ---
 function renderNews(v){if(!S.news.length)return;v.append(el('h3','shelf-title','Gazete kupürleri'));const g0=el('div','clips');

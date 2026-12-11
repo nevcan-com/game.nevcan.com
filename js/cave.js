@@ -27,6 +27,8 @@ const MAIN=mk({A:[0,0,3],B:[60,-8,10],C:[120,15,18],D:[180,0,22],E:[248,-22,30],
    {e:'MN',t:70,v:3500,ty:'chest',n:'Tüccar sandığı'},{e:'IJ',t:56,v:3000,ty:'amph',n:'Amfora'},
    {e:'JQ',t:50,v:1800,ty:'skull',n:'Hayvan kemikleri',photo:1,card:'Buzul Çağı Kemikleri'},
    {e:'OP',t:35,v:2500,ty:'amph',n:'Amfora yığını'},{e:'OP',t:55,v:1200,ty:'gem',n:'Altın yüzük'},{e:'FS',t:50,v:8000,ty:'mask',n:'Altın maske'}]);
+// Silt: tabanı ince tortulu tüneller (e.silt 0..1). Kurtarmadaki dalgıç soğuk kolda tortu kalkınca hattı kaybetmişti.
+for(const e of MAIN.E)if(['BC','OP'].includes(e.a+e.b))e.silt=.7;
 // Kurs şamandıralarının uzaklığı (C'den sonra, dipteki düz tünelde), stage sürtünmesi dahil ayarlı:
 // Tech 1 (60 m, 18/45): stage'e geçmeden yetmez. Tech 2 (90 m, 12/65): bir stage yetmez, ikisi yeter.
 const TECH1_T=30,TECH2_T=25,TECH3_T=48;

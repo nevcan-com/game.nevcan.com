@@ -5,14 +5,15 @@ const SAVE_KEY='caveDiver.v1';let wiping=false;
 function save(){if(wiping)return;
   try{const caves={};for(const c of CAVES)if(c.cave)caves[c.id]={edges:c.cave.E.map(e=>[e.seen?1:0,e.vis?1:0,Math.round((e.sv||0)*10)/10]),
       items:c.cave.items.filter(it=>!it.rnd).map(it=>it.banked?1:0)};
-    localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,bank:S.bank,own,cert,paid,L,mix:S.mix,st:S.st,log:S.log,cave:S.cave,country:S.country,q:S.q,qd:S.qd,story:{seen:S.seen,kp:S.kp,news:S.news},caves}))}catch(e){}}
+    localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,bank:S.bank,line:S.line,own,cert,paid,L,mix:S.mix,st:S.st,log:S.log,cave:S.cave,country:S.country,q:S.q,qd:S.qd,story:{seen:S.seen,kp:S.kp,news:S.news},caves}))}catch(e){}}
 // Mağara durumunu yükle: kenarlar (görüldü, ziyaret, ölçülen m) ve sabit buluntular (teslim edildi). Uzunluk tutmazsa yok sayılır.
 function loadCave(c,d){if(!d)return;
-  if(d.edges&&d.edges.length===c.E.length)c.E.forEach((e,i)=>{const q=d.edges[i];e.seen=!!q[0];e.vis=!!q[1];e.sv=e.mx=q[2]||0});
+  if(d.edges&&d.edges.length===c.E.length)c.E.forEach((e,i)=>{const q=d.edges[i];e.seen=!!q[0];e.vis=!!q[1];e.sv=e.mx=q[2]||0});svFix(c.E);for(const e of c.E)e.mx=e.sv||0;
   const fixed=c.items.filter(it=>!it.rnd);if(d.items)fixed.forEach((it,i)=>{if(d.items[i])it.got=it.banked=true})}
 function load(){let d;try{d=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
   if(!d||d.v!==1)return false;
-  S.bank=d.bank||0;S.mix=MIX[d.mix]?d.mix:'air';S.cave=d.cave||0;
+  S.bank=d.bank||0;S.line=d.line??(d.cert&&d.cert.survey?200:0); // eski kayıt: sertifikalıya başlangıç makarası
+  S.mix=MIX[d.mix]?d.mix:'air';S.cave=d.cave||0;
   S.st={...S.st,...d.st};S.log=d.log||[];
   for(const o of [own,cert,paid])for(const k in o)delete o[k];
   Object.assign(own,d.own);Object.assign(cert,d.cert);Object.assign(paid,d.paid);

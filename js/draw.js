@@ -15,10 +15,10 @@ const dcol=(z,cold)=>stop(DCOL,z,cold,.42,ICE),rcol=(z,cold)=>stop(RCOL,z,cold,.
 const RB=1.8; // kaya bandının kalınlığı (m): fenerle aydınlanan duvar
 function band(c,e,f,x0,y0,x1,y1){const gr=c.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,f(e.A[2],e.cold));gr.addColorStop(1,f(e.B[2],e.cold));return gr}
 // tünel boyunca A'dan B'ye derinlik gradyanı (x0,y0 → x1,y1 ekran)
-function wgrad(c,e,x0,y0,x1,y1){if(!e.vis)return'#222a3c';const gr=c.createLinearGradient(x0,y0,x1,y1);
+function wgrad(c,e,x0,y0,x1,y1){const gr=c.createLinearGradient(x0,y0,x1,y1);
   gr.addColorStop(0,dcol(e.A[2],e.cold));gr.addColorStop(1,dcol(e.B[2],e.cold));return gr}
-const wcol=e=>e.vis?dcol((e.A[2]+e.B[2])/2,e.cold):'#222a3c';
-const wall=e=>e.vis?(e.cold?'#d6f6ff':BLUE):GREY+'.35)';
+const wcol=e=>dcol((e.A[2]+e.B[2])/2,e.cold);
+const wall=e=>e.cold?'#d6f6ff':BLUE;
 function rock(){g.fillStyle=ROCK;g.fillRect(0,0,W,H)}
 // Tünelin içi: tek renk tonlarında köşeli kaya yüzeyleri, iki katman halinde ve kameradan yavaş kayarak derinlik verir
 function facets(c,cx,cy,k){
@@ -33,7 +33,39 @@ const daylight=()=>Math.max(0,1-Math.hypot(p.x,p.y)/14);
 function lamp(k){const R=LR()*k,gr=g.createRadialGradient(W/2,H/2,R*.75,W/2,H/2,R*1.3);
   gr.addColorStop(0,'rgba(2,4,10,0)');gr.addColorStop(1,'rgba(2,4,10,'+Math.min(.95,.8*(1-daylight())+.15*Math.min(1,depth()/80))+')');g.fillStyle=gr;g.fillRect(0,0,W,H);
   const gl=g.createRadialGradient(W/2,H/2,0,W/2,H/2,R);gl.addColorStop(0,'rgba(190,235,255,.16)');gl.addColorStop(1,'rgba(190,235,255,0)');
-  g.globalCompositeOperation='lighter';g.fillStyle=gl;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
+  g.globalCompositeOperation='lighter';g.fillStyle=gl;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';silt(k)}
+// Görüş maskesi: hiç görülmemiş yer simsiyah (game.js see()). Görülen parçalar, kaya bandıyla birlikte açılır.
+// Giriş çevresi gün ışığıyla açık. Maske lamp()'tan önce çizilir: görülen ama ışıksız yer loş kalır.
+function fogBegin(){mg.globalCompositeOperation='source-over';mg.clearRect(0,0,W,H);mg.fillStyle=ROCK;mg.fillRect(0,0,W,H);mg.globalCompositeOperation='destination-out';mg.fillStyle=mg.strokeStyle='#000'}
+const FOG_F=2; // görülen yerin ucu: 2 m'de karanlığa yumuşak geçiş
+function fogEdge([x0,y0],[x1,y1],lw){const gr=mg.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');
+  mg.strokeStyle=gr;mg.lineWidth=lw;mg.beginPath();mg.moveTo(x0,y0);mg.lineTo(x1,y1);mg.stroke();mg.strokeStyle='#000'}
+// kavşak/uç dairesi: ışık düğümü geçtikçe yavaşça belirir (n: düğümden itibaren görülen uzunluk)
+function fogNode(x,y,w,n){mg.globalAlpha=Math.min(1,n/FOG_F);mg.beginPath();mg.arc(x,y,w,0,7);mg.fill();mg.globalAlpha=1}
+function fogTop(X,Y,k){if(S.scr!=='dive')return;fogBegin();mg.lineCap='butt';
+  for(const e of E){const w=(e.r+RB)*k+4;for(const [a,b] of seeRuns(e)){
+    mg.lineWidth=w*2;mg.beginPath();mg.moveTo(X(e.A[0]+e.ux*a),Y(e.A[1]+e.uy*a));mg.lineTo(X(e.A[0]+e.ux*b),Y(e.A[1]+e.uy*b));mg.stroke();
+    const P=t=>[X(e.A[0]+e.ux*t),Y(e.A[1]+e.uy*t)];
+    if(a<=0)fogNode(X(e.A[0]),Y(e.A[1]),w,b);else fogEdge(P(a),P(a-FOG_F),w*2);
+    if(b>=e.len-.01)fogNode(X(e.B[0]),Y(e.B[1]),w,e.len-a);else fogEdge(P(b),P(b+FOG_F),w*2)}}
+  const R=14*k,dg=mg.createRadialGradient(X(0),Y(0),R*.5,X(0),Y(0),R);dg.addColorStop(0,'#000');dg.addColorStop(1,'rgba(0,0,0,0)');
+  mg.fillStyle=dg;mg.fillRect(0,0,W,H);g.drawImage(MC,0,0)}
+function fogSide(list,X,Y,k,zb0){if(S.scr!=='dive')return;fogBegin();
+  for(const q of list){const h=q.r+RB;for(const [a,b] of seeRuns(q)){const za=zc(q,a),zb=zc(q,b);
+    mg.beginPath();mg.moveTo(X(q.s0+a),Y(za-h)-4);mg.lineTo(X(q.s0+b),Y(zb-h)-4);mg.lineTo(X(q.s0+b),Y(zb+h)+4);mg.lineTo(X(q.s0+a),Y(za+h)+4);mg.fill();
+    if(a>0)fogEdge([X(q.s0+a),Y(za)],[X(q.s0+a-FOG_F),Y(za)],(h*2)*k+8);
+    if(b>=q.len-.01)fogNode(X(q.s0+q.len),Y(q.B[2]),h*k+4,q.len-a);else fogEdge([X(q.s0+b),Y(zb)],[X(q.s0+b+FOG_F),Y(zb)],(h*2)*k+8)}}
+  if(Y(-1.2)>0){mg.fillRect(0,0,W,Y(GL)+10);const x1=X(14),gr=mg.createLinearGradient(X(7),0,x1,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');
+    mg.fillStyle=gr;mg.fillRect(0,0,Math.max(0,x1),Y(zb0+2))}
+  g.drawImage(MC,0,0)}
+// Silt ve çamurlu su: kahverengi örtü; silt yoğunlaştıkça fenerin ışığında asılı parçacıklar
+function silt(k){const m=S.train?0:CAVE.mud||0,s=S.sk||0,a=Math.min(.92,m+Math.sqrt(s)*.9);if(a<=0)return;
+  g.fillStyle='rgba(88,62,34,'+a+')';g.fillRect(0,0,W,H);
+  const n=Math.round(40+520*s+80*m),R=Math.max(W,H)*.6;
+  for(let i=0;i<n;i++){const r1=(Math.sin(i*12.9898)*43758.5453)%1,r2=(Math.sin(i*78.233)*12345.678)%1,r3=(Math.sin(i*3.7)*9876.5)%1;
+    const ang=Math.abs(r1)*7,dist=Math.abs(r2)*R,x=W/2+Math.cos(ang+TM*.05)*dist+Math.sin(TM*.7+i)*6,y=H/2+Math.sin(ang+TM*.05)*dist+((TM*(4+Math.abs(r3)*8)+i*37)%60-30);
+    const lit=Math.max(0,1-dist/(LR()*k*1.4));
+    const z=1.5+Math.abs(r3)*3;g.fillStyle='rgba(215,178,125,'+(.2+.7*lit)*(.4+.6*Math.max(s,m))+')';g.fillRect(x,y,z,z)}}
 function label(s,x,y,c){g.font=FONT;const w=g.measureText(s).width+16;
   g.beginPath();g.roundRect(x-w/2,y-12,w,24,12);g.fillStyle='rgba(10,24,52,.92)';g.fill();g.strokeStyle=c||'#2f6fb0';g.lineWidth=2;g.stroke();
   g.fillStyle='#eaf6ff';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y+1)}
@@ -132,27 +164,18 @@ function treesTop(X,Y,k){const a=surfA();if(!a)return;g.globalAlpha=a;for(const 
 function drawTop(){
   const k=30,X=x=>W/2+(x-p.x)*k,Y=y=>H/2+(y-p.y)*k;rock();surfaceTop(X,Y,k);
   rg.globalCompositeOperation='source-over';rg.clearRect(0,0,W,H);rg.lineCap='round';
-  for(const e of E){if(!e.vis)continue;rg.beginPath();rg.moveTo(X(e.A[0]),Y(e.A[1]));rg.lineTo(X(e.B[0]),Y(e.B[1])); // kaya bandı yalnız yüzülen tünellerde
+  for(const e of E){if(!known(e))continue;rg.beginPath();rg.moveTo(X(e.A[0]),Y(e.A[1]));rg.lineTo(X(e.B[0]),Y(e.B[1])); // kaya bandı yalnız görülen tünellerde
     rg.strokeStyle=band(rg,e,rcol,X(e.A[0]),Y(e.A[1]),X(e.B[0]),Y(e.B[1]));rg.lineWidth=(e.r+RB)*2*k;rg.stroke()}
   rg.globalCompositeOperation='source-atop';facets(rg,p.x*1.2+7,p.y*1.2+3,k);
   g.drawImage(RC,0,0);
   lg.globalCompositeOperation='source-over';lg.clearRect(0,0,W,H);
-  for(const pass of [0,1])for(const e of E){if(!e.seen)continue;const c=pass?lg:g;c.lineCap='round';
+  for(const pass of [0,1])for(const e of E){if(!known(e))continue;const c=pass?lg:g;c.lineCap='round';
     c.beginPath();c.moveTo(X(e.A[0]),Y(e.A[1]));c.lineTo(X(e.B[0]),Y(e.B[1]));
     c.strokeStyle=pass?wgrad(c,e,X(e.A[0]),Y(e.A[1]),X(e.B[0]),Y(e.B[1])):wall(e);c.lineWidth=e.r*2*k+(pass?0:6);c.stroke()}
   lg.globalCompositeOperation='source-atop';facets(lg,p.x,p.y,k);
   lg.save();lg.translate(W/2,H/2);lg.rotate(Math.atan2(p.hy,p.hx));cone(lg,k,1);lg.restore();g.drawImage(LC,0,0);
   const eg=g.createRadialGradient(X(0),Y(0),0,X(0),Y(0),E[0].r*k*1.5);eg.addColorStop(0,'rgba(150,235,255,.45)');eg.addColorStop(1,'rgba(150,235,255,0)');
   poolTop(X,Y,k);g.fillStyle=eg;g.beginPath();g.arc(X(0),Y(0),E[0].r*k*1.5,0,7);g.fill();
-  // ucu açık devam: henüz görülmemiş kollar, kapalı uç yerine solarak devam eder
-  g.lineCap='butt';
-  for(const e of E){if(e.seen||(e.par&&!e.par.seen))continue;
-    const x0=e.A[0],y0=e.A[1],x1=x0+e.ux*4,y1=y0+e.uy*4;
-    const gw=g.createLinearGradient(X(x0),Y(y0),X(x1),Y(y1));gw.addColorStop(0,'#222a3c');gw.addColorStop(1,'rgba(34,42,60,0)');
-    g.strokeStyle=gw;g.lineWidth=e.r*2*k;g.beginPath();g.moveTo(X(x0),Y(y0));g.lineTo(X(x1),Y(y1));g.stroke();
-    const gr=g.createLinearGradient(X(x0),Y(y0),X(x1),Y(y1));gr.addColorStop(0,GREY+'.6)');gr.addColorStop(1,GREY+'0)');
-    g.strokeStyle=gr;g.lineWidth=4;
-    for(const sg of [-1,1]){g.beginPath();g.moveTo(X(x0-e.uy*sg*e.r),Y(y0+e.ux*sg*e.r));g.lineTo(X(x1-e.uy*sg*e.r),Y(y1+e.ux*sg*e.r));g.stroke()}}
   for(const e of E)if(e.seen&&!ok(e)){const mx=X(e.A[0]+e.ux*1.5),my=Y(e.A[1]+e.uy*1.5),bl=e.r*k+10;
     g.strokeStyle='#ff5a4d';g.lineWidth=6;g.beginPath();g.moveTo(mx-e.uy*bl,my+e.ux*bl);g.lineTo(mx+e.uy*bl,my-e.ux*bl);g.stroke();
     label(LK[e.lock],mx,my-bl-18,'#ff5a4d')}
@@ -160,7 +183,7 @@ function drawTop(){
   for(const it of items)if((!it.got||it.photo)&&lit(it)){const q=ipos(it);icon(it,X(q[0]),Y(q[1]))}
   rsDrawTop(X,Y,k);
   for(const b of BUB){g.strokeStyle='rgba(220,245,255,'+(1-b.a/2)*.7+')';g.lineWidth=2;g.beginPath();g.arc(X(b.x),Y(b.y),3+b.a*7,0,7);g.stroke()}
-  envTop(X,Y,k);treesTop(X,Y,k);phantomsTop(X,Y,k);guideTop(X,Y);
+  envTop(X,Y,k);phantomsTop(X,Y,k);guideTop(X,Y);fogTop(X,Y,k);treesTop(X,Y,k);
   g.save();g.translate(W/2+shake(),H/2+shake(1));g.rotate(Math.atan2(p.hy,p.hx));diver(1);g.restore();
   lamp(k);
   entTop(X,Y,k)}
@@ -193,7 +216,7 @@ function envTop(X,Y,k){
   for(const e of E){if(!e.seen)continue;const P=(t,o)=>[e.A[0]+e.ux*t-e.uy*o,e.A[1]+e.uy*t+e.ux*o];
     if(e.flow){g.lineCap='round';streaks(e,(t,o,l)=>{const [x,y]=P(t,o);if(!near(x,y))return;
       g.strokeStyle='rgba(220,245,255,'+(.25+.3*e.flow)+')';g.lineWidth=2;g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(x+e.ux*l),Y(y+e.uy*l));g.stroke()})}
-    if(e.cold&&e.vis){crystals(e,(t,o,a)=>{const [x,y]=P(t,o);if(near(x,y))star(X(x),Y(y),6.5,.4+.4*a)});
+    if(e.cold){crystals(e,(t,o,a)=>{const [x,y]=P(t,o);if(near(x,y))star(X(x),Y(y),6.5,.4+.4*a)});
       // buz saçağı: duvar boyunca küçük beyaz dişler
       g.fillStyle='rgba(225,248,255,.75)';for(let t=1;t<e.len;t+=1.6)for(const sg of [-1,1]){const [x,y]=P(t,sg*e.r);if(!near(x,y))continue;const h=.25+rnd(t*3,sg+e.i)*.35;
         const [x2,y2]=P(t+.35,sg*(e.r-h)),[x3,y3]=P(t+.7,sg*e.r);g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(x2),Y(y2));g.lineTo(X(x3),Y(y3));g.fill()}}}}
@@ -202,7 +225,7 @@ function envSide(list,X,Y,k){
     if(q.flow){g.lineCap='round';streaks(q,(t,o,l)=>{const s=q.s0+t;
       g.strokeStyle='rgba(220,245,255,'+(.25+.3*q.flow)+')';g.lineWidth=2;const z=Z(t)+o*.9+Math.sin(TM*3+t)*.08;
       g.beginPath();g.moveTo(X(s),Y(z));g.lineTo(X(s+l),Y(z));g.stroke()})}
-    if(q.cold&&q.vis)crystals(q,(t,o,a)=>star(X(q.s0+t),Y(Z(t)+o*.9),6.5,.4+.4*a))}}
+    if(q.cold)crystals(q,(t,o,a)=>star(X(q.s0+t),Y(Z(t)+o*.9),6.5,.4+.4*a))}}
 // Yan kesitte yüzey: gökyüzü, iki yakada çimenli kıyı, havuz, ağaçlar, yol ve dalış aracı
 const GL=-1.2,BANK=-18;
 function surfaceSide(X,Y,k,zb0){
@@ -243,12 +266,12 @@ function surfaceSide(X,Y,k,zb0){
     g.fillStyle='#4cae55';g.beginPath();g.arc(tx-10*s,ty-112*s,14*s,0,7);g.fill()}}
 function drawSide(){
   const k=30,list=[];for(let q=p.e;q;q=q.par)list.unshift(q);
-  for(let q=next(p.e);q&&q.seen;q=next(q))list.push(q);
+  for(let q=next(p.e);q&&known(q);q=next(q))list.push(q);
   let s=0,ps=0;for(const q of list){q.s0=s;if(q===p.e)ps=s+p.t;s+=q.len}
   const pz=zc(p.e,p.t)+p.v,X=x=>W/2+(x-ps)*k,Y=z=>H/2+(z-pz)*k,zb0=E[0].A[2]+E[0].r;
   rock();if(Y(-1.2)>0)surfaceSide(X,Y,k,zb0);
   rg.globalCompositeOperation='source-over';rg.clearRect(0,0,W,H);
-  for(const q of list){if(!q.vis)continue;const x0=X(q.s0),x1=X(q.s0+q.len),ct=z=>Math.max(z,-.9); // tavan bandı girişte çimenin altında kalır
+  for(const q of list){const x0=X(q.s0),x1=X(q.s0+q.len),ct=z=>Math.max(z,-.9); // tavan bandı girişte çimenin altında kalır
     rg.fillStyle=band(rg,q,rcol,x0,0,x1,0);rg.beginPath();rg.moveTo(x0,Y(ct(q.A[2]-q.r-RB)));rg.lineTo(x1,Y(ct(q.B[2]-q.r-RB)));
     rg.lineTo(x1,Y(q.B[2]-q.r+.2));rg.lineTo(x0,Y(q.A[2]-q.r+.2));rg.fill();
     rg.fillStyle=band(rg,q,scol,x0,0,x1,0);rg.beginPath();rg.moveTo(x0,Y(q.A[2]+q.r-.2));rg.lineTo(x1,Y(q.B[2]+q.r-.2));
@@ -269,7 +292,7 @@ function drawSide(){
   for(const q of list){const n=Math.floor(q.len/2),m=Math.min(1,q.r/2.6);
     for(let i=1;i<n;i++){const sx=q.s0+i*2;
       for(const sg of [-1,1]){const r=rnd(q.i*5+i,sg);if(r<.45)continue;const zb=zc(q,i*2)+sg*q.r,h=(.4+r*.8)*m;
-        g.beginPath();g.moveTo(X(sx-.35),Y(zb));g.lineTo(X(sx),Y(zb-sg*h));g.lineTo(X(sx+.35),Y(zb));g.fillStyle=q.vis?rcol(zc(q,i*2),q.cold):'#2a303c';g.fill();g.strokeStyle=wall(q);g.lineWidth=3;g.stroke()}
+        g.beginPath();g.moveTo(X(sx-.35),Y(zb));g.lineTo(X(sx),Y(zb-sg*h));g.lineTo(X(sx+.35),Y(zb));g.fillStyle=rcol(zc(q,i*2),q.cold);g.fill();g.strokeStyle=wall(q);g.lineWidth=3;g.stroke()}
       const r2=rnd(q.i*3+i,7);if(r2>.6&&!q.cold&&zc(q,i*2)<35){ // yosun yalnız sığda (ışık), soğukta yok
         const lean=-q.flow*(.6+.2*Math.sin(TM*6+i));const zf=zc(q,i*2+.9)+q.r;g.strokeStyle='#1f8f66';g.lineWidth=3;
         for(let w=0;w<3;w++){const x0=sx+.7+w*.22,hh=(.6+r2*.7-w*.12)*m;g.beginPath();g.moveTo(X(x0),Y(zf));
@@ -291,7 +314,7 @@ function drawSide(){
   for(const b of BUB){g.strokeStyle='rgba(220,245,255,'+(1-b.a/2)*.8+')';g.lineWidth=2;g.beginPath();g.arc(X(b.s+Math.sin(b.a*5)*.08),Y(b.z-b.a*.8),2+b.a*2,0,7);g.stroke()}
   if(narc()>.15)for(const q of list){const j=Math.floor(q.len/14);for(let i=0;i<j;i++)if(rnd(q.i+70,i)<.4){const sx=q.s0+i*14+7;
     if(Math.abs(sx-ps)<LR()*1.5&&Math.abs(sx-ps)>2){g.globalAlpha=narc()*(.5+.5*Math.sin(TM+i));label('Yan kol · haritaya geç',X(sx),Y(zc(q,i*14+7)-q.r)-20,'#ffd23f');g.globalAlpha=1}}}
-  rsDrawSide(list,X,Y,k);guideSide(list,X,Y);
+  rsDrawSide(list,X,Y,k);guideSide(list,X,Y);fogSide(list,X,Y,k,zb0);
   g.save();g.translate(W/2+shake(),H/2+shake(1));g.scale(f,1);diver(0);g.restore();
   lamp(k);
   if(Y(-1.2)>0){const r=entExt(CAVE.ent),ex=atExit()&&S.scr==='dive';g.setLineDash([10,8]);g.strokeStyle='#ffd23f';g.lineWidth=4;

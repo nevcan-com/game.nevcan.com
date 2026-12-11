@@ -11,7 +11,7 @@ const CTY={
   th:{n:'Tayland',d:'Kuzeyin kireçtaşı dağları ve muson yağmurları. 26 °C, çamurlu su, haritası olmayan mağaralar.',rnd:{ty:'coin',n:'Siam sikkesi'},hide:()=>!S.seen.th_call}};
 // Uçak bileti (tek yön, $)
 const TICKET={'fr-tr':450,'mx-tr':1400,'fr-mx':1100,'th-tr':900,'fr-th':1000,'mx-th':1600};
-const ticket=(a,b)=>a===b?0:TICKET[[a,b].sort().join('-')];
+const ticket=(a,b)=>a===b||a==='hm'||b==='hm'?0:TICKET[[a,b].sort().join('-')]; // Homeland (test ülkesi) ücretsiz
 
 // Sabit buluntu eklemek için: kenar adı (ör. 'CR') mk() içinde dizine çevrilir; sonradan eklenenler burada çevrilir
 function addItems(c,list){for(const it of list){it.e=c.E.findIndex(q=>q.a+q.b===it.e);c.items.push(it)}}
@@ -59,6 +59,7 @@ const MEK=mk({A:[0,0,3],B:[50,4,6],C:[105,-4,8],D:[160,6,9],E:[215,0,8],F:[218,-
    ['E','s1',1.8],['s1','s2',1.6],['G','g1',1,'side'],['g1','g2',1.4],['H','h1',1.8],['h1','h2',1.6],
    ['I','i1',2],['i1','i2',2],['i2','i3',1.8],['L','l1',1.8],['l1','l2',1.6],['M','m1',1,'side'],['m1','m2',1.4],['O','o1',1.6]],[]);
 MEK.temp=MEK.cold=26;MEK.ent={shape:'ellipse',rx:4,ry:3,a:.2};MEK.vis=.75;MEK.curK=0;
+for(const e of MEK.E)e.silt=1;MEK.mud=.35; // çamurlu mağara: her yerde silt, su hep kahverengi (mud: renk)
 // Bölümler: her biri ayrı bir mağara, bir ülkeye ait. cave:null olanlar "yakında".
 const CAVES=[
   {id:'mavi',cty:'tr',n:'Mavi Kuyu',cave:MAIN,info:'~320 m · 3–44 m · 16 °C',d:'Girişte yol ayrımı olan dallı bir mağara. Dar geçitler, akıntılı ve soğuk kollar.'},
@@ -68,7 +69,7 @@ const CAVES=[
   {id:'noire',cty:'fr',n:'Fontaine Noire',cave:NOIRE,info:'~370 m · 3–55 m · 12 °C',d:'Kara kaynak. Ana galeride güçlü akıntı: DPV ile geçilir. Tarih öncesi el izleri.'},
   {id:'ours',cty:'fr',n:'Gouffre de l’Ours',cave:OURS,info:'~200 m · 3–75 m · 11 °C',d:'Ayı kuyusu. Dik bir baca 70 metreye iner: trimix ister.'},
   {id:'mek',cty:'th',n:'Tham Khao Mek',cave:MEK,info:'Haritasız · ~770 m · 2–12 m · 26 °C',d:'“Bulut Dağı Mağarası”. Çamurlu, uzun ve çok kollu; muson yağmurunda girişten itibaren su altında.',hide:()=>!S.seen.th_done},
-  {id:'kara',cty:'tr',n:'Karadüden',final:1,info:'Hiç dalınmadı · derinliği bilinmiyor',d:'Dağın eteğindeki kara kuyu. Efsaneye göre dibi yok; girişteki dar ve soğuk bacayı bugüne kadar kimse geçemedi.'}];
+  {id:'kara',cty:'tr',n:'Karadüden',final:1,info:'Hiç dalınmadı · tahmini 100+ m · 4 °C',d:'Dağın eteğindeki kara kuyu. Efsaneye göre dibi yok; girişteki dar ve soğuk bacayı bugüne kadar kimse geçemedi.'}];
 const caveIdx=id=>CAVES.findIndex(c=>c.id===id);
 const ctyOf=cave=>(CAVES.find(c=>c.cave===cave)||{}).cty;
 

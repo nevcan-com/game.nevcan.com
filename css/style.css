@@ -26,6 +26,11 @@ canvas{display:block}
 #hud-depth .row{display:flex;gap:18px}
 #hud-money{right:16px;top:16px;text-align:right}
 #hud-help{left:16px;bottom:16px;line-height:1.6}
+#hud-hand{position:absolute;left:16px;bottom:118px;display:flex;gap:6px;align-items:center;font-size:13px}
+#hud-hand:empty,body:not(.diving) #hud-hand{display:none}
+#hud-hand span{background:rgba(6,16,28,.82);border:1px solid #2c4560;border-radius:8px;padding:4px 9px;color:#9fb4c8}
+#hud-hand span.l{background:none;border:0;padding:0 4px 0 0;font-size:11px;letter-spacing:.08em}
+#hud-hand span.on{background:#ffd23f;border-color:#ffd23f;color:#10202e;font-weight:700}
 #tog{position:absolute;right:16px;bottom:16px}
 #toast{left:50%;top:84px;transform:translateX(-50%);display:none;border-color:#ffd23f}
 
@@ -272,3 +277,15 @@ body:not(.diving) #hud-rescue{display:none!important}
 #rfail{position:fixed;inset:0;z-index:36;display:none;align-items:center;justify-content:center;background:rgba(30,4,4,.7)}
 #rfail .box{text-align:center;width:min(440px,90vw);border-color:#d8322a}#rfail .l{color:#ff8a7a;font-size:12px;letter-spacing:.08em;font-weight:800}
 #rfail .actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
+/* 3B harita (js/map3d.js) */
+#map3d{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(2,6,14,.82)}
+#map3d .box{margin:0}#map3d .m3h h2{margin:0 0 2px}#m3c{display:block;width:100%;height:min(62vh,620px);border-radius:12px;margin:10px 0;cursor:grab;touch-action:none}
+#m3c:active{cursor:grabbing}.m3bar{display:flex;flex-wrap:wrap;gap:6px}.m3bar button:last-child{margin-left:auto}.m3bar button.on{border-color:#ffd23f;color:#ffd23f}.m3info{margin-top:8px}
+canvas.pv.m3pv{cursor:pointer}
+/* El slotları (dalış hazırlığı) */
+.acc.hands{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acc.hands>.l,.acc.hands>.small{flex-basis:100%}
+.hslot{display:flex;align-items:center;gap:6px;background:rgba(6,16,28,.5);border:1px solid #2c4560;border-radius:8px;padding:4px 8px}
+.hslot b{color:#ffd23f}
+.hslot select{background:#0c1d33;color:#e6f0fa;border:1px solid #2c4560;border-radius:6px;padding:3px 6px;font:inherit}
+.hslot.off{opacity:.55;color:#9fb4c8;font-size:12px;padding:7px 10px}

@@ -27,7 +27,7 @@ function thLines(){for(const e of MEK.E)e.rl=0;const li=S.seen.th_line;if(li==nu
 if(S.seen.th_found&&S.seen.th_line==null)S.seen.th_line=0; // önceki sürümün kaydı
 thLines();
 // Su seviyesine göre görüş ve akıntı
-function thWater(){const lv=thLv();MEK.vis=.75-.06*lv;MEK.curK=TH_CUR*lv;for(const e of MEK.E)e.flow=lv?1:0}
+function thWater(){const lv=thLv();MEK.vis=.75-.06*lv;MEK.mud=.35+.04*lv;MEK.curK=TH_CUR*lv;for(const e of MEK.E)e.flow=lv?1:0}
 thWater();
 
 // Karakterler
@@ -72,7 +72,7 @@ function thStart(){S.th=null;if(S.resc!=='th'||CAVES[S.cave].id!=='mek'||!thOpen
   S.th={found:!!S.seen.th_found,reached:false,kid:null,room:thRoomIdx()};
   if(S.seen.th_found){const r=thRoom(),n=TH_KIDS[thKids()];
     items.push({e:E.indexOf(r.e),t:r.t-1,ty:'child',n,act:'Tam yüz maskesini tak',rnd:1,v:0,fn:thTake})}}
-function thTake(it){const T=S.th;it.got=true;T.kid={n:it.n,gas:TANK};sfx('item');
+function thTake(it){const T=S.th;it.got=true;T.kid={n:it.n,gas:TANK};S.hand='kid';handHUD();sfx('item');
   toast(it.n+' maskeyi taktı, sana sıkıca tutunuyor. Hattı izle ve girişe dön.')}
 function thUpdate(dt){const T=S.th;if(!T||T.failed)return;
   const r=thRoom();if(!T.reached&&p.e===r.e&&Math.abs(p.t-r.t)<4){T.reached=true;sfx('buoy');
