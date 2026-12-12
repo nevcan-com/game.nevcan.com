@@ -200,6 +200,7 @@ function townDraw(x,t){const W=TWN.W,H=TWN.H,G=TWN.GI,J=TWN.GJ,J0=TWN.J0,trees=T
 function tHi(x,pts,t,hot){x.save();x.lineJoin='round';x.strokeStyle=hot?'#ffd23f':'rgba(255,210,63,'+(.45+.45*Math.sin(t*4.5))+')';x.lineWidth=hot?3.5:3;
   x.shadowColor='rgba(255,210,63,.8)';x.shadowBlur=hot?14:8;x.beginPath();pts.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.stroke();x.restore()}
 
+const townLock=k=>!S.seen.trial&&k!=='center';
 // Kasaba haritasını kurar: tuval + yer düğmeleri (tabela). Döngü yalnız kasaba açıkken döner.
 function townBuild(box,places,go){box.innerHTML='';const cv=document.createElement('canvas'),dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=TWN.W*dpr;cv.height=TWN.H*dpr;cv.className='townmap';cv.setAttribute('aria-hidden','true');box.append(cv);const x=cv.getContext('2d');x.scale(dpr,dpr);
@@ -208,6 +209,8 @@ function townBuild(box,places,go){box.innerHTML='';const cv=document.createEleme
     const b=el('button','place');b.dataset.k=k;b.title=n+': '+d;
     Object.assign(b.style,{left:L/TWN.W*100+'%',top:T/TWN.H*100+'%',width:(R-L)/TWN.W*100+'%',height:(Bm-T)/TWN.H*100+'%'});
     const pl=el('span','plate');pl.append(el('b','',n),el('span','small',d));b.append(pl);
+    // Onboarding kilidi: check dive bitene kadar yalnız dalış okulu açılır
+    if(townLock(k)){b.classList.add('locked');b.setAttribute('aria-disabled','true');b.title=n+': önce dalış okulunda check dive';pl.lastChild.textContent='🔒 Önce check dive';b.onclick=null;box.append(b);continue}
     b.onmouseenter=b.onfocus=()=>{TWN.hot=k};b.onmouseleave=b.onblur=()=>{if(TWN.hot===k)TWN.hot=null};b.onclick=()=>go(k);box.append(b)}
   cancelAnimationFrame(TWN.raf);const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;
   const loop=ts=>{if(S.scr!=='hub'||!cv.isConnected)return;TWN.raf=requestAnimationFrame(loop);if(ts-last<33)return;last=ts;

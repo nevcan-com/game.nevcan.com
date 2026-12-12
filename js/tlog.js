@@ -2,11 +2,24 @@
 // Yalnız test modunda çalışır: linke ?test=1 eklenince açılır (tarayıcı hatırlar), ?test=0 kapatır.
 // Hiçbir şey sunucuya gitmez: kayıt tarayıcıda (localStorage) tutulur, oyuncu raporu kendisi indirip gönderir.
 // Oyun kodunu değiştirmeden çalışır: show, begin, surface, toast, sc, storyBuy, storyArrive sarmalanır.
-const TL_KEY='caveDiverTestLog',TL_ON='caveDiverTest',TL_VER='2026-12-12',TL_IDLE=60; // TL_IDLE: bu kadar saniye girdi yoksa süre sayılmaz
+const TL_MAIL='dev@nevcan.com',TL_KEY='caveDiverTestLog',TL_ON='caveDiverTest',TL_VER='2026-12-12',TL_IDLE=60; // TL_IDLE: bu kadar saniye girdi yoksa süre sayılmaz
 (()=>{const qp=new URLSearchParams(location.search).get('test');
   if(qp==='1')localStorage.setItem(TL_ON,'1');if(qp==='0')localStorage.removeItem(TL_ON)})();
 const TL=localStorage.getItem(TL_ON)==='1'?(()=>{let d;try{d=JSON.parse(localStorage.getItem(TL_KEY))}catch(e){}
   return d&&d.v===1?d:{v:1,id:Math.random().toString(36).slice(2,8),start:new Date().toISOString(),act:0,by:{},ev:[],ans:[],asked:{},fails:{}}})():null;
+
+// Giriş ekranındaki "Tester olarak oyna": test modunun ne olduğunu anlatır, açar ya da kapatır (sayfa yeniden yüklenir)
+$('tester').textContent=TL?'🧪 Test modu açık':'🧪 Tester olarak oyna';
+$('tester').onclick=()=>{if($('tl-join'))return;const pn=el('div','tl-q');pn.id='tl-join';
+  pn.append(el('div','tl-h',TL?'🧪 TEST MODU AÇIK':'🧪 TESTER OL'),
+    el('p','',TL?'Oyun şu an nasıl oynadığını not alıyor. Raporu sol alttaki 🧪 rozetinden indirebilirsin.':'Oyunu geliştirmemize yardım et. Test modunda oyun, nasıl oynadığını not alır:'));
+  if(!TL){const ul=el('ul');for(const s of ['Sol altta 🧪 rozeti çıkar ve aktif oyun süreni sayar.','Ara sıra tek tıkla cevaplanan kısa sorular gelir; istersen yorum da yazarsın.',
+    'Rozete tıklayıp istediğin an not bırakırsın: takıldığın, beğendiğin, anlamadığın yer.','Bitince rozetten "Raporu indir" ve indirdiğin dosyayı '+TL_MAIL+' adresine e-postayla gönder.'])ul.append(el('li','',s));pn.append(ul)}
+  pn.append(el('p','small',TL?'Kapatırsan not alma durur; şimdiye kadarki kayıt bu tarayıcıda kalır, oyun ilerlemen değişmez.':'Kayıt yalnız bu tarayıcıda tutulur, hiçbir yere kendiliğinden gönderilmez. Oyun ilerlemen olduğu gibi kalır.'));
+  const no=el('button','tl-skip',TL?'Kapat':'Vazgeç'),ok=el('button','tl-go',TL?'Test modunu kapat':'Test modunu aç');no.onclick=()=>pn.remove();
+  ok.onclick=()=>{if(TL)localStorage.removeItem(TL_ON);else localStorage.setItem(TL_ON,'1');location.reload()};
+  const r=el('div','tl-row');r.append(no,ok);pn.append(r);document.body.append(pn)};
+$('start').addEventListener('click',()=>{const j=$('tl-join');if(j)j.remove()});
 
 if(TL){
   let lastIn=Date.now(),dv=null,dirty=false;const toastSeen={};
@@ -90,7 +103,8 @@ if(TL){
   bd.onclick=()=>{if($('tl-p')){$('tl-p').remove();return}
     const pn=el('div','tl-q');pn.id='tl-p';const dives=TL.ev.filter(e=>e.k==='dalış').length;
     pn.append(el('div','tl-h','🧪 Test kaydı · '+TL.id),el('p','','Aktif oyun süresi: '+fmt(TL.act)+' · '+dives+' dalış · '+TL.ans.length+' cevap'),
-      el('p','small','Kayıt yalnız bu tarayıcıda. Bitince raporu indirip bize gönder.'));
+      el('p','small','Kayıt yalnız bu tarayıcıda. Bitince raporu indir ve dosyayı e-postana ekleyip gönder: '));
+    {const a=document.createElement('a');a.textContent=TL_MAIL;a.className='tl-mail';a.href='mailto:'+TL_MAIL+'?subject='+encodeURIComponent('Mağara Kaşifi test raporu '+TL.id)+'&body='+encodeURIComponent('Merhaba,\n\nTest raporum ekte (magara-test-'+TL.id+'-….json).\n\n');pn.lastChild.append(a)}
     const ta=el('textarea','');ta.placeholder='Aklına gelen her şeyi yaz: takıldığın yer, hoşuna giden, anlamadığın…';ta.rows=3;
     const note=el('button','tl-go','Notu kaydet');note.onclick=()=>{if(!ta.value.trim())return;log('not',{s:ta.value.trim(),nerede:where()});tlSave();ta.value='';note.textContent='Kaydedildi ✓';setTimeout(()=>note.textContent='Notu kaydet',1500)};
     const dl=el('button','tl-go','Raporu indir');dl.onclick=()=>{tlSave();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report()],{type:'application/json'}));

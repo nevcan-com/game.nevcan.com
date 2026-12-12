@@ -71,6 +71,10 @@ body:not(.diving) .hud{display:none}
 /* Yeni oyun: Başla'nın altında bağlantı görünümünde */
 #newGame{background:none;border:0;min-height:0;padding:4px 8px;color:#cfe3f5;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 #newGame:hover{color:#fff}
+#tester{background:none;border:0;min-height:0;padding:4px 8px;color:#6fdc8c;font-weight:600;font-size:14px}#tester:hover{color:#b6f5c6}
+/* Tester ol: giriş ekranında kısa açıklama ve test modunu açma */
+#tl-join{bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);text-align:left}
+#tl-join ul{margin:4px 0 10px;padding-left:20px;line-height:1.5;font-size:15px}#tl-join .small{color:#a9c4e6}
 
 /* Mağaralar */
 #caveList{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}
@@ -269,6 +273,7 @@ button.s{background:#12305c;color:#eaf6ff;border:2px solid #2f6fb0;text-align:le
 .place:hover .plate .small,.place:focus-visible .plate .small,.place.hint .plate .small{display:block}
 .place:hover .plate,.place:focus-visible .plate{border-color:#ffd23f;background:#17407a}
 .place:focus-visible{outline:none}
+.place.locked{cursor:not-allowed}.place.locked .plate{opacity:.55}.place.locked:hover .plate{border-color:#2f6fb0;background:rgba(14,34,68,.92)}.place.locked:hover .plate .small{display:block}
 .place.hint{box-shadow:none;animation:none}.place.hint .plate{border-color:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.35);animation:hint 1.4s infinite}
 .note{margin:0 0 14px;color:#a9c4e6;line-height:1.5}
 #pageIcon{width:44px;height:44px;flex:none}
@@ -311,6 +316,16 @@ button{font-weight:700}
 /* Hikaye sahnesi (js/story.js) */
 #scene{position:fixed;inset:0;z-index:40;display:none;cursor:pointer;user-select:none}
 #sceneBg{position:absolute;inset:0;width:100%;height:100%}
+/* Sahne sayfanın kendi odasında: arka plan sayfadır, sağ panel gizli; bitince panel sağdan kayar */
+#scene.inroom #sceneBg{display:none}
+body.inroom .room .bubble{display:none}
+body.inroom .v-room>:not(.room),body.inroom .v-center>:not(.room){visibility:hidden;overflow:hidden;opacity:0;transform:translateX(60%)}
+@media (min-width:901px){body.inroom .v-room{grid-template-columns:minmax(300px,1fr) minmax(0,0fr);gap:0}body.inroom .v-center{grid-template-columns:minmax(0,1.15fr) minmax(0,0fr);gap:0}
+  body.slidein .v-room,body.slidein .v-center{transition:grid-template-columns .6s cubic-bezier(.2,.8,.2,1),gap .6s}}
+@media (max-width:900px){body.inroom .v-room>:not(.room),body.inroom .v-center>:not(.room){display:none}}
+body.slidein #view{overflow-x:hidden}
+body.slidein .v-room>:not(.room),body.slidein .v-center>:not(.room){transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .45s}
+body.slidein .room .bubble{animation:cutin .5s ease-out}
 #cut{position:fixed;inset:0;z-index:45;display:none;cursor:pointer;user-select:none;animation:cutin .35s ease-out}
 @keyframes cutin{from{opacity:0}}
 #cutCv{position:absolute;inset:0;width:100%;height:100%}
@@ -413,6 +428,7 @@ body.diving .tl-badge{display:none}
 .tl-o.on{border-color:#ffd23f;color:#ffd23f}
 .tl-row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .tl-go{min-height:36px;padding:4px 14px}
+.tl-q .tl-mail{color:#6fdc8c;font-weight:700}
 .tl-skip{min-height:36px;padding:4px 14px;background:transparent;color:#eaf6ff;border:2px solid #2f6fb0}
 
 /* Sertifikalarım: C-card cüzdanı */

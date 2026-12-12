@@ -26,10 +26,11 @@ function load(){let d;try{d=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){
   use(CAVES[S.cave].cave);
   return true}
 const hasSave=load();
-if(hasSave&&(S.log.length||S.bank||Object.keys(cert).length))$('start').textContent='Devam et';
+// Giriş: ilerleme varsa "Devam et" ve altında "Yeni oyun"; yoksa yalnız "Başla"
+{const prog=hasSave&&(S.log.length||S.bank||Object.keys(cert).length);$('start').textContent=prog?'Devam et':'Başla';$('newGame').style.display=prog?'':'none'}
 // Her ekran geçişinde (yüzeye çıkış dahil), arada bir ve sayfa kapanırken kaydet
 const _show=show;show=s=>{_show(s);save()};
 setInterval(save,5000);addEventListener('beforeunload',save);
 $('newGame').onclick=()=>{
-  if(!confirm('Kayıtlı ilerleme silinsin ve oyun baştan başlasın mı? (banka, ekipman, sertifikalar, logbook)'))return;
+  if(!confirm('Kayıtlı ilerleme silinir ve oyun baştan başlar.\nKatkı puanı, banka, ekipmanlar, sertifikalar ve logbook sıfırlanır.'))return;
   wiping=true;localStorage.removeItem(SAVE_KEY);location.reload()};

@@ -174,7 +174,13 @@ function sc(id,bg,lines){if(id){if(S.seen[id])return;S.seen[id]=1}
 const sceneOn=()=>!!SC.cur;
 function playScenes(){if(SC.cur||!SC.q.length||S.scr==='dive'||S.scr==='title')return;
   SC.cur=SC.q.shift();SC.i=0;SC.slots=[null,null];SC.last=null;
-  const sb=$('sceneBg');sb.width=innerWidth;sb.height=innerHeight;sceneBg(sb.getContext('2d'),sb.width,sb.height,SC.cur.bg);
+  // İç mekan sahnesi: konuşanlar tezgahın arkasında (RM.cast). Sayfanın kendi odasındaysak sahne o odada oynar:
+  // sağ panel gizlenir, oda tüm genişliği alır; sahne bitince panel sağdan kayarak gelir.
+  const RK={center:'center',shop:'shop',uni:'uni',museum:'museum',airport:'travel'}[SC.cur.bg];
+  SC.room=RK&&hasPlace(RK)?RK:null;SC.inroom=!!(SC.room&&S.scr==='page'&&S.page===SC.room&&document.querySelector('#view .room'));
+  RM.cast=SC.room?(SC.inroom?[(HOST[RK]||INSTR)[S.country]||HOST[RK].tr]:[]):null;RM.who=RM.talk=null;
+  $('scene').classList.toggle('inroom',SC.inroom);document.body.classList.toggle('inroom',SC.inroom);
+  const sb=$('sceneBg');sb.width=innerWidth;sb.height=innerHeight;if(!SC.inroom)sceneBg(sb.getContext('2d'),sb.width,sb.height,SC.cur.bg);
   $('scene').style.display='block';for(const c of ['porL','porR'])$(c).className='por off';
   lineStart();requestAnimationFrame(sceneTick)}
 function lineStart(){const l=SC.cur.lines[SC.i];SC.ch=0;SC.t=0;
@@ -185,8 +191,11 @@ function lineStart(){const l=SC.cur.lines[SC.i];SC.ch=0;SC.t=0;
   if(k){const w0=who(k);nm.style.display='';nm.innerHTML='';nm.append(el('b','',w0.n),el('span','r',w0.r));
     // konuşan bir yuvaya: zaten sahnedeyse orada kalır, yoksa bir önceki konuşanın olmadığı yuvaya girer
     let s=SC.slots.indexOf(k);if(s<0){s=!SC.slots[0]?0:!SC.slots[1]?1:SC.slots[0]===SC.last?1:0;SC.slots[s]=k}
+    // Odada en çok iki kişi: yeni gelen, bir önceki konuşanın olmadığı yere geçer
+    if(SC.room&&!RM.cast.includes(k)){if(RM.cast.length<2)RM.cast.push(k);else RM.cast[RM.cast[0]===SC.last?1:0]=k}
     SC.last=k}else nm.style.display='none';
-  ['porL','porR'].forEach((id,i)=>{const c=$(id);c.className='por'+(SC.slots[i]?'':' off')+(SC.slots[i]&&SC.slots[i]!==k?' dim':'')});
+  if(SC.room)RM.who=k||null;
+  ['porL','porR'].forEach((id,i)=>{const c=$(id);c.className='por'+(SC.slots[i]&&!SC.room?'':' off')+(SC.slots[i]&&SC.slots[i]!==k?' dim':'')});
   $('sctext').className='sctext'+(k?'':' nar');$('sctext').textContent='';SC.full=txt}
 function renderPaper(n){const p=$('paper');p.innerHTML='';
   p.append(el('div','mast','KIYI POSTASI'),el('div','issue','Sayı '+(100+S.news.findIndex(x=>x.h===n.h)+1)+' · Bilim ve Keşif · '+(CTY[n.cty||S.country]||CTY.tr).n),el('h2','',n.h));
@@ -195,13 +204,17 @@ function sceneTick(now){if(!SC.cur)return;const dt=1/60;SC.t+=dt;const l=SC.cur.
   if(l&&!l.news){if(SC.ch<SC.full.length){SC.ch=Math.min(SC.full.length,SC.ch+dt*48);$('sctext').textContent=SC.full.slice(0,Math.floor(SC.ch))}
     $('scnext').style.visibility=SC.ch>=SC.full.length?'visible':'hidden'}
   const talking=l&&!l.news&&SC.ch<SC.full.length;
+  if(SC.room){RM.talk=talking?l[0]:null;
+    if(!SC.inroom&&now-(SC.drawn||0)>33){SC.drawn=now;const sb=$('sceneBg');roomScene(sb.getContext('2d'),sb.width,sb.height,SC.room,now/1000)}
+    return requestAnimationFrame(sceneTick)}
   ['porL','porR'].forEach((id,i)=>{const k=SC.slots[i];if(!k)return;const c=$(id),x=c.getContext('2d');x.setTransform(2,0,0,2,0,0);
     const tt=now/1000+i*1.7,bl=(tt%3.6)<.12;portrait(x,k,tt,talking&&l[0]===k,bl)});
   requestAnimationFrame(sceneTick)}
 function sceneNext(){if(!SC.cur)return;const l=SC.cur.lines[SC.i];
   if(l&&!l.news&&SC.ch<SC.full.length){SC.ch=SC.full.length;$('sctext').textContent=SC.full;return}
   SC.i++;if(SC.i<SC.cur.lines.length)return lineStart();sceneEnd()}
-function sceneEnd(){SC.cur=null;$('scene').style.display='none';save();if(SC.q.length)playScenes();else if(S.scr==='hub'){renderHub();storyDecorate('hub')}}
+function sceneEnd(){SC.cur=null;$('scene').style.display='none';RM.cast=RM.who=RM.talk=null;$('scene').classList.remove('inroom');
+  if(SC.inroom){SC.inroom=false;const b=document.body;b.classList.remove('inroom');b.classList.add('slidein');clearTimeout(SC.st);SC.st=setTimeout(()=>b.classList.remove('slidein'),900)}save();if(SC.q.length)playScenes();else if(S.scr==='hub'){renderHub();storyDecorate('hub')}}
 $('scene').onclick=e=>{if(e.target.id!=='scSkip')sceneNext()};
 $('scSkip').onclick=()=>sceneEnd();
 addEventListener('keydown',e=>{if(!SC.cur)return;const k=e.key;e.stopImmediatePropagation();e.preventDefault();
@@ -405,7 +418,7 @@ function storyDecorate(s){const st=obStep();
       // Sıradaki yere götüren düğme; rehberi kapatmak sağ üstteki ×
       const go=el('button','',{center:'Dalış okuluna git',caves:'Mağaralar’a git',uni:'Üniversite’ye git',shop:'Mağaza’ya git'}[st.k]||'Git');
       go.onclick=()=>st.k==='caves'?show('levels'):openPage(st.k);
-      const off=el('button','t gx','×');off.title='Rehberi kapat';off.setAttribute('aria-label','Rehberi kapat');off.onclick=()=>{S.seen.ob_off=1;save();renderHub();storyDecorate('hub')};
+      const off=el('button','t gx','×');if(!S.seen.trial)off.style.display='none'; // check dive'dan önce rehber kapatılamazoff.title='Rehberi kapat';off.setAttribute('aria-label','Rehberi kapat');off.onclick=()=>{S.seen.ob_off=1;save();renderHub();storyDecorate('hub')};
       gd.append(av,el('div','gt'),go,off);gd.children[1].append(el('b','','Selin'),el('div','',st.t));$('hsGuide').append(gd);
       const b=box.querySelector('.place[data-k="'+st.k+'"]');if(b)b.classList.add('hint')}}
   if(s==='page'&&S.page==='center'&&st&&!S.seen.trial){const b=document.querySelector('#view .cnote button');if(b)b.classList.add('hint')}

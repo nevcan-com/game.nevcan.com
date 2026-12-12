@@ -117,8 +117,13 @@ function roomDraw(x,W,H,cty,t,talk,blink,kind,solo){kind=kind||'center';const R=
   if(air){x.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<W;i+=80)x.fillRect(i,H*.72,1.5,H*.28);x.fillRect(0,H*.86,W,1.5);const rf=x.createLinearGradient(0,H*.72,0,H);rf.addColorStop(0,'rgba(255,255,255,.35)');rf.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rf;x.fillRect(0,H*.72,W,H*.28)}
   else{x.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<W;i+=48)x.fillRect(i,H*.72,2,H*.28)}
   // Kişi (solo: ara sahne arka planında kişi çizilmez; karakterler sahnenin kendi portreleriyle gelir)
-  if(!solo){const pc=RM.pc||(RM.pc=document.createElement('canvas'));pc.width=300;pc.height=360;portrait(pc.getContext('2d'),who,t,talk,blink);
-  x.drawImage(pc,W*.3,H*.2,W*.42,W*.42*1.2)}
+  // Ara sahne sürerken (RM.cast) konuşanlar tezgahın arkasında durur: tek kişi ortada, iki kişi yan yana ve birbirine dönük
+  const cast=RM.cast||(solo?[]:[who]);
+  cast.forEach((k,i)=>{const pc=(RM.pcs||(RM.pcs={}))[k]||(RM.pcs[k]=document.createElement('canvas'));pc.width=300;pc.height=360;
+    const tt=t+i*1.7,sp=RM.cast?RM.talk===k:talk,bl=RM.cast?(tt%3.6)<.12:blink;portrait(pc.getContext('2d'),k,tt,sp,bl);
+    const two=cast.length>1,sw=two?W*.36:W*.42,a=two?(i?W*.5:W*.14):W*.3,b=two?H*.25:H*.2;
+    x.save();if(RM.cast&&RM.who&&RM.who!==k)x.filter='brightness(.55) saturate(.7)';
+    if(two&&i){x.translate(a+sw,b);x.scale(-1,1);x.drawImage(pc,0,0,sw,sw*1.2)}else x.drawImage(pc,a,b,sw,sw*1.2);x.restore()})
   // Önde: tezgah (dalış okulu, mağaza), masa (üniversite), vitrin (müze)
   if(kind==='uni'){x.fillStyle='#8a6a4a';x.fillRect(W*.14,H*.7,W*.72,H*.06);x.fillStyle='#6a4a2a';x.fillRect(W*.18,H*.76,W*.05,H*.24);x.fillRect(W*.77,H*.76,W*.05,H*.24);
     img('p_log',W*.2,H*.6,48);x.fillStyle='#3a404c';x.fillRect(W*.66,H*.6,10,28);x.fillRect(W*.64,H*.68,28,6);x.fillStyle='#7df0ff';x.beginPath();x.arc(W*.66+5,H*.6,6,0,7);x.fill();return}
@@ -167,8 +172,8 @@ function roomTrim(x,LW,LH,ox,oy,kind){if(oy<8)return;const dark=kind==='museum';
     x.fillStyle=dark?'#6a5a40':'#2f3a4a';x.beginPath();x.moveTo(lx-22,oy*.55+18);x.lineTo(lx-9,oy*.55);x.lineTo(lx+9,oy*.55);x.lineTo(lx+22,oy*.55+18);x.fill();
     const g=x.createRadialGradient(lx,oy*.55+18,2,lx,oy*.55+30,90);g.addColorStop(0,'rgba(255,236,180,.55)');g.addColorStop(1,'rgba(255,236,180,0)');x.fillStyle=g;x.fillRect(lx-90,oy*.55+10,180,120)}}
 // Ara sahne arka planı: mekanın iç mekanı (sayfadakiyle aynı oda, ülkeye göre), kişisiz, ekranı kaplar
-function roomScene(x,w,h,kind){const cty=S.country,k=Math.min(w/640,h/480),LW=w/k,LH=h/k,ox=(LW-640)/2,oy=(LH-480)*.35;
-  x.save();x.setTransform(k,0,0,k,0,0);roomShell(x,LW,LH,ox,oy,cty,kind);x.save();x.translate(ox,oy);roomDraw(x,640,480,cty,0,false,false,kind,true);x.restore();roomTrim(x,LW,LH,ox,oy,kind);x.restore()}
+function roomScene(x,w,h,kind,t){const cty=S.country,k=Math.min(w/640,h/480),LW=w/k,LH=h/k,ox=(LW-640)/2,oy=(LH-480)*.35;
+  x.save();x.setTransform(k,0,0,k,0,0);roomShell(x,LW,LH,ox,oy,cty,kind);x.save();x.translate(ox,oy);roomDraw(x,640,480,cty,t||0,false,false,kind,true);x.restore();roomTrim(x,LW,LH,ox,oy,kind);x.restore()}
 const centerRoom=(v,line)=>roomPanel(v,'center',line);
 // Mağaza, Üniversite, Müze: solda oda, sağda sayfanın asıl içeriği
 function roomWrap(v,kind,inner,line){v.className='';{const w=el('div','v-room');v.append(w);v=w}roomPanel(v,kind,line);const r=el('div');inner(r);r.classList.add('rcol');v.append(r)}
