@@ -1,7 +1,7 @@
-// --- İç mekanlar: ülkeye göre dalış merkezi (eğitmen, pencereden manzara, raflar). Mekanik her ülkede aynı ---
+// --- İç mekanlar: ülkeye göre dalış okulu (eğitmen, pencereden manzara, raflar). Mekanik her ülkede aynı ---
 // Eğitmen ülkeye göre: Türkiye Selin, Meksika Ana, Fransa Luc, Tayland Kanya
 const INSTR={tr:'selin',mx:'ana',fr:'luc',th:'kanya',hm:'selin'};
-// Tayland dalış merkezinin eğitmeni (özgün karakter)
+// Tayland dalış okulunun eğitmeni (özgün karakter)
 CHAR.kanya={n:'Kanya Srisuk',r:'Dalış eğitmeni'};LOOK.kanya={skin:'#c99a6e',hair:'#141010',st:'bun',top:'wet',col:'#1b222c',acc:'#ff9a3a'};
 const ROOM={
   tr:{wall:['#dcf0f6','#b4d4e4'],floor:'#8a6a4a',counter:'#2f6fb0',top:'#eef5f8',view:'tr'},
@@ -40,19 +40,22 @@ function roomView(x,a,b,w,h,k,t){x.save();x.beginPath();x.rect(a,b,w,h);x.clip()
 
 // Odadaki kişi: her ülkede ve her mekanda yerel biri (özgün karakterler, gerçek kişilere dayanmaz)
 const HOST={center:INSTR,shop:{tr:'tolga',mx:'mateo',fr:'claire',th:'somchai',hm:'tolga'},
-  uni:{tr:'leyla',mx:'diego',fr:'aline',th:'arun',hm:'leyla'},museum:{tr:'mudur',mx:'lucia',fr:'henri',th:'malee',hm:'mudur'},travel:{tr:'gizem',mx:'sofia',fr:'julien',th:'nok',hm:'gizem'}};
+  uni:{tr:'leyla',mx:'diego',fr:'aline',hm:'leyla'},museum:{tr:'mudur',mx:'lucia',fr:'henri',hm:'mudur'},travel:{tr:'gizem',mx:'sofia',fr:'julien',th:'nok',hm:'gizem'}};
 Object.assign(CHAR,{mateo:{n:'Mateo Canul',r:'Mağaza sahibi'},claire:{n:'Claire Bonnet',r:'Mağaza sahibi'},somchai:{n:'Somchai Wongsa',r:'Mağaza sahibi'},
-  diego:{n:'Dr. Diego Pat',r:'Araştırma koordinatörü'},aline:{n:'Dr. Aline Roux',r:'Araştırma koordinatörü'},arun:{n:'Dr. Arun Phan',r:'Araştırma koordinatörü'},
-  lucia:{n:'Lucía Itzá',r:'Müze müdürü'},gizem:{n:'Gizem Yalçın',r:'Bilet görevlisi'},sofia:{n:'Sofía Ek',r:'Bilet görevlisi'},julien:{n:'Julien Marchand',r:'Bilet görevlisi'},nok:{n:'Nok Pattana',r:'Bilet görevlisi'},henri:{n:'Henri Dulac',r:'Müze müdürü'},malee:{n:'Malee Chaiyasit',r:'Müze müdürü'}});
+  // Üniversite ve müze sahipleri aynı zamanda görev verenlerdir (GIV, js/world.js): diego, aline, lucia, henri
+  gizem:{n:'Gizem Yalçın',r:'Bilet görevlisi'},sofia:{n:'Sofía Ek',r:'Bilet görevlisi'},julien:{n:'Julien Marchand',r:'Bilet görevlisi'},nok:{n:'Nok Pattana',r:'Bilet görevlisi'}});
 Object.assign(LOOK,{mateo:{skin:'#b07a50',hair:'#1a1410',st:'short',top:'apron',col:'#1f9e8f',acc:'#ffd23f',beard:2},
   claire:{skin:'#f0c8a8',hair:'#8a4a2a',st:'bun',top:'apron',col:'#5b6e3a',acc:'#e8e0cc'},
   somchai:{skin:'#c99a6e',hair:'#141010',st:'short',top:'apron',col:'#a33a2a',acc:'#e8b838'},
   diego:{skin:'#b4805a',hair:'#1a1410',st:'curly',top:'shirt',col:'#2f6fb0',glasses:1},
   aline:{skin:'#efc6a6',hair:'#c9a24a',st:'long',top:'coat',col:'#7a5cc4',glasses:1},
-  arun:{skin:'#c8966a',hair:'#141010',st:'short',top:'shirt',col:'#4a8a6a',glasses:1},
   lucia:{skin:'#b47a52',hair:'#2a1810',st:'bun',top:'suit',col:'#c8643a',acc:'#e8d8b0'},
   henri:{skin:'#efc6a6',hair:'#b8b8b8',st:'bald',top:'suit',col:'#3b4a5c',acc:'#c0392b',glasses:1,beard:2},
-  malee:{skin:'#c99a6e',hair:'#141010',st:'long',top:'suit',col:'#6a3a7a',acc:'#e8b838'},
+  rafael:{skin:'#a87048',hair:'#1a1410',st:'short',top:'shirt',col:'#3f8a4a',beard:1},
+  itzel:{skin:'#b47a52',hair:'#1a1010',st:'braid',top:'coat',col:'#7a5cc4',glasses:1},
+  paul:{skin:'#efc6a6',hair:'#5a4030',st:'short',top:'fleece',col:'#2f5f8f',cap:'#1f3c5c'},
+  camille:{skin:'#f0c8a8',hair:'#3a2418',st:'pony',top:'shirt',col:'#4f8a3c'},
+  hugo:{skin:'#e8b890',hair:'#8a6a4a',st:'curly',top:'coat',col:'#c47a2a',beard:2},
   gizem:{skin:'#e8b48f',hair:'#4a2a1a',st:'bun',top:'suit',col:'#232a3a',acc:'#c8102e'},
   sofia:{skin:'#b47a52',hair:'#1a1410',st:'pony',top:'suit',col:'#232a3a',acc:'#c8102e'},
   julien:{skin:'#efc6a6',hair:'#6a4a2a',st:'short',top:'suit',col:'#232a3a',acc:'#c8102e'},
@@ -116,7 +119,7 @@ function roomDraw(x,W,H,cty,t,talk,blink,kind,solo){kind=kind||'center';const R=
   // Kişi (solo: ara sahne arka planında kişi çizilmez; karakterler sahnenin kendi portreleriyle gelir)
   if(!solo){const pc=RM.pc||(RM.pc=document.createElement('canvas'));pc.width=300;pc.height=360;portrait(pc.getContext('2d'),who,t,talk,blink);
   x.drawImage(pc,W*.3,H*.2,W*.42,W*.42*1.2)}
-  // Önde: tezgah (dalış merkezi, mağaza), masa (üniversite), vitrin (müze)
+  // Önde: tezgah (dalış okulu, mağaza), masa (üniversite), vitrin (müze)
   if(kind==='uni'){x.fillStyle='#8a6a4a';x.fillRect(W*.14,H*.7,W*.72,H*.06);x.fillStyle='#6a4a2a';x.fillRect(W*.18,H*.76,W*.05,H*.24);x.fillRect(W*.77,H*.76,W*.05,H*.24);
     img('p_log',W*.2,H*.6,48);x.fillStyle='#3a404c';x.fillRect(W*.66,H*.6,10,28);x.fillRect(W*.64,H*.68,28,6);x.fillStyle='#7df0ff';x.beginPath();x.arc(W*.66+5,H*.6,6,0,7);x.fill();return}
   if(kind==='museum'){x.fillStyle='rgba(180,220,255,.16)';x.fillRect(W*.16,H*.66,W*.68,H*.2);x.strokeStyle='rgba(200,230,255,.5)';x.lineWidth=2;x.strokeRect(W*.16,H*.66,W*.68,H*.2);

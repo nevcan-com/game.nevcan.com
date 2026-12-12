@@ -1,4 +1,4 @@
-// --- Ekranlar: giriş, kasaba (merkez), mağaralar, sayfalar (dalış merkezi, mağaza, müze, logbook, dalış hazırlığı) ---
+// --- Ekranlar: giriş, kasaba (merkez), mağaralar, sayfalar (dalış okulu, mağaza, müze, logbook, dalış hazırlığı) ---
 function el(tag,cls,txt){const d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;return d}
 
 // Bölümler (CAVES), ülkeler ve görevler: js/world.js
@@ -15,15 +15,15 @@ $('toTitle').onclick=()=>show('title');
 for(const b of document.querySelectorAll('.toHub'))b.onclick=()=>show('hub');
 $('back').onclick=()=>S.page==='prep'?show('levels'):S.page==='logd'?openPage('log'):show('hub');
 
-// --- Kasaba: dalış merkezi, mağaralar, müze, mağaza, logbook ---
-const PLACES=[['caves','Mağaralar','Dalış yerleri'],['shop','Mağaza','Ekipman'],['center','Dalış merkezi','Kurslar ve sertifikalar'],
+// --- Kasaba: dalış okulu, mağaralar, müze, mağaza, logbook ---
+const PLACES=[['caves','Mağaralar','Dalış yerleri'],['shop','Mağaza','Ekipman'],['center','Dalış okulu','Kurslar ve sertifikalar'],
   ['uni','Üniversite','Görev panosu'],['museum','Müze','Bulduklarının vitrini']];
 // Logbook kasabanın başlığında, banka yanında
 $('toLog').append(gearCanvas('p_log',40),el('span','','Logbook'));$('toLog').onclick=()=>openPage('log');
 // Sertifikalarım da başlıkta, Logbook'un yanında. Havalimanı haritada: kasabanın arkasında terminal, kule ve kalkış pisti
 $('toCerts').append(gearCanvas('p_cert',40),el('span','','Sertifikalarım'));$('toCerts').onclick=()=>openPage('certs');
 function renderHub(){const box=$('places');box.innerHTML='';$('hubSub').textContent=CTY[S.country].n+' · '+CAVES.filter(c=>c.cty===S.country&&c.cave).map(c=>c.n).join(', ');
-  townBuild(box,[...PLACES,['travel','Havalimanı',CTY[S.country].n+' · uçak bileti']],k=>k==='caves'?show('levels'):openPage(k)); // izometrik harita: js/town.js
+  townBuild(box,[...PLACES.filter(p=>hasPlace(p[0])),['travel','Havalimanı',CTY[S.country].n+' · uçak bileti']],k=>k==='caves'?show('levels'):openPage(k)); // izometrik harita: js/town.js
   hubSide()}
 // Sağ sütun: son dalışın özeti (yer, derinlik, süre, sonuç; altında dönüş mesajı) ve bu ülkedeki açık görevler
 function hubSide(){const L=S.log[S.log.length-1],d=$('lastD');d.innerHTML='';$('lastT').textContent=L?'Son dalış · #'+L.no:'Hoş geldin';
@@ -61,7 +61,7 @@ function renderLevels(){const L0=$('caveList');L0.innerHTML='';$('levelsTitle').
     else meta.append(el('div','lock','Kilitli · yakında'));
     card.append(pv,meta);L0.append(card)})}
 
-// --- Dalış merkezi ---
+// --- Dalış okulu ---
 const SHOPCAT=[['Elbiseler',['w3s','w5','semi','dry','hood']],['Paletler',['f0','f1']],['Bilgisayarlar',['c1','c2','c3']],['Işıklar',['l0','l1','l2']],
   ['Aksesuarlar',['cam','compass','bag1','bag2','dpv','sonar','wetnote','gopro']],['Tüpler',['single','s15','twin','side','stage','ccr','cmccr']],['Makaralar (kılavuz hat)',['reel200','reel500','reel1k']]];
 const usable=k=>!need(k,0)||!!cert[need(k,0)];
@@ -71,7 +71,7 @@ const shopLine=()=>'Hoş geldin! Neye ihtiyacın var? Raflarda dalış için her
 const uniLine=()=>{const op=qOpen(S.country);return op.length?'Panoda '+op.length+' görev var. Ana görev: “'+op[0].t+'” ('+GIV[op[0].who].n+'). Dosyalar panoda; gerekenler her birinin altında yazıyor.':'Şu an bu ülkede açık görev yok. Dalmaya devam et; yenileri gelecek.'};
 const museumLine=()=>{const it=CAVES.filter(c=>c.cave&&c.cty===S.country).flatMap(c=>c.cave.items.filter(q=>!q.rnd&&!q.goal)),got=it.filter(q=>q.banked).length;
   return got?'Vitrinlerde senin bulduğun '+got+' eser var. Getirdiğin her buluntu için bulucu ödülü ödüyoruz.':'Vitrinler seni bekliyor. Bulduğun her eseri buraya teslim et; bulucu ödülünü biz öderiz.'};
-const PAGES={center:['Dalış merkezi','Kurslar','p_center',renderCourses],certs:['Sertifikalarım','Kazandığın kartlar ve açtıkları','p_cert',renderCerts],shop:['Mağaza','Ekipman','p_shop',v=>roomWrap(v,'shop',renderShop,shopLine())],
+const PAGES={center:['Dalış okulu','Kurslar','p_center',renderCourses],certs:['Sertifikalarım','Kazandığın kartlar ve açtıkları','p_cert',renderCerts],shop:['Mağaza','Ekipman','p_shop',v=>roomWrap(v,'shop',renderShop,shopLine())],
   uni:['Üniversite','Görev panosu: araştırma ve keşif','p_uni',v=>roomWrap(v,'uni',x=>{x.className='v-uni';renderUni(x)},uniLine())],museum:['Müze','Bulduklarının vitrini ve keşif kartları','p_museum',v=>roomWrap(v,'museum',x=>{x.className='v-museum';renderMuseum(x)},museumLine())],logd:['Dalış kaydı',null,'p_log',renderDive],travel:['Havalimanı','Ülkeler ve uçak bileti','p_travel',v=>roomWrap(v,'travel',x=>{x.className='v-travel';renderTravel(x)},'Nereye uçmak istersin? Bilet tek yön; ekipmanın ve sertifikaların seninle gelir. Kapalı ülkelere davet, katkı puanınla gelir.')],log:['Logbook','Dalış kayıtları ve başarımlar','p_log',renderLog],
   prep:['Dalış hazırlığı',null,'p_caves',renderInv]};
 function render(){const [t,sub,ic,f]=PAGES[S.page],prep=S.page==='prep';
@@ -127,7 +127,7 @@ const crsHere=k=>S.country==='hm'||TR[k].cty.split(' ').includes(S.country);
 const crsIn=c=>Object.keys(TR).filter(k=>TR[k].cty.split(' ').includes(c)).map(k=>TR[k].n);
 function certCard(n,sub,icon,has){const c=el('div','cert'+(has?' has':''));
   c.append(el('div','l',has?'SERTİFİKA':'KURS'),gearCanvas(icon,56),el('b','',n),el('div','small',sub));return c}
-// Dalış merkezi: iç mekan (ülkenin eğitmeni ve odası, js/rooms.js) ve kurs panosu: yalnız alınabilecek kurslar (kazanılanlar Sertifikalarım'da)
+// Dalış okulu: iç mekan (ülkenin eğitmeni ve odası, js/rooms.js) ve kurs panosu: yalnız alınabilecek kurslar (kazanılanlar Sertifikalarım'da)
 function renderCourses(v){v.className='';{const w=el('div','v-center');v.append(w);v=w}const list=[];
   const note=(n,d,icon,badge,btn)=>{const c=el('div','cnote');const h=el('div','cn-h');h.append(gearCanvas(icon,44),el('b','',n));c.append(h,el('div','small',d));
     if(badge)c.append(el('div','creq',badge));c.append(btn);list.push(c)};
@@ -142,7 +142,7 @@ function renderCourses(v){v.className='';{const w=el('div','v-center');v.append(
     note(c.n,c.d,c.icon,'Ön gereklilik: '+c.xp+' katkı puanı'+(c.pre?' ve '+TR[c.pre].n:''),b)}
   const elsewhere=Object.keys(TR).filter(k=>!cert[k]&&!crsHere(k)).map(k=>(TR[k].cty||'').split(' ')).flat().filter((c,i,a)=>c&&CTY[c]&&a.indexOf(c)===i&&c!==S.country);
   const line=!S.seen.trial?'Hoş geldin! Önce ücretsiz bir check dive yapalım: tuşları orada öğrenirsin.'
-    :!list.length?(elsewhere.length?'Burada verebileceğim bütün kursları aldın. Kalan kurslar şu ülkelerin dalış merkezlerinde: '+elsewhere.map(c=>CTY[c].n).join(', ')+'.':'Bütün kartların tamam. Seninle gurur duyuyorum!')
+    :!list.length?(elsewhere.length?'Burada verebileceğim bütün kursları aldın. Kalan kurslar şu ülkelerin dalış okullarında: '+elsewhere.map(c=>CTY[c].n).join(', ')+'.':'Bütün kartların tamam. Seninle gurur duyuyorum!')
     :open?'Hangi kursa katılmak istersin? Her kurs bir eğitim dalışı: geçersen kartın açılır, kalırsan ücretsiz tekrar.'
     :'Panodaki kurslar için biraz daha katkı puanı ya da para lazım. Dalmaya devam!';
   centerRoom(v,line);
@@ -163,7 +163,7 @@ function renderCerts(v){const n=Object.keys(cert).length+1,N=Object.keys(TR).len
   const ctyN=k=>(TR[k].cty||'').split(' ').filter(Boolean).map(c=>CTY[c].n).join(', ');
   const lock=[];for(const k in TR){const c=TR[k];
     if(cert[k]){const L=S.log.find(d=>d.ck===k&&d.res==='Sertifika');g.append(card(c.n,c.icon,c.d,L?'Dalış #'+L.no+(L.at?' · '+CTY[L.at].n:''):'Kazanıldı',true))}
-    else lock.push(card(c.n,c.icon,c.d,[crsHere(k)?'Dalış merkezinde':'Kurs: '+ctyN(k),c.xp+' katkı puanı',c.pre&&!cert[c.pre]?'önce '+TR[c.pre].n:null].filter(Boolean).join(' · '),false))}
+    else lock.push(card(c.n,c.icon,c.d,[crsHere(k)?'Dalış okulunda':'Kurs: '+ctyN(k),c.xp+' katkı puanı',c.pre&&!cert[c.pre]?'önce '+TR[c.pre].n:null].filter(Boolean).join(' · '),false))}
   v.append(g);if(lock.length){v.append(el('h3','shelf-title','Henüz alınmadı'));const g2=el('div','ccards');g2.append(...lock);v.append(g2)}}
 
 // --- Envanter: soldaki çantadan parçaları dalgıcın yuvalarına sürükle (ya da tıkla) ---
@@ -400,7 +400,7 @@ function renderTravel(v){const here=S.country,A=AP[here]||AP.hm;let sel=null;
       const gr=el('div','fl-pgrid');for(const [a,b] of [['Yolcu','DALGIÇ'],['Uçuş',F.no],['Kapı',F.gate],['Koltuk',F.seat],['Süre',hm(F.dur)],['Aktarma',F.via.length?F.via.length+' aktarma':'Direkt']]){const c=el('div');c.append(el('span','l',a),el('b','',b));gr.append(c)}
       const pay=el('div','fl-pay'),tot=el('div');tot.append(el('span','l','Toplam'),el('b','',sp?'Sponsorlu':money(pr)),el('span','small',sp?'Kurtarma ekibi karşılıyor':'Vergiler dahil · Bakiye '+money(S.bank)));
       const back=el('button','t','‹ Uçuşlar'),buy=el('button','',sp||!pr?'Uçağa bin':'Öde ve uç · '+money(pr));buy.disabled=S.bank<pr;back.onclick=()=>{sel=null;draw()};
-      buy.onclick=()=>{S.bank-=pr;S.country=k;const i=CAVES.findIndex(x=>x.cty===k&&x.cave);S.cave=i;use(CAVES[i].cave);
+      buy.onclick=()=>{S.bank-=pr;if(sp&&k==='th')S.seen.th_from=here;if(here==='th')S.seen.th_from=0;/* Tayland'dan ayrılınca sponsorlu dönüş hakkı biter */S.country=k;const i=CAVES.findIndex(x=>x.cty===k&&x.cave);S.cave=i;use(CAVES[i].cave);
         $('msg').textContent=CTY[k].n+'’ya indin.'+(pr?' Bilet: −'+money(pr)+'.':sp?' Bilet sponsorlu: kurtarma ekibi karşıladı.':'');storyArrive(k);show('hub')};
       pay.append(tot,back,buy);bp.append(top,mid,el('div','fl-cut'),gr,pay);v.append(bp);
       const info=el('div','fl-info'),cs=CAVES.filter(x=>x.cty===k),q=qActive().filter(x=>x.cty===k);

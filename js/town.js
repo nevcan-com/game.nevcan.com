@@ -52,7 +52,7 @@ const TWN_TREES={tr:['pine','olive'],mx:['palm','round'],fr:['poplar','round'],t
 
 // --- Binalar: her biri çizer ve tıklama alanı için dış hattını verir ---
 const TB={
-  // Dalış merkezi: beyaz-mavi, düz çatı, dalgıç bayrağı, tüp rafı
+  // Dalış okulu: beyaz-mavi, düz çatı, dalgıç bayrağı, tüp rafı
   center:{d:8.4+5.2,out:()=>tOutline(5.6,2.6,8.4,5.2,52),ext:()=>[tP(8.7,2.8,118)],draw(x,t){
     const th=tTh();tBox(x,5.6,2.6,8.4,5.2,0,8,th.cb);tBox(x,5.6,2.6,8.4,5.2,8,46,th.cw);if(th.palapa){// Meksika: palapa (saz çatı)
       const e=.35,h=46,i0=5.6-e,i1=8.4+e,j0=2.6-e,j1=5.2+e,A=tP(7,3.9,h+40);
@@ -179,11 +179,13 @@ function townDraw(x,t){const W=TWN.W,H=TWN.H,G=TWN.GI,J=TWN.GJ,J0=TWN.J0,trees=T
   {const [a,b]=tP(1.6,6.2);const y=b+Math.sin(t*2)*1.5;x.fillStyle='#f4f6fa';x.beginPath();x.ellipse(a,y,6,3,0,0,7);x.fill();x.fillStyle='#8a6a4a';x.fillRect(a-.5,y-16,1.5,16);
     x.fillStyle='#e2312a';x.fillRect(a+1,y-16,11,8);x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.moveTo(a+1,y-16);x.lineTo(a+12,y-8);x.stroke()}}
   // Nesneler: derinliğe göre sıralı (binalar, ağaçlar, çeşme, lambalar)
-  const obj=[];for(const k in TB)obj.push([TB[k].d,()=>{TB[k].draw(x,t);if(TWN.hot===k||TWN.hint===k)tHi(x,TB[k].out(),t,TWN.hot===k)}]);
+  const obj=[];for(const k in TB)if(hasPlace(k))obj.push([TB[k].d,()=>{TB[k].draw(x,t);if(TWN.hot===k||TWN.hint===k)tHi(x,TB[k].out(),t,TWN.hot===k)}]);
   const TR=[[2,-3.9],[4.5,-3.85],[7,-3.9],[9.5,-3.85],[12,-3.9],[14.5,-3.85],[1.4,-1.6],[2.6,-.9],[4.8,-1.4],[6.4,-.7],[8,-1.5],[10.6,-.4],[2,1.6],[4,1.2],[6.5,1.3],[8.2,1.4],[15.2,3],[15.4,5],[10.2,3.4],[5.2,8.6],[5,10.4],[6.6,11.2],[8.9,10.6],[10.2,11.3],[15.2,8.2],[15.3,10.6],[14.9,11.4],[2.8,11.6],[4.6,11.5],[10.6,9],[8.6,8.8]];
   if(T.cenote)TR.push([1.2,1.6],[1.6,9.6],[3.6,10],[1,11],[3.8,2.2],[1.1,3.4],[4.6,8.6]);
   TR.forEach(([i,j],k)=>{if(inSlot(i,j,SLOT_A)||inSlot(i,j,SLOT_B))return;obj.push([i+j,()=>tTree(x,i,j,trees[k%2],.85+tRnd(k+3)*.35)])});
   decorObjs(x,t,S.country,obj);
+  if(!hasPlace('uni'))thCamp(x,obj);
+  if(!hasPlace('center'))thDiveCamp(x,obj);
   obj.push([9.5+6.15,()=>{const [a,b]=tP(9.5,6.15);x.fillStyle='#b8ad94';x.beginPath();x.ellipse(a,b,24,11,0,0,7);x.fill();x.fillStyle='#3aa8d0';x.beginPath();x.ellipse(a,b-3,19,8,0,0,7);x.fill();
     x.fillStyle='#cfc4aa';x.fillRect(a-3,b-18,6,15);for(let k=0;k<8;k++){const u=(t*1.4+k/8)%1,an=k/8*Math.PI*2;x.fillStyle='rgba(220,245,255,'+(1-u)+')';
       x.beginPath();x.arc(a+Math.cos(an)*u*14,b-20+u*u*18-Math.sin(u*Math.PI)*6+Math.sin(an)*u*4,1.6,0,7);x.fill()}}]);
@@ -225,7 +227,7 @@ function tPlaneDraw(x,p){const [a,b]=tP(p.i,p.j,p.z),sc=.75+Math.min(.5,p.z/400)
 
 // --- Ülkeye özgü yerler ve süsler ---
 // A yuvası (çizimde i 1.4–4.6, haritada sağa kaydırılır: i 4.8–8): Türkiye çay bahçesi, Meksika agave tarlası, Fransa bağ, Tayland pirinç tarlası
-// B yuvası (çizimde i 4.8–8.6, haritada sola kaydırılır: i 1.4–5.2): Türkiye cami ve minare, Meksika Maya piramidi, Fransa çan kuleli kilise, Tayland tapınak (wat) ve çedi
+// B yuvası (çizimde i 4.8–8.6, haritada sola kaydırılır: i 1.4–5.2): Türkiye cami ve minare, Meksika Maya piramidi, Fransa çan kuleli kilise, Tayland altın yatan Buda heykeli
 // Meydan: Türkiye bayrak, Meksika kağıt süs ipleri (papel picado), Fransa kafe şemsiyeleri, Tayland ruh evi ve fenerler
 const SLOT_A=[1.3,-2.3,4.7,0],SLOT_B=[4.7,-2.3,8.7,0];
 const inSlot=(i,j,s)=>i>=s[0]&&i<=s[2]&&j>=s[1]&&j<=s[3];
@@ -302,15 +304,34 @@ function decorObjs(x,t,c,obj){const P=(d,f)=>obj.push([d,f]);
       for(let k=0;k<8;k++){x.fillStyle=k%2?'#fff':'#c8322a';x.beginPath();x.moveTo(a,b-30);const a0=k/8*Math.PI*2,a1=(k+1)/8*Math.PI*2;
         x.lineTo(a+Math.cos(a0)*16,b-24+Math.sin(a0)*6);x.lineTo(a+Math.cos(a1)*16,b-24+Math.sin(a1)*6);x.fill()}})}
   if(c==='th'){
-    // Tapınak (wat): beyaz kaide, katmanlı kırmızı çatı, altın süs; yanında altın çedi
-    PB(8.4-.3,()=>{tBox(x,5,-2,7.3,-.3,0,8,'#f4f0e6');tBox(x,5.3,-1.8,7,-.5,8,30,'#f6efe0');
-      tWinL(x,-.5,5.9,6.4,8,24,'#a02e22');
-      for(let k=0;k<3;k++){const e=.25-k*.12,z=30+k*12,i0=5.3-e+k*.25,i1=7+e-k*.25,j0=-1.8-e+k*.1,j1=-.5+e-k*.1,jm=-1.15;
-        tPoly(x,[tP(i0,j1,z),tP(i1,j1,z),tP(i1-.3,jm,z+16),tP(i0+.3,jm,z+16)],k%2?'#c83a2a':'#a02e22');tPoly(x,[tP(i1,j1,z),tP(i1,j0,z),tP(i1-.3,jm,z+16)],'#2a5a3a');
-        x.strokeStyle='#e8b838';x.lineWidth=2;x.beginPath();x.moveTo(...tP(i0,j1,z));x.lineTo(...tP(i1,j1,z));x.stroke();
-        const [ha,hb]=tP(i0+.3,jm,z+16);x.beginPath();x.moveTo(ha,hb);x.quadraticCurveTo(ha-6,hb-2,ha-8,hb-9);x.stroke()}
-      const [ca,cb]=tP(8.1,-.8);x.fillStyle='#f4f0e6';x.fillRect(ca-12,cb-8,24,8);x.fillStyle='#e8b838';x.beginPath();x.moveTo(ca-11,cb-8);x.quadraticCurveTo(ca-12,cb-30,ca,cb-34);
-      x.quadraticCurveTo(ca+12,cb-30,ca+11,cb-8);x.fill();x.beginPath();x.moveTo(ca-3,cb-34);x.lineTo(ca,cb-62);x.lineTo(ca+3,cb-34);x.fill();x.fillStyle='rgba(0,0,0,.12)';x.fillRect(ca+3,cb-30,7,22)});
+    // Yatan Buda: altın yaldızlı dev heykel, beyaz kaidede sağ yanına uzanmış; başı (sağda) eline ve mozaik yastığa dayalı, ayaklar üst üste
+    PB(8.4-.3,()=>{tBox(x,4.8,-2.1,8.7,-.2,0,5,'#ece6d6','#f6f2e6');tBox(x,4.6,-2.3,8.9,0,0,1,'#c8bfa8');
+      const I0=4.95,I1=8.35,jb=-.6,jt=-1.3,z0=5;
+      // boy boyunca yükseklik profili (0 ayak → 1 baş): ayaklar, bacak, kalça, bel, omuz
+      const H=u=>u<.05?9+u*60:u<.42?12+(u-.05)/.37*12:u<.52?24+Math.sin((u-.42)/.1*Math.PI)*3:u<.6?24-(u-.52)*40:u<.8?21+(u-.6)/.2*9:30-(u-.8)*20;
+      const N=30,top=[],bot=[];for(let k=0;k<=N;k++){const u=k/N*.86,i=I0+(I1-I0)*u;top.push(tP(i,jt+(jb-jt)*.35,z0+H(u)));bot.push(tP(i,jb,z0))}
+      const [ga,gb]=tP(I0,jt,z0+40),[gc,gd]=tP(I1,jb,z0),gg=x.createLinearGradient(ga,gb,gc,gd);gg.addColorStop(0,'#fff2a8');gg.addColorStop(.35,'#f0c23a');gg.addColorStop(.7,'#d49a1c');gg.addColorStop(1,'#a8740e');
+      x.fillStyle=gg;x.beginPath();x.moveTo(...bot[0]);top.forEach(p=>x.lineTo(...p));for(let k=N;k>=0;k--)x.lineTo(...bot[k]);x.closePath();x.fill();
+      x.strokeStyle='rgba(140,90,10,.55)';x.lineWidth=1;x.stroke();
+      // cübbe kıvrımları ve ayak tabanları
+      // sırtta parlak şerit (yaldız ışığı) ve altta gölge
+      x.strokeStyle='rgba(255,248,200,.75)';x.lineWidth=2;x.beginPath();top.forEach((p,k)=>k?x.lineTo(p[0],p[1]+2.5):x.moveTo(p[0],p[1]+2.5));x.stroke();
+      x.fillStyle='rgba(120,70,0,.28)';x.beginPath();x.moveTo(...bot[0]);bot.forEach(p=>x.lineTo(...p));for(let k=N;k>=0;k--)x.lineTo(bot[k][0],bot[k][1]-4);x.closePath();x.fill();
+      {const sh=I0+(I1-I0)*.74,hp=I0+(I1-I0)*.47;x.strokeStyle='#b07a12';x.lineWidth=2.2;x.beginPath();x.moveTo(...tP(sh,jt+(jb-jt)*.4,z0+H(.74)-2));x.quadraticCurveTo(...tP((sh+hp)/2,jt+(jb-jt)*.5,z0+H(.6)+1),...tP(hp,jt+(jb-jt)*.45,z0+H(.47)-1));x.stroke();
+        x.strokeStyle='rgba(255,240,170,.7)';x.lineWidth=1.2;x.beginPath();x.moveTo(...tP(I0+.1,jb,z0+1.5));x.lineTo(...tP(I1-.2,jb,z0+1.5));x.stroke()}
+      {const [fa,fb]=tP(I0,jb+.02,z0+6);x.fillStyle='#ffe58a';x.beginPath();x.ellipse(fa-1,fb-1,2.6,5,.3,0,7);x.fill();x.beginPath();x.ellipse(fa+2,fb-5,2.6,5,.3,0,7);x.fill()}
+      // yastık (mozaik) ve el
+      tBox(x,8.0,-1.35,8.6,-.55,z0,z0+12,'#2f5fa8','#3f74c4');x.fillStyle='rgba(255,210,63,.8)';for(let k=0;k<5;k++){const [a,b]=tP(8.05+k*.11,-.55,z0+6);x.fillRect(a-1,b-1,2,2)}
+      // baş: alnı ve topuzu +i yönüne (yatıyor), yüz izleyiciye dönük, gözler kapalı, uzun kulak memesi
+      const [ha,hb]=tP(8.3,-.95,z0+27),hr=13;const hg=x.createRadialGradient(ha-4,hb-5,2,ha,hb,hr+3);hg.addColorStop(0,'#fff0a0');hg.addColorStop(1,'#c88e16');
+      x.fillStyle=hg;x.beginPath();x.ellipse(ha,hb,hr,hr*1.12,-.5,0,7);x.fill();
+      x.fillStyle='#7a5410';for(let k=0;k<9;k++){const an=-1.9+k*.28;x.beginPath();x.arc(ha+Math.cos(an)*hr*.88,hb+Math.sin(an)*hr*.95,1.6,0,7);x.fill()}
+      x.fillStyle='#e8b838';x.beginPath();x.moveTo(ha+hr*.55,hb-hr*.85);x.quadraticCurveTo(ha+hr*1.5,hb-hr*1.5,ha+hr*1.75,hb-hr*1.9);x.quadraticCurveTo(ha+hr*1.1,hb-hr*.9,ha+hr*.9,hb-hr*.45);x.fill(); // alev biçimli tepe süsü
+      x.strokeStyle='#6a4808';x.lineWidth=1.3;x.lineCap='round';x.beginPath();x.moveTo(ha-7,hb-1);x.quadraticCurveTo(ha-4,hb+1,ha-1,hb-1.5);x.moveTo(ha+1,hb-4);x.quadraticCurveTo(ha+4,hb-2,ha+6,hb-6);x.stroke();
+      x.beginPath();x.moveTo(ha-2,hb+6);x.quadraticCurveTo(ha+1,hb+8,ha+4,hb+4);x.stroke();
+      x.fillStyle='#d49a1c';x.beginPath();x.ellipse(ha-hr*.95,hb+3,3,8,-.4,0,7);x.fill();
+      // altın parıltı
+      const sp=x.createRadialGradient(ha,hb,4,ha,hb,46);sp.addColorStop(0,'rgba(255,236,150,.35)');sp.addColorStop(1,'rgba(255,236,150,0)');x.fillStyle=sp;x.fillRect(ha-46,hb-46,92,92)});
     // Ruh evi (san phra phum) ve fenerler
     P(15.5+7.2,()=>{const [a,b]=tP(15.5,7.2);x.fillStyle='#d8c8a8';x.fillRect(a-1.5,b-22,3,22);x.fillStyle='#e8b838';x.fillRect(a-8,b-30,16,8);
       x.fillStyle='#c83a2a';x.beginPath();x.moveTo(a-11,b-30);x.lineTo(a,b-40);x.lineTo(a+11,b-30);x.fill();x.fillStyle='#ff8ab0';x.beginPath();x.arc(a-5,b-22,2,0,7);x.arc(a+5,b-22,2,0,7);x.fill()});
@@ -350,3 +371,30 @@ function cenoteDraw(x,t){tPoly(x,cenRing(1.18),'#d8c9a0');tPoly(x,cenRing(1.06),
   // Ahşap merdiven: ön kenardan suya
   const [s0a,s0b]=tP(CEN.i+.75*CEN.ri,CEN.j+.62*CEN.rj);x.fillStyle='#8a6a42';for(let k=0;k<7;k++){x.fillRect(s0a-14-k*3,s0b-4+k*6.5,20,3)}
   x.strokeStyle='#6a4a2a';x.lineWidth=2;x.beginPath();x.moveTo(s0a-14,s0b-4);x.lineTo(s0a-35,s0b+40);x.moveTo(s0a+6,s0b-4);x.lineTo(s0a-15,s0b+40);x.stroke()}
+
+// Tayland: üniversite ve müze yerine kurtarma kampı. Çadırlar (sırt i yönünde), pompa ve jeneratör, tüp yığını, komuta çadırı
+function tTent(x,i0,j0,i1,j1,h,c){const jm=(j0+j1)/2;
+  tPoly(x,[tP(i0,j0,0),tP(i1,j0,0),tP(i1,jm,h),tP(i0,jm,h)],tShade(c,.75));
+  tPoly(x,[tP(i0,j1,0),tP(i1,j1,0),tP(i1,jm,h),tP(i0,jm,h)],c,'rgba(0,0,0,.18)',1);
+  tPoly(x,[tP(i1,j0,0),tP(i1,j1,0),tP(i1,jm,h)],tShade(c,.62));
+  tPoly(x,[tP(i1,jm-.18,0),tP(i1,jm+.18,0),tP(i1,jm,h*.55)],'rgba(20,20,30,.55)')}
+function thCamp(x,obj){
+  const tent=(i0,j0,i1,j1,h,c,deco)=>obj.push([i1+j1,()=>{tTent(x,i0,j0,i1,j1,h,c);if(deco)deco()}]);
+  tent(10.6,1.4,11.9,2.6,22,'#2f6fb0');
+  tent(12.4,1.4,13.9,2.8,26,'#f2f2f2',()=>{const [a,b]=tP(13.15,2.8,12);x.fillStyle='#d8322a';x.fillRect(a-5,b-2,10,4);x.fillRect(a-2,b-5,4,10)}); // sağlık çadırı
+  tent(10.8,3.2,12.4,4.4,22,'#e8833a');
+  // komuta çadırı ve araçlar (eski müze yeri)
+  tent(11.2,7.4,13.6,9.2,30,'#e9e2cc',()=>{const [a,b]=tP(12.4,9.2,16);x.fillStyle='#1a1430';x.font='bold 9px Nunito,system-ui';x.textAlign='center';x.fillText('KURTARMA',a,b)});
+  obj.push([14.2+10.4,()=>{tBox(x,12.6,9.6,14.2,10.4,0,14,'#c8c2b0','#d8d2c0');tBox(x,12.6,9.6,13.1,10.4,14,22,'#c8c2b0','#e8e2d0')}]); // kamyonet
+  obj.push([12.2+10.6,()=>{tBox(x,11.4,9.9,12.2,10.6,0,10,'#3a404c');const [a,b]=tP(11.8,10.6,6);x.fillStyle='#ffd23f';x.fillRect(a-4,b-2,8,3)}]); // jeneratör
+  // tüp yığını
+  for(const [i,j] of [[13.7,3.6],[13.95,3.75],[13.5,3.9],[13.75,4.05]])obj.push([i+j,()=>{const [a,b]=tP(i,j);x.fillStyle='#c8ccd4';x.fillRect(a-2.5,b-14,5,14);x.fillStyle='#ffd23f';x.fillRect(a-2.5,b-16,5,3)}]);
+  // pompa hortumu mağaraya doğru
+  obj.push([6,()=>{x.strokeStyle='#2a2a2a';x.lineWidth=2;x.beginPath();x.moveTo(...tP(11.4,10.2,2));x.bezierCurveTo(...tP(9,9,0),...tP(6,6,0),...tP(3.4,4.6,0));x.stroke()}])}
+
+// Tayland: dalış okulu yerine kurtarma dalış ekibinin çadırı, tüp rafı, kompresör ve dalış bayrağı
+function thDiveCamp(x,obj){
+  obj.push([8.2+4.6,()=>{tTent(x,5.8,2.8,8.2,4.6,34,'#1f5f9a');const [a,b]=tP(7,4.6,24);x.fillStyle='#fff';x.font='bold 8px Nunito,system-ui';x.textAlign='center';x.fillText('DALIŞ EKİBİ',a,b)}]);
+  obj.push([7.9+5.3,()=>{tBox(x,6,4.9,7.9,5.3,0,3,'#5a3d28');for(let k=0;k<7;k++){const [a,b]=tP(6.2+k*.25,5.1,3);x.fillStyle=k%3?'#c8ccd4':'#9be564';x.fillRect(a-2.5,b-15,5,15);x.fillStyle='#2a2f38';x.fillRect(a-1.5,b-18,3,3)}}]); // tüp rafı
+  obj.push([5.6+5.1,()=>{tBox(x,5,4.5,5.6,5.1,0,12,'#c0392b');const [a,b]=tP(5.3,5.1,8);x.fillStyle='#ffd23f';x.fillRect(a-3,b-2,6,3)}]); // kompresör
+  obj.push([8.7+2.8,()=>{const [a,b]=tP(8.7,2.8);x.fillStyle='#8a6a4a';x.fillRect(a-1,b-70,2.5,70);x.fillStyle='#e2312a';x.fillRect(a+1.5,b-70,24,16);x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.moveTo(a+1.5,b-70);x.lineTo(a+25.5,b-54);x.stroke()}])}

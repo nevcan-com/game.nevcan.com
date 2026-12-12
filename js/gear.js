@@ -34,7 +34,7 @@ function gearIcon(c,k,w,h){
       sh('#23272e',()=>c.roundRect(-13,-21,26,11,4));c.fillStyle='#7df0ff';c.fillRect(-8,-18,3,3);c.fillStyle='#6fdc8c';c.fillRect(-3,-18,3,3);
       break;
     // --- Kasaba yerleri ---
-    case 'p_center':// dalış merkezi: bayraklı küçük bina
+    case 'p_center':// dalış okulu: bayraklı küçük bina
       sh('#2f6fb0',()=>c.rect(-22,-4,44,28));sh('#ffd23f',()=>{c.moveTo(-26,-4);c.lineTo(0,-20);c.lineTo(26,-4);c.closePath()});
       sh('#0d1f3a',()=>c.roundRect(-6,8,12,16,2),2);sh('#7df0ff',()=>c.rect(-18,4,8,8),2);sh('#7df0ff',()=>c.rect(10,4,8,8),2);
       c.strokeStyle=GINK;c.lineWidth=2.5;c.beginPath();c.moveTo(18,-12);c.lineTo(18,-32);c.stroke();

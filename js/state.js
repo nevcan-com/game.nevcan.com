@@ -42,7 +42,8 @@ const SLOTS=[['tank','TÜP','tank'],['st1','STAGE 1','stage'],['st2','STAGE 2','
 const STS=['st1','st2'];
 const own={single:1,l0:1,f0:1},cert={},paid={},L={tank:'single',st1:null,st2:null,comp:null,light:'l0',fins:'f0',hood:null,suit:null,hs:null}; // hs: el slotları (1-2-3)
 const S={ld:{pocket:0,bag1:0,bag2:0},bank:0,log:[],page:'center',mix:'air',st:{dives:0,maxD:0,earned:0,saves:0,found:{}},scr:'title',cave:0,country:'tr',q:{},qd:{},seen:{},kp:0,news:[],pause:false,hold:0,hand:null,line:0,silt:[],sk:0,near:null,rs:null,resc:null,th:null,carry:0,load:0,heat:100,side:false,paused:true,tanks:[],cur:0,out:null,tab:'shop',train:null,TL:null,tl:0};
-const p={x:0,y:0,v:0,e:E[0],t:0,hx:1,hy:0},keys={};
+const p={x:0,y:0,v:0,pi:0,e:E[0],t:0,hx:1,hy:0},keys={};
+const TURN=2.4,BACK=.35; // dönüş hızı (rad/sn) ve geri yüzme hız oranı
 // Gaz modeli: tüketim = SCR x (derinlik/10 + 1). SCR: yüzeydeki gaz tüketim hızı (L/dk). KT, oyun saatinin gerçeğe göre hızlanma katsayısı.
 const SCR=25,TANK=11*220,KT=10,SWIM=10; // SWIM: m/dk (gerçek), KT: oyun saati gerçeğin kaç katı
 const OUT_SEC=5;      // tüpte gaz bitince tüp değiştirmek için verilen süre (gerçek saniye)

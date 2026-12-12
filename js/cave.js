@@ -63,7 +63,7 @@ const TR={
     goal:'Pusulayla üç ölçüm istasyonuna ulaş ve girişe dön. Hat ve çıkış makaraları kendiliğinden konur; kollar arasında üstten görünümde geçilir.',load:{fins:'f0',mix:'air'},
     cave:()=>mk({A:[0,0,3],B:[25,0,6],C:[42,-18,8],D:[42,18,8],E:[55,0,10]},[['A','B',2.6],['B','C',2.2],['B','D',2.2],['B','E',2.2]],
       [1,2,3].map(e=>({e,t:20,goal:1,ty:'buoy',n:'Ölçüm istasyonu'})))}};
-// Check dive: sertifika vermez, tuşları öğretir (oyunun başında dalış merkezi yaptırır). Sığ, kısa, tek tüp.
+// Check dive: sertifika vermez, tuşları öğretir (oyunun başında dalış okulu yaptırır). Sığ, kısa, tek tüp.
 const TRIAL={n:'Check dive',icon:'single',goal:'Eğitim sikkesini C ile al, şamandıraya dokun ve girişe dön.',load:{tank:'single',st1:null,st2:null,fins:'f0',mix:'air'},
   cave:()=>mk({A:[0,0,3],B:[25,0,5],C:[45,10,7],D:[70,0,8]},[['A','B',2.8],['B','C',2.6],['C','D',2.6]],
     [{e:1,t:12,goal:1,ty:'coin',n:'Eğitim sikkesi'},{e:2,t:16,goal:1,ty:'buoy',n:'Şamandıra'}])};

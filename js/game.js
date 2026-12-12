@@ -9,20 +9,25 @@ function locate(x,y){let best=null,bd=1e9,bt=0;
 function place(e,t){p.e=e;p.t=t;p.x=e.A[0]+e.ux*t;p.y=e.A[1]+e.uy*t}
 
 function update(dt){const ox0=p.x,oy0=p.y;
-  const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),
-        dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),
-        run=!!keys.shift&&!dpvOn()&&!!(dx||dy),sp=SWIM*KT/60*(CAT[A().fins].spd||1)*(dpvOn()?4:run?2:1)*(1-drag());S.run=run;
+  // Tank kontrolü: W/↑ bakılan yöne ileri, S/↓ yavaşça geri (geri palet), A-D/←→ basılı tutuldukça döner; bırakınca o açıda kalır.
+  // Üstten görünümde dönüş yön (pusula), yandan görünümde burun yukarı/aşağı (p.pi); 90°'yi geçince dalgıç tünelde geri döner.
+  const fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),tn=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),
+        go=fw>0?1:fw<0?-BACK:0,run=!!keys.shift&&!dpvOn()&&fw>0,sp=SWIM*KT/60*(CAT[A().fins].spd||1)*(fw>0&&dpvOn()?4:run?2:1)*(1-drag());S.run=run;
+  const dx=go,dy=0; // hareket var mı (silt, kurtarma, tüketim için)
   if(S.side){
-    let e=p.e,t=p.t+dx*sp*dt;
-    if(t>e.len){const q=next(e);if(q&&ok(q)){t-=e.len;e=q}else{t=e.len;if(q&&dx){toast(LK[q.lock]+' gerekli');note('lk'+q.i,q.a+'–'+q.b+' kolu: '+LK[q.lock].toLowerCase()+' gerekli, geçemedim')}}}
+    const f=(p.hx*p.e.ux+p.hy*p.e.uy)<0?-1:1;p.pi=(p.pi||0)-tn*f*TURN*.8*dt; // sağ tuş ekranda saat yönü
+    if(Math.abs(p.pi)>Math.PI/2){p.hx=-p.hx;p.hy=-p.hy;p.pi=Math.sign(p.pi)*Math.PI-p.pi}
+    const f2=(p.hx*p.e.ux+p.hy*p.e.uy)<0?-1:1,along=go*f2*Math.cos(p.pi);
+    let e=p.e,t=p.t+along*sp*dt;
+    if(t>e.len){const q=next(e);if(q&&ok(q)){t-=e.len;e=q}else{t=e.len;if(q&&along>0){toast(LK[q.lock]+' gerekli');note('lk'+q.i,q.a+'–'+q.b+' kolu: '+LK[q.lock].toLowerCase()+' gerekli, geçemedim')}}}
     if(t<0){if(e.par){e=e.par;t+=e.len}else t=0}
-    place(e,t);p.v+=dy*1*dt;
-    if(dx){p.hx=e.ux*dx;p.hy=e.uy*dx}
-  }else if(dx||dy){
-    const m=Math.hypot(dx,dy),sx=dx/m*sp*dt,sy=dy/m*sp*dt,ox=p.x,oy=p.y;
+    place(e,t);p.v-=go*Math.sin(p.pi)*sp*dt;
+  }else{
+    if(tn){const a=Math.atan2(p.hy,p.hx)+tn*TURN*dt;p.hx=Math.cos(a);p.hy=Math.sin(a)}
+    if(!go){S.mv=false}else{
+    const sx=p.hx*go*sp*dt,sy=p.hy*go*sp*dt,ox=p.x,oy=p.y;
     if(locate(p.x+sx,p.y+sy)){p.x+=sx;p.y+=sy}else if(locate(p.x+sx,p.y))p.x+=sx;else if(locate(p.x,p.y+sy))p.y+=sy;
-    const M=locate(p.x,p.y);if(M){p.e=M.e;p.t=M.t}
-    const h=Math.hypot(p.x-ox,p.y-oy);if(h){p.hx=(p.x-ox)/h;p.hy=(p.y-oy)/h}
+    const M=locate(p.x,p.y);if(M){p.e=M.e;p.t=M.t}}
   }
   // Akıntı: tünel boyunca girişe doğru iter (yüzerken de, dururken de)
   if(p.e.flow){const c=CUR*(CAVE.curK??1)*p.e.flow*KT/60*dt; // curK: mağaraya özgü akıntı katsayısı (Tayland: su seviyesi)
@@ -119,14 +124,14 @@ function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))r
   const dv=!S.train&&!dead?items.filter(it=>it.dv&&it.got&&!it.goal):[],cnt=a=>Object.entries(a.reduce((o,it)=>(o[it.n]=(o[it.n]||0)+1,o),{})).map(([n,k])=>k>1?n+' ×'+k:n);
   if(S.train){const k=S.train,done=!dead&&items.filter(it=>it.goal).every(it=>it.got);S.dive.ok=done;
     if(k==='trial')m=done?(S.seen.trial=1,'Check dive tamam! Tuşları öğrendin; şimdi Mavi Kuyu’ya gerçek bir dalış yapabilirsin.')
-      :(dead?why:'Hedefe ulaşmadan çıktın.')+' Check dive’ı dalış merkezinden tekrar yapabilirsin.';
+      :(dead?why:'Hedefe ulaşmadan çıktın.')+' Check dive’ı dalış okulundan tekrar yapabilirsin.';
     else if(done){cert[k]=1;S.tab='courses';if(k==='survey')S.line+=200; // kurs makarası
-      m='Sertifika kazandın: '+TR[k].n+'. Kartın dalış merkezinde açıldı. '+({
-        nitrox:'Dalış merkezinde artık Nitrox 32 dolumu seçebilirsin.',
+      m='Sertifika kazandın: '+TR[k].n+'. Kartın dalış okulunda açıldı. '+({
+        nitrox:'Dalış okulunda artık Nitrox 32 dolumu seçebilirsin.',
         tech1:'Çiftli tüpü Mağaza’dan alabilir, Trimix 18/45 dolumu seçebilirsin.',tech2:'İlk stage tüpünü alabilir, Trimix 12/65 dolumu seçebilirsin.',tech3:'İkinci stage tüpünü alabilir, Trimix 10/90 dolumu seçebilirsin: 100 metrenin altı.',
         dpv:'DPV’yi artık Mağaza’dan alabilirsin.',ccr:'CCR’yi artık Mağaza’dan alabilirsin.'+(cert.side?' Sidemount kartın da var: CM-CCR de açıldı.':''),side:'Sidemount takımını artık Mağaza’dan alabilirsin.'+(cert.ccr?' CCR kartın da var: CM-CCR de açıldı.':''),
         survey:'Pusula takılıyken ve makara elindeyken hat döşer, mağarayı ölçersin; ölçtüğün tüneller katkı puanı kazandırır. Kurs makarası: 200 m hat; yenisi Mağaza’da.'})[k]}
-    else m=(dead?why:'Hedefe ulaşmadan çıktın.')+' Kursu dalış merkezinden ücretsiz tekrar deneyebilirsin.';
+    else m=(dead?why:'Hedefe ulaşmadan çıktın.')+' Kursu dalış okulundan ücretsiz tekrar deneyebilirsin.';
     S.train=S.TL=null;S.timed=false;use(CAVES[S.cave].cave)}
   else if(dead){S.st.dives++;m=why+' Kurtarıldın ama üzerindeki '+money(S.carry)+' değerindeki buluntular ve ölçüm notların mağarada kaldı.';
     for(const it of items)if(it.got&&!it.banked)it.got=false;
@@ -148,7 +153,7 @@ function logDive(dead,why,x){const d=S.dive;
   S.log.push({...x,at:S.country,tk:S.tanks.map(t=>[t.n,Math.round(t.cap),Math.round(t.gas)]),avgD:S.time?d.dsum/S.time:0,no:S.log.length+1,where:d.course?crs(d.course).n+(d.course==='trial'?'':' kursu'):CAVES[S.cave].n,cty:d.course?null:CAVES[S.cave].cty,course:!!d.course,ck:d.course||null,mix:d.mix,maxD:d.maxD,
     min:S.time*KT/60,dist:d.dist,gear:d.gear,notes:(d.notes||[]).map(n=>n.t),gas:S.tanks.reduce((s,t)=>s+t.cap-t.gas,0),dead,res:dead?why.replace(/\.$/,''):d.course?(d.ok?(d.course==='trial'?'Tamamlandı':'Sertifika'):'Hedef tamamlanmadı'):'Yüzeye çıktı'})}
 // Dalış başında tüpler: ana tüp (ya da CCR), sidemount'ta iki bağımsız yan tüp; takılı her stage ayrı tüp. Her biri 220 bar
-function begin(){place(E[0],0);p.v=0;p.hx=1;p.hy=0;const a=A();
+function begin(){place(E[0],0);p.v=0;p.pi=0;p.hx=1;p.hy=0;const a=A();
   const sm=[{n:'Sağ tüp',cap:TANK},{n:'Sol tüp',cap:TANK}];
   const back=a.tank==='side'?sm:[{n:isCCR(a)?'CCR':'Ana tüp',cap:TANK*CAT[a.tank].cap},...(a.tank==='cmccr'?sm:[])]; // CM-CCR: döngü + iki bailout
   S.tanks=[...back,...STS.filter(s=>a[s]).map((s,i)=>({n:'Stage '+(i+1),cap:TANK*.5}))];

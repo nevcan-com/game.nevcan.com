@@ -411,7 +411,7 @@ function drawSide(){
   for(const q of list){lg.fillStyle=wgrad(lg,q,X(q.s0),0,X(q.s0+q.len),0);strip(lg,q,t=>wallZ(q,t,-1),t=>wallZ(q,t,1));
     lg.beginPath();lg.arc(X(q.s0+q.len),Y(q.B[2]),q.r*k,0,7);lg.fill()}
   lg.globalCompositeOperation='source-atop';texFill(lg,0,W/2-ps*k*.85+157,H/2-pz*k*.85+61,.45);depthLines(lg,Y);
-  const f=(p.hx*p.e.ux+p.hy*p.e.uy)<0?-1:1;lg.save();lg.translate(W/2,H/2);lg.scale(f,1);cone(lg,k,0);lg.restore();g.drawImage(LC,0,0);
+  const f=(p.hx*p.e.ux+p.hy*p.e.uy)<0?-1:1;lg.save();lg.translate(W/2,H/2);lg.rotate(-(p.pi||0)*f);lg.scale(f,1);cone(lg,k,0);lg.restore();g.drawImage(LC,0,0);
   g.lineWidth=4;g.lineCap='round';
   for(const q of list){g.strokeStyle=wall(q);
     for(const sg of [-1,1]){g.beginPath();for(const t of TS(q))g.lineTo(X(q.s0+t),Y(wallZ(q,t,sg)));g.stroke()}}
@@ -442,7 +442,7 @@ function drawSide(){
   if(narc()>.15)for(const q of list){const j=Math.floor(q.len/14);for(let i=0;i<j;i++)if(rnd(q.i+70,i)<.4){const sx=q.s0+i*14+7;
     if(Math.abs(sx-ps)<LR()*1.5&&Math.abs(sx-ps)>2){g.globalAlpha=narc()*(.5+.5*Math.sin(TM+i));label('Yan kol · haritaya geç',X(sx),Y(zc(q,i*14+7)-q.r)-20,'#ffd23f');g.globalAlpha=1}}}
   rsDrawSide(list,X,Y,k);guideSide(list,X,Y);fogSide(list,X,Y,k,zb0,lampC(k,f,0));
-  {const fx=diverFx(0,pz);animFx(0,Y,fx);g.save();g.globalAlpha=fx.al;g.translate(W/2+fx.dx+shake(),H/2+fx.dy+shake(1));g.rotate(fx.rot*f);g.scale(f,1);diver(0);g.restore()}
+  {const fx=diverFx(0,pz);animFx(0,Y,fx);g.save();g.globalAlpha=fx.al;g.translate(W/2+fx.dx+shake(),H/2+fx.dy+shake(1));g.rotate((fx.rot-(p.pi||0))*f);g.scale(f,1);diver(0);g.restore()}
   // dış ortam (gökyüzü, kara, giriş havuzu) karartılmaz
   lamp(k,lampC(k,f,0),Y(-1.2)>0?()=>{g.rect(0,0,W,Y(GL)+4);g.rect(X(BANK),Y(GL)+4,X(1.5)-X(BANK),Y(zb0)-Y(GL)-4)}:null);
   if(Y(-1.2)>0){const r=entExt(CAVE.ent),ex=atExit()&&S.scr==='dive'&&!S.anim;g.setLineDash([10,8]);g.strokeStyle='#ffd23f';g.lineWidth=4;

@@ -8,13 +8,16 @@ const CTY={
   mx:{kp:40,n:'Meksika',d:'Yucatán cenoteleri: 25 °C, berrak, sığ ve uzun yatay galeriler. Maya buluntuları.',rnd:{ty:'gem',n:'Yeşim boncuk'}},
   fr:{kp:150,n:'Fransa',d:'Kireçtaşı vadisinde kaynak mağaraları: 11–12 °C, derin ve akıntılı. Tarih öncesi izler.',rnd:{ty:'coin',n:'Gallo-Roma sikkesi'}},
   // Tayland: yalnızca kurtarma (hikaye 2. aşama, js/thai.js). Acil çağrıdan önce Havalimanı'nda görünmez.
-  th:{n:'Tayland',d:'Kuzeyin kireçtaşı dağları ve muson yağmurları. 26 °C, çamurlu su, haritası olmayan mağaralar.',rnd:{ty:'coin',n:'Siam sikkesi'},hide:()=>!S.seen.th_call}};
+  th:{n:'Tayland',d:'Kuzeyin kireçtaşı dağları ve muson yağmurları. 26 °C, çamurlu su, haritası olmayan mağaralar.',rnd:{ty:'coin',n:'Siam sikkesi'},hide:()=>!S.seen.th_call,no:['uni','museum','center']}}; // Tayland: üniversite, müze ve dalış okulu yok (kurtarma kampı)
+const hasPlace=k=>!(CTY[S.country].no||[]).includes(k);
 // Ülkeler sırayla açılır: kp = davetin geldiği katkı puanı (Türkiye baştan açık; Tayland acil çağrıyla)
 const ctyOpen=k=>!CTY[k].kp||kp()>=CTY[k].kp||S.country===k||S.log.some(d=>d.cty===k); // daha önce dalınmışsa açık kalır
 // Uçak bileti (tek yön, $)
 const TICKET={'fr-tr':450,'mx-tr':1400,'fr-mx':1100,'th-tr':900,'fr-th':1000,'mx-th':1600};
-// Homeland (test ülkesi) ücretsiz; Tayland gidiş-dönüş sponsorlu (kurtarma ekibi karşılar)
-const ticket=(a,b)=>a===b||a==='hm'||b==='hm'||a==='th'||b==='th'?0:TICKET[[a,b].sort().join('-')];
+// Homeland (test ülkesi) ücretsiz. Tayland yalnız kurtarma için sponsorlu (kurtarma ekibi karşılar): kurtarma bitmeden Tayland'a gidiş
+// ücretsiz ve nereden gelindiği kaydedilir (S.seen.th_from); Tayland'dan yalnız o ülkeye bir kez ücretsiz dönülür. Sonrası ücretli.
+const thSponsor=(a,b)=>(b==='th'&&!!S.seen.th_call&&!S.seen.th_done)||(a==='th'&&!!S.seen.th_from&&S.seen.th_from===b);
+const ticket=(a,b)=>a===b||a==='hm'||b==='hm'||thSponsor(a,b)?0:TICKET[[a,b].sort().join('-')];
 
 // Sabit buluntu eklemek için: kenar adı (ör. 'CR') mk() içinde dizine çevrilir; sonradan eklenenler burada çevrilir
 function addItems(c,list){for(const it of list){it.e=c.E.findIndex(q=>q.a+q.b===it.e);c.items.push(it)}}
@@ -83,7 +86,18 @@ const GIV={
   deniz:{n:'Dr. Deniz Akın',r:'Mağara biyoloğu',in:'Üniversite · Biyoloji',col:'#9be564',d:'Mağaraya özgü canlı türlerini fotoğraflatır.'},
   mert:{n:'Dr. Mert Kaya',r:'Hidrojeolog',in:'Üniversite · Hidrojeoloji',col:'#5ad1ff',d:'Suyun nereden geldiğini araştırır: su numunesi.'},
   asli:{n:'Dr. Aslı Demir',r:'Jeolog',in:'Üniversite · Jeoloji',col:'#b8a0ff',d:'Mağaranın yaşını tortudan okur: tortu numunesi.'},
-  ece:{n:'Ece Yıldız',r:'Mağara haritacısı',in:'Mağaracılık kulübü',col:'#e8833a',d:'Mağaraların haritasını çıkarır: keşif ve ölçüm (Cave Survey).'}};
+  ece:{n:'Ece Yıldız',r:'Mağara haritacısı',in:'Mağaracılık kulübü',col:'#e8833a',d:'Mağaraların haritasını çıkarır: keşif ve ölçüm (Cave Survey).'},
+  // Meksika: yerel araştırmacılar (özgün karakterler)
+  lucia:{n:'Lucía Itzá',r:'Müze müdürü',in:'Maya Müzesi',col:'#c8643a',d:'Maya buluntularını vitrine ister.'},
+  diego:{n:'Dr. Diego Pat',r:'Sualtı arkeoloğu',in:'Üniversite · Arkeoloji',col:'#2f6fb0',d:'Cenotelerdeki Maya izlerini belgeler: fotoğraf.'},
+  rafael:{n:'Dr. Rafael Uc',r:'Mağara biyoloğu',in:'Üniversite · Biyoloji',col:'#3fae5a',d:'Cenote canlılarını fotoğraflatır.'},
+  itzel:{n:'Dr. Itzel Canché',r:'Jeolog',in:'Üniversite · Jeoloji',col:'#b8a0ff',d:'Cenote tortusundan Maya dönemi iklimini okur.'},
+  // Fransa: yerel araştırmacılar (özgün karakterler)
+  henri:{n:'Henri Dulac',r:'Müze müdürü',in:'Tarih Öncesi Müzesi',col:'#8a9ab0',d:'Vadinin tarihini vitrine taşır.'},
+  aline:{n:'Dr. Aline Roux',r:'Tarih öncesi arkeoloğu',in:'Üniversite · Arkeoloji',col:'#7a5cc4',d:'Paleolitik izleri yerinde belgeler.'},
+  paul:{n:'Dr. Paul Mercier',r:'Hidrojeolog',in:'Üniversite · Hidrojeoloji',col:'#5ad1ff',d:'Kaynak mağaralarının suyunu izler.'},
+  camille:{n:'Dr. Camille Vidal',r:'Mağara biyoloğu',in:'Üniversite · Biyoloji',col:'#9be564',d:'Kaynak suyundaki canlıları kaydeder.'},
+  hugo:{n:'Dr. Hugo Lefèvre',r:'Jeolog',in:'Üniversite · Jeoloji',col:'#e0a030',d:'Derin kuyuların tortusunu inceler.'}};
 // Görevler: her ülkede sıralı bir liste (QORD). Aynı anda ülke başına en fazla 2 görev açık: sıradaki ilk görev ana,
 // ikincisi yan görev; biri bitince yerine sıradaki gelir. Yoğunluk sırası: numune → fotoğraf → arkeolojik buluntu → ölçüm
 // (ama türler arada karışık gelir). Görevler para vermez, katkı puanı verir (xp); para yalnız buluntulardan gelir.
@@ -92,23 +106,23 @@ const GIV={
 const QUESTS=[
   {id:'m1',who:'mudur',cty:'tr',t:'3 sikke getir',d:'Mavi Kuyu’da sikke bul ve müzeye teslim et.',m:{ty:'coin'},n:3,xp:5},
   {id:'m2',who:'mudur',cty:'tr',t:'İki amfora',d:'Mavi Kuyu’daki iki amforayı vitrine getir. Biri dar geçidin ardında.',m:{ty:'amph'},n:2,xp:15},
-  {id:'m3',who:'mudur',cty:'mx',t:'Maya çömleği',d:'Meksika’da Sak Ha cenotesinden bir Maya çömleği getir.',m:{n:'Maya çömleği'},n:1,xp:10},
-  {id:'m4',who:'mudur',cty:'mx',t:'5 yeşim boncuk',d:'Meksika cenotelerinden yeşim boncuk topla.',m:{n:'Yeşim boncuk'},n:5,xp:10},
-  {id:'m5',who:'mudur',cty:'fr',t:'4 Gallo-Roma sikkesi',d:'Fransa’daki kaynak mağaralarından Roma dönemi sikkeleri.',m:{n:'Gallo-Roma sikkesi'},n:4,xp:10},
-  {id:'m6',who:'mudur',cty:'fr',t:'Neolitik çanak',d:'Fontaine Noire’ın yan kolundaki çanağı getir.',m:{n:'Neolitik çanak'},n:1,xp:15},
+  {id:'m3',who:'lucia',cty:'mx',t:'Maya çömleği',d:'Meksika’da Sak Ha cenotesinden bir Maya çömleği getir.',m:{n:'Maya çömleği'},n:1,xp:10},
+  {id:'m4',who:'lucia',cty:'mx',t:'5 yeşim boncuk',d:'Meksika cenotelerinden yeşim boncuk topla.',m:{n:'Yeşim boncuk'},n:5,xp:10},
+  {id:'m5',who:'henri',cty:'fr',t:'4 Gallo-Roma sikkesi',d:'Fransa’daki kaynak mağaralarından Roma dönemi sikkeleri.',m:{n:'Gallo-Roma sikkesi'},n:4,xp:10},
+  {id:'m6',who:'henri',cty:'fr',t:'Neolitik çanak',d:'Fontaine Noire’ın yan kolundaki çanağı getir.',m:{n:'Neolitik çanak'},n:1,xp:15},
   {id:'l1',who:'leyla',cty:'tr',t:'Mağara resimleri',d:'Mavi Kuyu’daki mağara resimlerini fotoğrafla.',m:{n:'Mağara resimleri'},n:1,xp:5,need:'cam'},
   {id:'l2',who:'leyla',cty:'tr',t:'Antik yazıt',d:'Akıntılı kolun ardındaki yazıtı fotoğrafla.',m:{n:'Antik yazıt'},n:1,xp:10,need:'cam'},
-  {id:'l3',who:'leyla',cty:'mx',t:'Maya duvar resmi',d:'Sak Ha’daki duvar resmini fotoğrafla.',m:{n:'Maya duvar resmi'},n:1,xp:15,need:'cam'},
-  {id:'l4',who:'leyla',cty:'fr',t:'El izleri',d:'Fontaine Noire’daki Paleolitik el izlerini fotoğrafla.',m:{n:'Paleolitik el izleri'},n:1,xp:15,need:'cam'},
+  {id:'l3',who:'diego',cty:'mx',t:'Maya duvar resmi',d:'Sak Ha’daki duvar resmini fotoğrafla.',m:{n:'Maya duvar resmi'},n:1,xp:15,need:'cam'},
+  {id:'l4',who:'aline',cty:'fr',t:'El izleri',d:'Fontaine Noire’daki Paleolitik el izlerini fotoğrafla.',m:{n:'Paleolitik el izleri'},n:1,xp:15,need:'cam'},
   {id:'d1',who:'deniz',cty:'tr',t:'2 tür',d:'Mavi Kuyu’da iki farklı canlı türünü fotoğrafla.',m:{sp:1},n:2,xp:5,need:'cam'},
-  {id:'d2',who:'deniz',cty:'mx',t:'3 tür',d:'Meksika cenotelerinde üç farklı türü fotoğrafla (Remipedia dahil).',m:{sp:1},n:3,xp:15,need:'cam'},
-  {id:'d3',who:'deniz',cty:'fr',t:'2 tür',d:'Fransa’da iki türü fotoğrafla: Niphargus ve yılan balığı.',m:{sp:1},n:2,xp:10,need:'cam'},
+  {id:'d2',who:'rafael',cty:'mx',t:'3 tür',d:'Meksika cenotelerinde üç farklı türü fotoğrafla (Remipedia dahil).',m:{sp:1},n:3,xp:15,need:'cam'},
+  {id:'d3',who:'camille',cty:'fr',t:'2 tür',d:'Fransa’da iki türü fotoğrafla: Niphargus ve yılan balığı.',m:{sp:1},n:2,xp:10,need:'cam'},
   {id:'w1',who:'mert',cty:'tr',t:'Soğuk koldan su',d:'Mavi Kuyu’nun soğuk kolundan (8 °C) su numunesi al.',m:{q:1},n:1,xp:10,spawn:[{cave:'mavi',e:'OP',t:20,ty:'sample',n:'Su numunesi'}]},
   {id:'w2',who:'mert',cty:'tr',t:'30 m altından su',d:'Mavi Kuyu’da E–F tünelinden, 30 metrenin altından su numunesi.',m:{q:1},n:1,xp:10,spawn:[{cave:'mavi',e:'EF',t:30,ty:'sample',n:'Su numunesi'}]},
-  {id:'w3',who:'mert',cty:'fr',t:'Kaynak suyu',d:'Fontaine Noire’ın akıntılı galerisinden su numunesi.',m:{q:1},n:1,xp:20,spawn:[{cave:'noire',e:'CD',t:30,ty:'sample',n:'Su numunesi'}]},
+  {id:'w3',who:'paul',cty:'fr',t:'Kaynak suyu',d:'Fontaine Noire’ın akıntılı galerisinden su numunesi.',m:{q:1},n:1,xp:20,spawn:[{cave:'noire',e:'CD',t:30,ty:'sample',n:'Su numunesi'}]},
   {id:'a1',who:'asli',cty:'tr',t:'Tortu numunesi',d:'Mavi Kuyu’da B–C tünelinden tortu numunesi.',m:{q:1},n:1,xp:5,spawn:[{cave:'mavi',e:'BC',t:40,ty:'sample',n:'Tortu numunesi'}]},
-  {id:'a2',who:'asli',cty:'mx',t:'Kuyu dibi tortusu',d:'Yax Ch’en’de C–D tünelinden tortu numunesi.',m:{q:1},n:1,xp:15,spawn:[{cave:'yaxchen',e:'CD',t:20,ty:'sample',n:'Tortu numunesi'}]},
-  {id:'a3',who:'asli',cty:'fr',t:'75 m tortusu',d:'Gouffre de l’Ours’un dibinden, 75 metreden tortu numunesi.',m:{q:1},n:1,xp:25,spawn:[{cave:'ours',e:'DE',t:30,ty:'sample',n:'Tortu numunesi'}]},
+  {id:'a2',who:'itzel',cty:'mx',t:'Kuyu dibi tortusu',d:'Yax Ch’en’de C–D tünelinden tortu numunesi.',m:{q:1},n:1,xp:15,spawn:[{cave:'yaxchen',e:'CD',t:20,ty:'sample',n:'Tortu numunesi'}]},
+  {id:'a3',who:'hugo',cty:'fr',t:'75 m tortusu',d:'Gouffre de l’Ours’un dibinden, 75 metreden tortu numunesi.',m:{q:1},n:1,xp:25,spawn:[{cave:'ours',e:'DE',t:30,ty:'sample',n:'Tortu numunesi'}]},
   // Mağaracılık kulübü: ilk ölçüm görevi (m.sv: o mağarada Cave Survey ile ölçülen toplam metre); sonrası listelenmemiş %100 ölçüm (svDone). Pusula ve Cave Survey sertifikası ister.
   {id:'e1',who:'ece',cty:'tr',t:'Mavi Kuyu: 150 m',d:'Mavi Kuyu’nun ilk 150 metresini pusulayla ölç.',m:{sv:'mavi'},n:150,xp:10,need:'compass',cert:'survey'}];
 const QORD={tr:['a1','m1','w2','l1','d1','w1','l2','m2','e1'],mx:['a2','d2','m4','l3','m3'],fr:['w3','d3','m5','a3','l4','m6']};

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mağara Kaşifi – prototip v0</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='8' width='60' height='48' rx='4' fill='%23e2312a'/%3E%3Cpath d='M2 12 L54 56 L62 56 L62 50 L10 8 L2 8 Z' fill='%23fff'/%3E%3C/svg%3E">
 <meta name="claude:search" content="Tarayıcıda oynanan mağara dalışı oyunu prototipi. Oyuncu klavyeyle dalgıcı yönetir, gazını takip eder, hazine toplar, yüzeyde ekipman satın alır, kurs dalışlarıyla sertifika kartı kazanır ve altı yuvalı donanımını seçer. Üstten harita ve yandan kesit görünümü arasında tek tuşla geçilir. Koyu renkli, 2D cave diving game prototype.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@400;600;700;800&amp;subset=latin-ext&amp;display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -32,7 +33,7 @@
 <div class="hud" id="hud-hand"></div>
 <div class="p hud" id="hud-help">
   <b id="mode">Üstten görünüm</b><br>
-  <span class="dim">WASD / oklar: yüz · Boşluk / Tab: görünüm · Shift: hızlı yüz / DPV · 1-2-3: eline al (DPV, kamera, makara, çanta) · C (basılı): al / fotoğraf · G: tüp değiştir · E: yüzeye çık (girişte) · Esc / P: duraklat</span>
+  <span class="dim">W / ↑: ileri yüz · S / ↓: yavaşça geri · A-D / ←→: dön (yandan görünümde burun yukarı/aşağı) · Boşluk / Tab: görünüm · Shift: hızlı yüz / DPV · 1-2-3: eline al (DPV, kamera, makara, çanta) · C (basılı): al / fotoğraf · G: tüp değiştir · E: yüzeye çık (girişte) · Esc / P: duraklat</span>
 </div>
 <button id="tog" class="hud">Görünüm değiştir</button>
 <div class="p" id="toast"></div>
@@ -158,7 +159,7 @@
       <aside id="hubSide">
         <div id="hsAlert"></div><div id="hsGuide"></div>
         <section class="hcard"><h3 id="lastT">Hoş geldin</h3><div id="lastD"></div>
-          <p id="msg" class="note">Dalacağın mağarayı seç, ekipmanını Mağaza’dan al, kurslarını dalış merkezinde tamamla. Buluntular müzeye teslim edilir, sana bulucu ödülü ödenir. Fiyatlar ve mağara deneme amaçlı örnek değerlerdir.</p></section>
+          <p id="msg" class="note">Dalacağın mağarayı seç, ekipmanını Mağaza’dan al, kurslarını dalış okulunda tamamla. Buluntular müzeye teslim edilir, sana bulucu ödülü ödenir. Fiyatlar ve mağara deneme amaçlı örnek değerlerdir.</p></section>
         <section class="hcard"><h3>Açık görevler</h3><div id="hsQuest"></div></section>
       </aside>
     </div>
@@ -180,7 +181,7 @@
   </div>
 </div>
 
-<!-- Sayfa: dalış merkezi, mağaza, müze, logbook ve dalış hazırlığı aynı kartı kullanır (S.page): başlıkta dönüş, gövde kendi içinde kayar; altlık yalnız dalış hazırlığında (Dalışa başla) -->
+<!-- Sayfa: dalış okulu, mağaza, müze, logbook ve dalış hazırlığı aynı kartı kullanır (S.page): başlıkta dönüş, gövde kendi içinde kayar; altlık yalnız dalış hazırlığında (Dalışa başla) -->
 <div id="page" class="screen">
   <div class="box wide center cardbox">
     <div class="sign">

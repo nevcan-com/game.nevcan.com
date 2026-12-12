@@ -73,7 +73,7 @@ function portrait(x,k,t,talk,blink){const o=LOOK[k],cx=150,hy=150;x.clearRect(0,
     x.beginPath();x.moveTo(cx-8,ey-2);x.lineTo(cx+8,ey-2);x.stroke()}
   x.restore()}
 
-// Kasaba binaları: oyuncunun birazdan gezeceği yerler (Müze, Üniversite, Dalış merkezi, Mağaza, Havalimanı), tabelalarıyla
+// Kasaba binaları: oyuncunun birazdan gezeceği yerler (Müze, Üniversite, Dalış okulu, Mağaza, Havalimanı), tabelalarıyla
 function townBuildings(x,w,h,R){const g=h*.6,fs=Math.max(10,Math.round(Math.min(w*.014,h*.024)));
   const tri=(c,a,b,ww,hh)=>{x.fillStyle=c;x.beginPath();x.moveTo(a,b);x.lineTo(a+ww/2,b-hh);x.lineTo(a+ww,b);x.fill()};
   const win=(a,b,ww,hh,c)=>{R(c||'#2b3f58',a,b,ww,hh,2);R('rgba(255,255,255,.18)',a+2,b+2,ww*.35,hh-4)};
@@ -87,7 +87,7 @@ function townBuildings(x,w,h,R){const g=h*.6,fs=Math.max(10,Math.round(Math.min(
     x.fillStyle='#2f6fb0';x.beginPath();x.arc(a+ww*.5,b-h*.05,ww*.14,Math.PI,0);x.fill();R('#d8322a',a+ww*.5-1,b-h*.05-ww*.14-h*.03,3,h*.03);
     for(let r=0;r<2;r++)for(let i=0;i<4;i++)win(a+ww*(.08+i*.235),b+h*(.06+r*.055),ww*.13,h*.04,['#7fd4ee','#ffd23f'][(r+i)%2]);
     sign('ÜNİVERSİTE',a+ww/2,b+h*.012,'#2c3e50','#e8f0f8')}
-  // Dalış merkezi: geniş, mavi, iskelede tüpler, dalgıç bayrağı
+  // Dalış okulu: geniş, mavi, iskelede tüpler, dalgıç bayrağı
   {const a=w*.44,ww=w*.21,b=g-h*.19;R('#e8f2f6',a,b,ww,h*.19);R('#2f8fb8',a-6,b-h*.035,ww+12,h*.04,4);
     win(a+ww*.08,b+h*.07,ww*.3,h*.08,'#7fd4ee');win(a+ww*.62,b+h*.07,ww*.3,h*.08,'#7fd4ee');R('#1f6f94',a+ww*.42,b+h*.08,ww*.16,h*.11);
     for(let i=0;i<4;i++){const tx=a+ww*(.1+i*.07);R(i%2?'#e0c040':'#c8ccd2',tx,g-h*.06,ww*.06,h*.06,5);R('#333',tx+ww*.02,g-h*.068,ww*.02,6)}
@@ -112,7 +112,7 @@ function sceneBg(x,w,h,kind){
   const flag=(a,b)=>{R('#8a6a4a',a,b,6,160);R('#d8322a',a+6,b,70,48);x.strokeStyle='#fff';x.lineWidth=9;x.beginPath();x.moveTo(a+8,b+2);x.lineTo(a+74,b+46);x.stroke()};
   x.clearRect(0,0,w,h);
   // Mekan sahneleri, sayfadaki iç mekanın aynısı önünde geçer (js/rooms.js); havalimanı terminali dahil
-  const RK={center:'center',shop:'shop',uni:'uni',museum:'museum',airport:'travel'}[kind];if(RK&&typeof roomScene==='function'){roomScene(x,w,h,RK);return}
+  const RK={center:'center',shop:'shop',uni:'uni',museum:'museum',airport:'travel'}[kind];if(RK&&typeof roomScene==='function'&&hasPlace(RK)){roomScene(x,w,h,RK);return}
   if(kind==='town'||kind==='kara'){const night=kind==='kara';
     x.fillStyle=grad(0,h*.6,...(night?['#03060f','#0b1a33','#1a2a44']:['#1b4a7a','#6b7fa8','#f2a65a']));x.fillRect(0,0,w,h);
     if(night){x.fillStyle='#e8eef8';x.beginPath();x.arc(w*.8,h*.16,30,0,7);x.fill()}
@@ -233,27 +233,27 @@ const QTXT={
   m1:{say:'İlk işin basit: Mavi Kuyu’dan üç sikke getir. Her sikke vitrinde bir hikaye anlatır.',thx:'Üç sikke! Biri Bizans dönemi gibi duruyor. Çok iyi iş.'},
   m2:{say:'Mavi Kuyu’da iki amfora var. Biri dar geçidin ardında; sidemount olmadan sığmazsın. Kursu Meksika’da veriyorlar.',thx:'İki amfora birden! Vitrin hazır, basın da yolda.',
     news:{h:'Mavi Kuyu’dan iki antik amfora çıkarıldı',s:'Gönüllü mağara dalgıcı, müze ekibiyle birlikte çalışarak iki amforayı vitrine kazandırdı.',ic:{ty:'amph'}}},
-  m3:{say:'Meksika’dayken bir ricam var: Sak Ha’dan bir Maya çömleği. Oradaki müzeyle ortak sergi açacağız.',thx:'Çömlek sağlam geldi! Ortak sergi kesinleşti.'},
-  m4:{say:'Cenotelerde yeşim boncuklar var. Beş tane toplarsan bir kolyeyi yeniden dizebiliriz.',thx:'Beş boncuk, tam bir dizi. Restoratörler çok sevindi.'},
-  m5:{say:'Fransa’da Gallo-Roma sikkeleri bulunuyor. Dört tane yeter.',thx:'Dört sikke. Roma’nın ulaştığı en ıssız köşelerden birinden.'},
+  m3:{say:'Hoş geldin, ben Lucía, Maya Müzesi’nden. Sak Ha’da bir Maya çömleği var; Kemal Bey’in müzesiyle ortak sergi açmak istiyoruz.',thx:'Çömlek sağlam geldi! Ortak sergi kesinleşti.'},
+  m4:{say:'Cenotelerde yeşim boncuklar var. Beş tane toplarsan bir Maya kolyesini yeniden dizebiliriz.',thx:'Beş boncuk, tam bir dizi. Restoratörler çok sevindi.'},
+  m5:{say:'Bonjour, ben Henri, Tarih Öncesi Müzesi’nin müdürü. Vadideki mağaralarda Gallo-Roma sikkeleri bulunuyor; dört tane yeter.',thx:'Dört sikke. Roma’nın ulaştığı en ıssız köşelerden birinden.'},
   m6:{say:'Fontaine Noire’ın yan kolunda Neolitik bir çanak varmış. Altı bin yıllık.',thx:'Altı bin yıllık çanak, tek parça! Gördüğüm en güzel buluntulardan.'},
   l1:{say:'Merhaba, ben Leyla. Eserleri yerinden oynatmadan belgelemek isterim. Mavi Kuyu’daki mağara resimlerini fotoğraflar mısın?',thx:'Bu fotoğraflarla resimlerin yaşını tahmin edebiliriz. Teşekkürler!'},
   l2:{say:'Akıntılı kolun ardında bir yazıt var. Akıntıya karşı yüzmek zor; teknik palet ya da DPV işini kolaylaştırır.',thx:'Yazıt okunuyor! Kasabanın eski adı geçiyor olabilir.',
     news:{h:'Mavi Kuyu’daki yazıt ilk kez belgelendi',s:'Akıntılı galerideki antik yazıtın fotoğrafları üniversiteye ulaştı. Arkeologlar metni çözmeye başladı.',ic:{ty:'paint'}}},
-  l3:{say:'Sak Ha’da bir Maya duvar resmi var. Su altında kaldığı için hiç belgelenmedi.',thx:'Renkler hala duruyor… Bu fotoğraf makale olacak.',
+  l3:{say:'Ben Diego, arkeoloğum. Sak Ha’da bir Maya duvar resmi var; su altında kaldığı için hiç belgelenmedi.',thx:'Renkler hala duruyor… Bu fotoğraf makale olacak.',
     news:{h:'Cenotede Maya duvar resmi belgelendi',s:'Sak Ha’daki duvar resmi, ortak Türk-Meksika ekibinin fotoğraflarıyla ilk kez kayda geçti.',ic:{ty:'paint'}}},
-  l4:{say:'Fontaine Noire’da Paleolitik el izleri var. Otuz bin yıllık olabilir.',thx:'İnsanlığın en eski imzalarından biri. Elin titremedi mi?',
+  l4:{say:'Ben Aline, tarih öncesi arkeoloğuyum. Fontaine Noire’da Paleolitik el izleri var; otuz bin yıllık olabilir.',thx:'İnsanlığın en eski imzalarından biri. Elin titremedi mi?',
     news:{h:'Fransa’da su altındaki el izleri fotoğraflandı',s:'Kaynak mağarasındaki Paleolitik el izleri, gönüllü bir dalgıcın fotoğraflarıyla belgelendi.',ic:{ty:'paint'}}},
   d1:{say:'Ben Deniz, biyoloğum. Mağaralarda gözsüz, renksiz canlılar yaşar. Mavi Kuyu’da iki türü fotoğraflar mısın?',thx:'Harika kareler! Bu karidesin buradaki kaydı ilk olabilir.'},
-  d2:{say:'Meksika’da Remipedia yaşar: çok eski bir kabuklu soyu. Üç tür lazım, biri o olursa çok mutlu olurum.',thx:'Remipedia! Bunu görmek için yıllarca bekledim.',
+  d2:{say:'Ben Rafael, biyoloğum. Cenotelerde Remipedia yaşar: çok eski bir kabuklu soyu. Üç tür lazım, biri o olursa çok mutlu olurum.',thx:'Remipedia! Bunu görmek için yıllarca bekledim.',
     news:{h:'Cenotede nadir Remipedia fotoğraflandı',s:'Mağaralara özgü bu kabuklunun yeni kaydı biyologları heyecanlandırdı.',ic:{ty:'species',n:'Remipedia'}}},
-  d3:{say:'Fransa’da Niphargus amfipodu yaşar. Yılan balıkları da kaynak suyuna kadar çıkar.',thx:'İki tür daha. Avrupa kaydı için çok değerli.'},
+  d3:{say:'Ben Camille, biyoloğum. Kaynak sularımızda Niphargus amfipodu yaşar. Yılan balıkları da kaynak suyuna kadar çıkar.',thx:'İki tür daha. Avrupa kaydı için çok değerli.'},
   w1:{say:'Mavi Kuyu’nun soğuk kolundaki su başka bir kaynaktan geliyor olabilir. Oradan da numune lazım; su 8 derece, iyi giyin.',thx:'Bu su yağmurdan değil, derinden geliyor. Analiz başlıyor.'},
   w2:{say:'Mert ben, hidrojeolog. Mavi Kuyu’da iki su katmanı olduğunu düşünüyorum. 30 metrenin altından, E–F tünelinden bir numune alır mısın?',thx:'Katmanlar farklı! Mağara iki ayrı sistemi birleştiriyor.'},
-  w3:{say:'Fontaine Noire’ın akıntısı bütün vadiyi besliyor. Akıntılı galeriden numune alabilir misin?',thx:'Bu numuneyle vadinin içme suyunu koruma planı yazılacak.'},
+  w3:{say:'Paul, hidrojeolog. Fontaine Noire’ın akıntısı bütün vadiyi besliyor. Akıntılı galeriden numune alabilir misin?',thx:'Bu numuneyle vadinin içme suyunu koruma planı yazılacak.'},
   a1:{say:'Merhaba, Aslı. Jeoloğum. Tortu katmanları mağaranın günlüğüdür. B–C tünelinden bir numune alır mısın?',thx:'Katmanlar çok net. Bu mağara sandığımızdan yaşlı.'},
-  a2:{say:'Yax Ch’en’in dibindeki tortu, Maya döneminin iklimini anlatıyor olabilir.',thx:'Kuraklık izleri var! Tarihçiler bunu çok tartışacak.'},
-  a3:{say:'Gouffre de l’Ours’un dibinde, 75 metrede tortu var. Oraya kimse numune için inmedi.',thx:'75 metreden numune! Buzul çağlarının izleri bunda olabilir.',
+  a2:{say:'Ben Itzel, jeoloğum. Yax Ch’en’in dibindeki tortu, Maya döneminin iklimini anlatıyor olabilir.',thx:'Kuraklık izleri var! Tarihçiler bunu çok tartışacak.'},
+  a3:{say:'Hugo, jeolog. Gouffre de l’Ours’un dibinde, 75 metrede tortu var. Oraya kimse numune için inmedi.',thx:'75 metreden numune! Buzul çağlarının izleri bunda olabilir.',
     news:{h:'75 metreden bilim için numune',s:'Gouffre de l’Ours’un dibine inen dalgıç, jeologlar için eşsiz bir tortu örneği çıkardı.',ic:{ty:'sample',n:'Tortu numunesi'}}}};
 const qSay=q=>[q.who,(QTXT[q.id]||{}).say||q.d];
 // Yeni açılan görevler: o ülkede, görev veren sahnede görevi verir
@@ -281,31 +281,38 @@ const CERT={side:'Sidemount kartın hayırlı olsun! Dar geçitler artık seni d
 // --- Tetikler ---
 function storyAfterShow(s){
   if(s==='hub'){
-    if(!S.seen.intro&&!S.log.length)sc('intro','town',[[null,'Mavi Kuyu’nun kıyısındaki küçük kasaba. Dalış merkezinin önünde biri el sallıyor.'],
+    if(!S.seen.intro&&!S.log.length)sc('intro','town',[[null,'Mavi Kuyu’nun kıyısındaki küçük kasaba. Dalış okulunun önünde biri el sallıyor.'],
       ['selin','Hoş geldin! Ben Selin, buranın eğitmeniyim. Mağara dalgıcı kartın elinde; gerisini birlikte öğreneceğiz.'],
-      ['selin','Kasabada her şey birkaç adım ötede: Mağaralar, Mağaza, dalış merkezi, Üniversite ve Müze. Havalimanı Üniversite’nin arkasında, pistin önünde; Logbook ve sertifikaların yukarıda.'],
+      ['selin','Kasabada her şey birkaç adım ötede: Mağaralar, Mağaza, dalış okulu, Üniversite ve Müze. Havalimanı Üniversite’nin arkasında, pistin önünde; Logbook ve sertifikaların yukarıda.'],
       ['selin','Burada bilim insanlarıyla çalışırız. Bulduğun eserler müzeye, numuneler üniversiteye gider; sen de bulucu ödülü alırsın.'],
-      ['selin','Önce dalış merkezinde kısa bir check dive yapalım; tuşları orada öğrenirsin. Sonra ilk gerçek dalışın Mavi Kuyu.'],
+      ['selin','Önce dalış okulunda kısa bir check dive yapalım; tuşları orada öğrenirsin. Sonra ilk gerçek dalışın Mavi Kuyu.'],
       ['selin','Kuralı biliyorsun: gazın üçte biri içeri, üçte biri dışarı, üçte biri rezerv.']]);
     obCheck();kpCheck()}
-  if(s==='page'){const pg=S.page;
+  if(s==='page'){const pg=S.page,c=S.country,loc=c!=='tr'&&c!=='hm';
+    // Yurt dışında mekanın ilk ziyareti: o ülkenin yerel kişisi kısaca karşılar (Türkiye tanıtımları Türkiye'de kalır)
+    if(loc&&HOST[pg]&&HOST[pg][c]&&pg!=='center'){const h=HOST[pg][c],n=who(h).n.replace(/^(Doç\. )?Dr\. /,'').split(' ')[0];
+      const L={shop:'Hoş geldin! '+n+' ben. Raflarda dalış için her şey var; sertifika isteyen ekipmanı kursu bitirince satarım.',
+        uni:'Hoş geldin! Ben '+n+'. Burası görev panosu: bu ülkedeki araştırmacıların istekleri burada. Görevleri biz veriyoruz.',
+        museum:'Hoş geldin! Ben '+n+', müze müdürü. Bulduğun her şey burada sergilenir; Kemal Bey’in müzesiyle ortak çalışıyoruz.',
+        travel:'Nereye uçmak istersin? Bilet tek yön; ekipmanın ve sertifikaların seninle gelir.'}[pg];
+      if(L)sc('v_'+pg+'_'+c,pg==='travel'?'airport':pg,[[h,L]])}
     if(pg==='prep')sc('v_prep','center',[['selin','Burası dalış hazırlığı. Soldaki dolaptan ekipmanı dalgıcın üstüne sürükle ya da tıkla.'],
       ['selin','Tüp, ışık ve palet her zaman takılı olmalı. Hava dolumu ücretsiz; Nitrox ve trimix için önce kurs gerekiyor.'],
       ['selin','Sağdaki dalış planına bak: gazın, üçte bir kuralıyla menzilin ve ne kadar üşümeden kalacağın orada. Hazırsan “Dalışa başla”. Ben girişte bekliyorum.']]);
-    if(pg==='shop')sc('v_shop','shop',[['tolga','Hoş geldin! Tolga ben. Bu raflardaki her şeyi kendim denedim, için rahat olsun.'],
+    if(pg==='shop'&&!loc)sc('v_shop','shop',[['tolga','Hoş geldin! Tolga ben. Bu raflardaki her şeyi kendim denedim, için rahat olsun.'],
       ['tolga','Çantasız dalarsan cebine ancak iki küçük şey sığar. İlk paranla fileli çanta al derim.'],
       ['tolga','Kamera da iyi yatırım: arkeolog da biyolog da fotoğraf istiyor. Sertifika isteyen ekipmanı kursu bitirince satarım.']]);
     if(pg==='center'&&!S.seen.trial)sc('v_trial','center',[['selin','Check dive ücretsiz. Kısa ve sığ bir tünel: yüzmeyi, hızlı yüzmeyi, görünümü ve bir şey almayı deneyeceksin.'],
       ['selin','Başlamadan önce sana yapacaklarını ve tuşları özetleyeceğim. Her kurstan önce de böyle bir özet var.']]);
-    else if(pg==='center')sc('v_center','center',[['selin','Kurslar burada. Her kurs bir eğitim dalışı: geçersen kartın açılır, kalırsan ücretsiz tekrar.'],
-      ['selin','Burada Nitrox, Tech 1, Tech 2, DPV ve Cave Survey veriyoruz. Sidemount, CCR ve Tech 3 gibi kursları başka ülkelerin dalış merkezlerinde bulursun.'],
+    else if(pg==='center'&&!loc)sc('v_center','center',[['selin','Kurslar burada. Her kurs bir eğitim dalışı: geçersen kartın açılır, kalırsan ücretsiz tekrar.'],
+      ['selin','Burada Nitrox, Tech 1, Tech 2, DPV ve Cave Survey veriyoruz. Sidemount, CCR ve Tech 3 gibi kursları başka ülkelerin dalış okullarında bulursun.'],
       ['selin','Karadüden’i soracaksın, biliyorum. Ne alman gerektiğini söylemeyeceğim: kartındaki koşullara bak, kararı sen ver. Kursların her biri deneyim ister: kartında kaç katkı puanı gerektiği yazar. Görevler, dalışlar ve ölçüm puan kazandırır.']]);
-    if(pg==='travel')sc('v_travel','airport',[[null,'Havalimanının küçük salonu. Kalkış tablosunda Cancún ve Lyon yazıyor.'],
+    if(pg==='travel'&&!loc)sc('v_travel','airport',[[HOST.travel.tr,'Hoş geldin! Kalkış tablosunda açık rotalar ve kapılar yazıyor; kapalı ülkelere davet, katkı puanınla gelir.'],
       [null,'Ekipmanın ve kartların seninle gelir. Her ülkenin kendi mağaraları, buluntuları ve görevleri var.']]);
-    if(pg==='museum')sc('v_museum','museum',[['mudur','Ah, dalgıcımız! Kemal Aydın, müze müdürü. Bulduğun her şey burada sergileniyor; adın da vitrinin altında.'],
+    if(pg==='museum'&&!loc)sc('v_museum','museum',[['mudur','Ah, dalgıcımız! Kemal Aydın, müze müdürü. Bulduğun her şey burada sergileniyor; adın da vitrinin altında.'],
       ['mudur','Keşif kartları da burada: fotoğrafladığın büyük keşifler. Benim isteklerimi Üniversite’deki panoya bırakıyorum.']]);
     if(pg==='uni'){
-      if(!S.seen.v_uni)sc('v_uni','uni',[['leyla','Hoş geldin! Ben Leyla. Burası görev panosu: müze, üniversitenin bölümleri ve mağaracılık kulübü isteklerini buraya asar.'],
+      if(!S.seen.v_uni&&!loc)sc('v_uni','uni',[['leyla','Hoş geldin! Ben Leyla. Burası görev panosu: müze, üniversitenin bölümleri ve mağaracılık kulübü isteklerini buraya asar.'],
         ['mudur','Ben de buradayım: Kemal Aydın, müze müdürü. Eser isteklerim panoda; bulduklarını müzede sergileriz.'],
         ['mudur','Bir de Karadüden var… Dağın eteğindeki o kara kuyu. Efsaneye göre dibi yokmuş. Bugüne kadar kimse girişteki bacayı geçemedi.'],
         ['mudur','Bir gün biri geçecek. Belki sen. Ama önce eğitim, ekipman ve deneyim. Bize yardım ettikçe katkı puanın birikir.']]);
@@ -317,16 +324,17 @@ function storyBuy(k){const first=!S.seen.buy_any;
   if(BUY[k])sc('buy_'+k,'shop',[['tolga',(first?'İlk alışverişin hayırlı olsun! ':'')+BUY[k]]]);
   else if(first)sc(null,'shop',[['tolga','İlk alışverişin hayırlı olsun! Yeni ekipmanı dalış hazırlığında takarsın.']]);
   S.seen.buy_any=1;playScenes()}
-// Yeni ülkede rehber: buradaki dalış merkezinin kursları (kurslar ülkeye bağlı)
-const crsTalk=c=>{const l=crsIn(c);return 'Dalış merkezimize de uğra: burada '+l.slice(0,-1).join(', ')+(l.length>1?' ve ':'')+l[l.length-1]+' kursları var. Her ülkenin dalış merkezi farklı kurslar verir; yenilerini orada bulursun.'};
+// Yeni ülkede rehber: buradaki dalış okulunun kursları (kurslar ülkeye bağlı)
+const crsTalk=c=>{const l=crsIn(c);return 'Dalış okulumuza de uğra: burada '+l.slice(0,-1).join(', ')+(l.length>1?' ve ':'')+l[l.length-1]+' kursları var. Her ülkenin dalış okulu farklı kurslar verir; yenilerini orada bulursun.'};
 function storyArrive(k){
   if(k==='mx')sc('arr_mx','mx',[['ana','¡Bienvenido! Ben Ana, cenote rehberiyim. Yucatán’da su 25 derece; kuru elbiseyi bavulda bırakabilirsin.'],
     ['ana','Sak Ha uzun ve sığ; Yax Ch’en ise derin bir kuyu. Cenoteler bizim için kutsaldır, buluntulara saygılı ol.'],
-    ['ana','Kemal Bey’in müzesiyle ortak çalışıyoruz: bulduğun her şey belgelenip burada sergilenecek.'],
+    ['ana','Görevler üniversitede: Diego ve ekibi seni bekliyor. Bulduklarını Lucía’nın Maya Müzesi’ne götür; Kemal Bey’in müzesiyle ortak çalışıyorlar.'],
     ['ana',crsTalk('mx')]]);
   if(k==='fr')sc('arr_fr','fr',[['luc','Bonjour ! Ben Luc, mağara rehberi. Burada su 11–12 derece, akıntı da güçlü.'],
     ['luc','Fontaine Noire’ın ana galerisi DPV’siz zor geçilir. Gouffre de l’Ours’un bacası 70 metreye iner: trimixsiz düşünme bile.'],
     ['luc','Ama karşılığında Paleolitik el izleri var. Dünyada çok az kişi gördü.'],
+    ['luc','Üniversitede Aline ve ekibinin görevleri var; buluntular Henri’nin Tarih Öncesi Müzesi’ne gider.'],
     ['luc',crsTalk('fr')]]);
   if(k==='tr')sc('arr_tr','town',[['selin','Döndün! Yolculuk nasıldı? Mavi Kuyu seni bekliyordu.']])}
 
@@ -364,27 +372,27 @@ function kpCheck(){
   // Ülke davetleri: katkı puanı yetince oradaki rehber arar
   if(ctyOpen('mx'))sc('inv_mx','town',[[null,'Telefon çalıyor. Ekranda Meksika kodu.'],
     ['ana','¡Hola! Ben Ana, Yucatán’da cenote rehberiyim. Kemal Bey’in müzesinden adını duydum.'],
-    ['ana','Cenotelerde belgelenmeyi bekleyen çok şey var. Gelirsen dalış merkezimiz seni bekliyor. Havalimanından bilet alabilirsin.']]);
+    ['ana','Cenotelerde belgelenmeyi bekleyen çok şey var. Gelirsen dalış okulumuz seni bekliyor. Havalimanından bilet alabilirsin.']]);
   if(ctyOpen('fr'))sc('inv_fr','town',[[null,'Bir e-posta: Lyon’dan, mağara rehberi Luc.'],
     ['luc','Bonjour ! Fontaine Noire ve Gouffre de l’Ours’ta çalışan bir ekibiz. Senin gibi deneyimli bir dalgıca ihtiyacımız var.'],
     ['luc','Sular soğuk ve derin; teknik dalış kurslarımız da burada. Havalimanında seni bekliyoruz.']]);
   if(kp()>=50)sc('kp_50','museum',[['mudur','Katkı puanın 50’yi geçti. Üniversitede adını konuşmaya başladılar.']]);
   if(kp()>=150)sc('kp_150','museum',[['mudur','Artık ciddi bir dalgıçsın. Karadüden’den bahsederken kimse gülmüyor.']]);
-  if(kdReady())sc('kd_ready','kara',[[null,'Akşam, kasaba meydanı. Müze, üniversite, mağaracılık kulübü ve dalış merkezi aynı masada.'],
+  if(kdReady())sc('kd_ready','kara',[[null,'Akşam, kasaba meydanı. Müze, üniversite, mağaracılık kulübü ve dalış okulu aynı masada.'],
     ['mudur','Karar verdik: Karadüden keşif ekibi kuruluyor. Ve ekibin dalgıcı sensin.'],
     ['leyla','Kimsenin görmediği bir mağara… Ne bulursan bulalım, yerinde belgeleyeceğiz.'],
     ['ece','Kulüp hazır: hattı ve haritayı biz taşıyacağız. İlk metreleri sen çizeceksin.'],
     ['selin','Gaz planını birlikte yapacağız. Acele yok; o kuyu yüzyıllardır bekliyor, biraz daha bekler.'],
-    {news:{h:'Karadüden keşif ekibi kuruldu',s:'Hiç dalınmamış düdene ilk dalış için müze, üniversite, mağaracılık kulübü ve dalış merkezi ortak bir ekip kurdu.',cty:'tr'}},
+    {news:{h:'Karadüden keşif ekibi kuruldu',s:'Hiç dalınmamış düdene ilk dalış için müze, üniversite, mağaracılık kulübü ve dalış okulu ortak bir ekip kurdu.',cty:'tr'}},
     [null,'Karadüden dalışı yakında.']])}
 
 // --- Onboarding: Selin kasabada sıradaki adımı gösterir. Atlanabilir; her adım bir kez. ---
 function obStep(){if(S.seen.ob_off||S.seen.ob_done)return null;
-  if(!S.seen.trial)return {k:'center',t:'Önce dalış merkezinde ücretsiz bir check dive: tuşları orada öğrenirsin.'};
+  if(!S.seen.trial)return {k:'center',t:'Önce dalış okulunda ücretsiz bir check dive: tuşları orada öğrenirsin.'};
   if(!S.log.some(d=>!d.course))return {k:'caves',t:'İlk dalışın: Mağaralar → Mavi Kuyu. Sığ ve güvenli bir girişi var.'};
   if(!S.seen.v_uni)return {k:'uni',t:'Görevler Üniversite’deki panoda. Araştırmacılar ve Kemal Bey seni bekliyor.'};
   if(!S.seen.v_shop)return {k:'shop',t:'Kazandığınla Mağaza’dan ilk ekipmanını al: fileli çanta ya da kamera.'};
-  if(!S.seen.v_center)return {k:'center',t:'Dalış merkezinde kurslar var. Karadüden’e giden yol buradan geçer.'};
+  if(!S.seen.v_center)return {k:'center',t:'Dalış okulunda kurslar var. Karadüden’e giden yol buradan geçer.'};
   return null}
 function obCheck(){if(!S.seen.ob_done&&!S.seen.ob_off&&S.seen.v_uni&&S.seen.v_shop&&S.seen.v_center&&S.log.length){S.seen.ob_done=1;
   sc('ob_end','town',[['selin','Artık kasabayı biliyorsun. Bundan sonrası senin.'],
@@ -395,7 +403,7 @@ function storyDecorate(s){const st=obStep();
     if(st){const gd=el('div','guide'),av=document.createElement('canvas');av.width=av.height=120;av.className='gav';
       const x=av.getContext('2d');x.scale(.4,.4);x.translate(0,-30);portrait(x,'selin',0,false,false);
       // Sıradaki yere götüren düğme; rehberi kapatmak sağ üstteki ×
-      const go=el('button','',{center:'Dalış merkezine git',caves:'Mağaralar’a git',uni:'Üniversite’ye git',shop:'Mağaza’ya git'}[st.k]||'Git');
+      const go=el('button','',{center:'Dalış okuluna git',caves:'Mağaralar’a git',uni:'Üniversite’ye git',shop:'Mağaza’ya git'}[st.k]||'Git');
       go.onclick=()=>st.k==='caves'?show('levels'):openPage(st.k);
       const off=el('button','t gx','×');off.title='Rehberi kapat';off.setAttribute('aria-label','Rehberi kapat');off.onclick=()=>{S.seen.ob_off=1;save();renderHub();storyDecorate('hub')};
       gd.append(av,el('div','gt'),go,off);gd.children[1].append(el('b','','Selin'),el('div','',st.t));$('hsGuide').append(gd);
@@ -405,7 +413,7 @@ function storyDecorate(s){const st=obStep();
 
 // --- Dalış ipuçları: check dive’da Selin adım adım tuşları öğretir (ekranın altında) ---
 const TIP={n:-1,s0:false,run:0,mv:0};
-const TIPS=['WASD ya da oklarla yüz.','Shift’i basılı tut: hızlı yüzersin ama gaz tüketimin 2,5 katına çıkar.',
+const TIPS=['W / ↑ ile ileri yüz, A-D / ←→ ile dön. S / ↓ yavaşça geri götürür.','Shift’i basılı tut: hızlı yüzersin ama gaz tüketimin 2,5 katına çıkar.',
   'Boşluk ya da Tab: görünüm değişir. Yandan görünümde derinliği, tavanı ve tabanı görürsün.',
   'Eğitim sikkesine yaklaş ve C’yi basılı tut: halka dolunca alınır. Fotoğraflar da böyle çekilir.',
   'Şamandıraya dokun: kurs hedefleri dokununca tamamlanır.',
@@ -421,7 +429,7 @@ function diveTips(){const t=$('tip');if(TIP.n<0||S.paused||S.pause){t.style.disp
   t.style.display='block';t.textContent='Selin: '+TIPS[TIP.n]}
 
 // --- Eğitim özeti: her kurstan (ve check dive’dan) önce ne yapılacağı ve tuşlar ---
-const KEYS0=[['WASD / oklar','yüz'],['Boşluk / Tab','görünüm: üstten ↔ yandan'],['E','girişte yüzeye çık'],['Esc / P','duraklat']];
+const KEYS0=[['W / ↑','ileri yüz'],['S / ↓','yavaşça geri'],['A-D / ←→','dön (basılı tuttukça; yandan görünümde burun yukarı/aşağı)'],['Boşluk / Tab','görünüm: üstten ↔ yandan'],['E','girişte yüzeye çık'],['Esc / P','duraklat']];
 const BRIEF={
   trial:{s:['Girişten tünele yüz; Shift ile bir süre hızlı yüz.','Boşluk ya da Tab ile yandan görünüme geç, derinliğe bak.','Eğitim sikkesinin üstünde C’yi basılı tut: halka dolunca alınır.','Şamandıraya dokun, girişe dön ve E ile çık.'],
     k:[['Shift (basılı)','hızlı yüz: gaz tüketimi 2,5 kat'],['C (basılı, 1 sn)','al / fotoğraf çek']]},
