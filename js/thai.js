@@ -149,4 +149,4 @@ const _rlT=renderLevels;renderLevels=()=>{_rlT();if(S.country==='th'&&thOpen())$
 const _sdT=storyDecorate;storyDecorate=s=>{_sdT(s);
   if(s==='hub'&&thOpen()){const here=S.country==='th',b=el('button','rbar');
     b.append(el('span','l','ACİL'),el('b','',S.seen.th_found?'Tayland: çocuklar odada, '+thKids()+'/4 kurtarıldı':'Tayland: dört çocuk mağarada mahsur'),el('span','small',here?'Tham Khao Mek · Mağaralar':'Havalimanı · Tayland'));
-    b.onclick=()=>here?show('levels'):openPage('travel');$('places').before(b)}};
+    b.onclick=()=>here?show('levels'):openPage('travel');$('hsAlert').append(b)}};

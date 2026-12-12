@@ -142,8 +142,9 @@
 
 <!-- Kasaba: oyunun merkezi. Giriş ekranından sonra ve her dalıştan sonra buraya dönülür -->
 <div id="hub" class="screen">
-  <div class="box wide">
+  <div class="box wide hubbox">
     <div class="sign">
+      <button id="toTitle" class="t home" title="Giriş ekranına dön" aria-label="Giriş ekranına dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4"/><path d="M5 12h10"/></svg></button>
       <div class="flag" aria-hidden="true"></div>
       <div><h1>Kasaba</h1><div class="l" id="hubSub">Mağara gölünün kıyısı</div></div>
       <button id="toTravel" class="t logbtn" title="Havalimanı: ülkeler ve uçak bileti"></button>
@@ -151,9 +152,16 @@
       <div class="till" title="Katkı puanı: görevler, dalışlar, ölçüm ve başarımlarla birikir; kursları açar"><span class="l">KATKI PUANI</span><span class="n xp">0</span></div>
       <div class="till bk"><span class="l">BANKA</span><span class="n bank">$0</span></div>
     </div>
-    <p id="msg" class="note">Dalacağın mağarayı seç, ekipmanını Mağaza’dan al, kurslarını dalış merkezinde tamamla. Buluntular müzeye teslim edilir, sana bulucu ödülü ödenir. Fiyatlar ve mağara deneme amaçlı örnek değerlerdir.</p>
-    <div id="places"></div>
-    <div class="actions"><button id="toTitle" class="t">← Giriş</button></div>
+    <!-- Gövde: solda izometrik kasaba (js/town.js), sağda bilgi kartları (ACİL, rehber, son dalış, açık görevler) -->
+    <div class="hubbody">
+      <div class="mapwrap"><div id="places"></div></div>
+      <aside id="hubSide">
+        <div id="hsAlert"></div><div id="hsGuide"></div>
+        <section class="hcard"><h3 id="lastT">Hoş geldin</h3><div id="lastD"></div>
+          <p id="msg" class="note">Dalacağın mağarayı seç, ekipmanını Mağaza’dan al, kurslarını dalış merkezinde tamamla. Buluntular müzeye teslim edilir, sana bulucu ödülü ödenir. Fiyatlar ve mağara deneme amaçlı örnek değerlerdir.</p></section>
+        <section class="hcard"><h3>Açık görevler</h3><div id="hsQuest"></div></section>
+      </aside>
+    </div>
   </div>
 </div>
 
@@ -193,6 +201,7 @@
 <script src="js/state.js"></script>
 <script src="js/game.js"></script>
 <script src="js/gear.js"></script>
+<script src="js/town.js"></script>
 <script src="js/center.js"></script>
 <script src="js/map3d.js"></script>
 <script src="js/save.js"></script>

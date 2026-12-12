@@ -387,16 +387,17 @@ function obStep(){if(S.seen.ob_off||S.seen.ob_done)return null;
 function obCheck(){if(!S.seen.ob_done&&!S.seen.ob_off&&S.seen.v_uni&&S.seen.v_shop&&S.seen.v_center&&S.log.length){S.seen.ob_done=1;
   sc('ob_end','town',[['selin','Artık kasabayı biliyorsun. Bundan sonrası senin.'],
     ['selin','Hedefin Mağaralar sayfasında: Karadüden. Koşullarını orada görürsün. İyi dalışlar!']])}}
-// Kasaba: hedef çubuğu, rehber ve vurgulanan yer; Mağaralar: vurgulanan mağara
+// Kasaba: rehber ve vurgulanan yer; Mağaralar: vurgulanan mağara
 function storyDecorate(s){const st=obStep();
-  if(s==='hub'){const box=$('places');for(const o of document.querySelectorAll('#hub .guide,#hub .goalbar'))o.remove();
-    const gb=el('button','goalbar');gb.append(el('span','l','HEDEF'),el('b','','Karadüden'),el('span','small','Katkı puanı '+kp()));
-    gb.onclick=()=>show('levels');box.before(gb);
+  if(s==='hub'){const box=$('places');for(const o of document.querySelectorAll('#hub .guide'))o.remove();
     if(st){const gd=el('div','guide'),av=document.createElement('canvas');av.width=av.height=120;av.className='gav';
       const x=av.getContext('2d');x.scale(.4,.4);x.translate(0,-30);portrait(x,'selin',0,false,false);
-      const off=el('button','t','Rehberi kapat');off.onclick=()=>{S.seen.ob_off=1;save();renderHub();storyDecorate('hub')};
-      gd.append(av,el('div','gt'),off);gd.children[1].append(el('b','','Selin'),el('div','',st.t));box.before(gd);
-      const i=PLACES.findIndex(p=>p[0]===st.k);if(i>=0)box.children[i].classList.add('hint')}}
+      // Sıradaki yere götüren düğme; rehberi kapatmak sağ üstteki ×
+      const go=el('button','',{center:'Dalış merkezine git',caves:'Mağaralar’a git',uni:'Üniversite’ye git',shop:'Mağaza’ya git'}[st.k]||'Git');
+      go.onclick=()=>st.k==='caves'?show('levels'):openPage(st.k);
+      const off=el('button','t gx','×');off.title='Rehberi kapat';off.setAttribute('aria-label','Rehberi kapat');off.onclick=()=>{S.seen.ob_off=1;save();renderHub();storyDecorate('hub')};
+      gd.append(av,el('div','gt'),go,off);gd.children[1].append(el('b','','Selin'),el('div','',st.t));$('hsGuide').append(gd);
+      const b=box.querySelector('.place[data-k="'+st.k+'"]');if(b)b.classList.add('hint')}}
   if(s==='page'&&S.page==='center'&&st&&!S.seen.trial){const b=document.querySelector('#view .item .tag');if(b)b.classList.add('hint')}
   if(s==='levels'&&st&&st.k==='caves'){const b=document.querySelector('#caveList .cave button');if(b)b.classList.add('hint')}}
 

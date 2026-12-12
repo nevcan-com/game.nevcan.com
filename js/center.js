@@ -23,8 +23,17 @@ $('toLog').append(gearCanvas('p_log',40),el('span','','Logbook'));$('toLog').onc
 // Havalimanı da üst çubukta: seyahat kasabanın bir yeri değil, üst düzey bir eylem
 $('toTravel').append(gearCanvas('p_travel',40),el('span'));$('toTravel').onclick=()=>openPage('travel');
 function renderHub(){const box=$('places');box.innerHTML='';$('toTravel').lastChild.textContent='Havalimanı · '+CTY[S.country].n;$('hubSub').textContent=CTY[S.country].n+' · '+CAVES.filter(c=>c.cty===S.country&&c.cave).map(c=>c.n).join(', ');
-  for(const [k,n,d] of PLACES){const t=el('button','place');t.append(gearCanvas('p_'+k,88),el('b','',n),el('span','small',d));
-    t.onclick=()=>k==='caves'?show('levels'):openPage(k);box.append(t)}}
+  townBuild(box,PLACES,k=>k==='caves'?show('levels'):openPage(k)); // izometrik harita: js/town.js
+  hubSide()}
+// Sağ sütun: son dalışın özeti (yer, derinlik, süre, sonuç; altında dönüş mesajı) ve bu ülkedeki açık görevler
+function hubSide(){const L=S.log[S.log.length-1],d=$('lastD');d.innerHTML='';$('lastT').textContent=L?'Son dalış · #'+L.no:'Hoş geldin';
+  if(L){const dl=el('dl','cstats');for(const [a,b] of [['Yer',L.where],['En derin',Math.round(L.maxD)+' m'],['Süre',Math.round(L.min)+' dk'],['Sonuç',L.res]])dl.append(el('dt','',a),el('dd','',b));
+    d.append(dl);if(L.dead)dl.lastChild.classList.add('bad')}
+  const q=$('hsQuest');q.innerHTML='';const op=qOpen(S.country);
+  if(!op.length)q.append(el('div','small dim','Bu ülkede şimdilik görev yok.'));
+  op.forEach((o,i)=>{const b=el('button','hq'),pr=qProg(o),u=o.m.sv?' m':'';b.title='Üniversite: görev panosu';
+    b.append(el('span','l',(i?'YAN':'ANA')+' · '+GIV[o.who].n),el('b','',o.t),el('div','prog'),el('span','small',pr+u+' / '+o.n+u+' · +'+o.xp+' KP'));
+    b.children[2].append(el('div'));b.children[2].firstChild.style.width=pr/o.n*100+'%';b.onclick=()=>openPage('uni');q.append(b)})}
 
 // --- Mağaralar ---
 // Önizleme: yalnızca Cave Survey ile ölçülen tüneller, sabit eğik 3B görünüm (js/map3d.js). Ölçüm varsa tıklayınca döndürülebilir 3B harita açılır.

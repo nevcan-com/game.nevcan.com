@@ -160,4 +160,4 @@ const _rlR=renderLevels;renderLevels=()=>{_rlR();const L0=$('caveList');if(!rsOp
 // Kasaba: ACİL çubuğu
 const _sdR=storyDecorate;storyDecorate=s=>{_sdR(s);
   if(s==='hub'){for(const o of document.querySelectorAll('#hub .rbar'))o.remove();const r=rsOpen()[0];
-    if(r){const b=el('button','rbar');b.append(el('span','l','ACİL'),el('b','',r.t),el('span','small',CAVES[caveIdx(r.cave)].n+' · Mağaralar'));b.onclick=()=>show('levels');$('places').before(b)}}};
+    if(r){const b=el('button','rbar');b.append(el('span','l','ACİL'),el('b','',r.t),el('span','small',CAVES[caveIdx(r.cave)].n+' · Mağaralar'));b.onclick=()=>show('levels');$('hsAlert').append(b)}}};

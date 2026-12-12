@@ -225,11 +225,39 @@ button.s{background:#12305c;color:#eaf6ff;border:2px solid #2f6fb0;text-align:le
 .card.has .prog>div{background:#ffd23f}
 
 /* Kasaba */
-#places{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-.place{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;background:#12305c;color:#eaf6ff;
-  border:2px solid #2f6fb0;border-radius:14px;font-weight:700;font-size:17px}
-.place:hover{border-color:#ffd23f;background:#17407a}
-.place .small{font-weight:400}
+/* Kasaba kartı: başlık, gövde (harita | sağ sütun), alt çubuk. Gövde ekrana sığar; sağ sütun kendi içinde kayar */
+.box.wide.hubbox{width:min(1340px,97vw);height:min(calc(100dvh - 48px),860px);min-height:560px;display:flex;flex-direction:column;overflow:hidden}
+.hubbox>.sign{flex:none}
+.hubbody{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
+.mapwrap{min-width:0;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
+#places{position:relative;aspect-ratio:960/600;width:min(100cqw,100cqh*1.6);
+  border-radius:14px;background:radial-gradient(ellipse at 50% 45%,#16386a,#0b1a33 75%)}
+#hubSide{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;padding-right:2px}
+#hubSide>div:empty{display:none}
+#hubSide .guide,#hubSide .rbar{margin:0}
+#hubSide .rbar{flex-wrap:wrap;row-gap:2px}#hubSide .rbar .small{flex-basis:100%;margin-left:0}
+#hubSide .guide{flex-wrap:wrap;position:relative;padding-right:34px}#hubSide .guide .gt{min-width:180px;flex:1}#hubSide .guide button:not(.gx){margin-left:auto}
+.guide .gx{position:absolute;top:6px;right:6px;width:26px;min-height:26px;height:26px;padding:0;border:0;font-size:20px;line-height:1;color:#a9c4e6;border-radius:8px}.guide .gx:hover{color:#ffd23f;background:rgba(255,255,255,.08)}
+.hcard{background:#12305c;border:2px solid #2f6fb0;border-radius:14px;padding:10px 12px}
+.hcard h3{margin:0 0 8px;font-size:15px;letter-spacing:.04em;color:#ffd23f}
+.hcard .cstats{margin:0 0 8px}.hcard #msg{margin:0;font-size:13px}
+.hcard dd.bad{color:#ff8a7a}
+#hsQuest{display:flex;flex-direction:column;gap:8px}
+.hq{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;text-align:left;background:#0e2244;color:#eaf6ff;border:2px solid #1c4a80;border-radius:10px;padding:8px 10px;min-height:0}
+.hq:hover{border-color:#ffd23f}.hq .l{font-size:10px;letter-spacing:.08em;color:#a9c4e6}.hq b{font-size:14px;line-height:1.25}
+.hq .small{font-weight:400;color:#a9c4e6}.hq .prog{height:6px;border-radius:3px;background:#0a1838;overflow:hidden}.hq .prog>div{height:100%;background:#ffd23f}
+.sign .home{flex:none;width:40px;min-height:40px;padding:0;display:grid;place-items:center;border-radius:10px}.sign .home:hover{border-color:#ffd23f;color:#ffd23f}
+@media (max-width:900px){.box.wide.hubbox{height:auto;min-height:0;overflow:visible}.hubbody{grid-template-columns:1fr}
+  .mapwrap{container-type:normal}#places{width:100%}#hubSide{overflow:visible}}
+.townmap{display:block;width:100%;height:100%}
+.place{position:absolute;background:none;border:0;padding:0;min-height:0;box-shadow:none;cursor:pointer}
+.place .plate{position:absolute;left:50%;top:0;transform:translate(-50%,-70%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;
+  padding:3px 10px 4px;border-radius:10px;background:rgba(14,34,68,.92);border:2px solid #2f6fb0;color:#eaf6ff;font-weight:700;font-size:15px;line-height:1.15;pointer-events:none}
+.place .plate .small{display:none;font-weight:400;font-size:11px;color:#a9c4e6}
+.place:hover .plate .small,.place:focus-visible .plate .small,.place.hint .plate .small{display:block}
+.place:hover .plate,.place:focus-visible .plate{border-color:#ffd23f;background:#17407a}
+.place:focus-visible{outline:none}
+.place.hint{box-shadow:none;animation:none}.place.hint .plate{border-color:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.35);animation:hint 1.4s infinite}
 .note{margin:0 0 14px;color:#a9c4e6;line-height:1.5}
 #pageIcon{width:44px;height:44px;flex:none}
 
@@ -308,8 +336,6 @@ button{font-weight:700}
 #paper .prow{display:flex;gap:16px;align-items:flex-start}#paper .prow canvas{flex:none;background:#e2d6bd;border:1px solid #999}
 #paper p{margin:0;font-size:16px;line-height:1.5}#paper .small{color:#666;margin-top:12px;text-align:right}
 #tip{left:50%;bottom:84px;transform:translateX(-50%);max-width:560px;border-color:#ffd23f;font-size:14px;display:none}
-.goalbar{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;background:#14182c;color:#eaf6ff;border:2px solid #5a4a8a;text-align:left}
-.goalbar b{font-size:18px}.goalbar .small{margin-left:auto}
 .guide{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;background:#12305c;border:2px solid #ffd23f;border-radius:14px}
 .guide .gav{width:60px;height:60px;border-radius:50%;background:#1d5a6a;flex:none}.guide .gt{flex:1;font-size:14px}.guide button{min-height:34px;padding:4px 10px;font-size:12px}
 .hint{border-color:#ffd23f!important;box-shadow:0 0 0 4px rgba(255,210,63,.35);animation:hint 1.4s infinite}
