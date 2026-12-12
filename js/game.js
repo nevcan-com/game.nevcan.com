@@ -145,7 +145,7 @@ function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))r
   S.carry=0;ldReset();$('msg').textContent=m;storySurface(L);show('hub')}
 // Logbook kaydı: her dalış (kurslar dahil) bir satır
 function logDive(dead,why,x){const d=S.dive;
-  S.log.push({...x,avgD:S.time?d.dsum/S.time:0,no:S.log.length+1,where:d.course?crs(d.course).n+(d.course==='trial'?'':' kursu'):CAVES[S.cave].n,cty:d.course?null:CAVES[S.cave].cty,course:!!d.course,ck:d.course||null,mix:d.mix,maxD:d.maxD,
+  S.log.push({...x,at:S.country,tk:S.tanks.map(t=>[t.n,Math.round(t.cap),Math.round(t.gas)]),avgD:S.time?d.dsum/S.time:0,no:S.log.length+1,where:d.course?crs(d.course).n+(d.course==='trial'?'':' kursu'):CAVES[S.cave].n,cty:d.course?null:CAVES[S.cave].cty,course:!!d.course,ck:d.course||null,mix:d.mix,maxD:d.maxD,
     min:S.time*KT/60,dist:d.dist,gear:d.gear,notes:(d.notes||[]).map(n=>n.t),gas:S.tanks.reduce((s,t)=>s+t.cap-t.gas,0),dead,res:dead?why.replace(/\.$/,''):d.course?(d.ok?(d.course==='trial'?'Tamamlandı':'Sertifika'):'Hedef tamamlanmadı'):'Yüzeye çıktı'})}
 // Dalış başında tüpler: ana tüp (ya da CCR), sidemount'ta iki bağımsız yan tüp; takılı her stage ayrı tüp. Her biri 220 bar
 function begin(){place(E[0],0);p.v=0;p.hx=1;p.hy=0;const a=A();

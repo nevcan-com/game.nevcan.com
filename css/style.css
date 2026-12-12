@@ -73,7 +73,12 @@ body:not(.diving) .hud{display:none}
 #newGame:hover{color:#fff}
 
 /* Mağaralar */
-#caveList{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}
+#caveList{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}
+/* Kart sayfalar (Mağaralar ve diğer sayfalar): başlık sabit, gövde kendi içinde kayar */
+.box.wide.cardbox{width:min(1340px,97vw);display:flex;flex-direction:column;max-height:calc(100dvh - 48px);overflow:hidden}
+.cardbox>.sign{flex:none}
+.cardbox>#caveList{flex:1 1 auto;min-height:0;overflow:auto;margin:0 -20px -20px;padding:2px 20px 20px;overscroll-behavior:contain;align-content:start}
+#levelsIcon{width:44px;height:44px;flex:none}
 .cave{display:flex;flex-direction:column;border:2px solid #2f6fb0;border-radius:14px;overflow:hidden;background:#0a1838}
 .cave .pv{width:100%;height:auto;aspect-ratio:2/1;display:block;border-bottom:2px solid #2f6fb0}
 .cave .meta{padding:14px;display:flex;flex-direction:column;gap:6px}
@@ -113,11 +118,13 @@ button.tag:disabled::before{background:#0a1838}
 
 /* Dalış hazırlığı: DOLAP | DALGIÇ | DALIŞ PLANI */
 .box.wide.prep{width:min(1340px,97vw)}
-/* Kart: başlık (tabela) · gövde (kendi içinde kayar) · altlık (düğmeler hep görünür) */
-.box.prep{display:flex;flex-direction:column;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow:hidden}
-.box.prep>.sign{flex:none}
-.box.prep>#view{flex:1 1 auto;min-height:0;overflow:auto;margin:0 -20px;padding:0 20px 16px;overscroll-behavior:contain}
-.box.prep>.actions{flex:none;margin:0 -20px -20px;padding:14px 20px;background:#17407a;border-top:4px solid #1a1430;border-radius:0 0 14px 14px}
+/* Sayfa kartı: başlık (tabela, dönüş düğmesi) · gövde (kendi içinde kayar) · altlık yalnız dalış hazırlığında (Dalışa başla hep görünür) */
+#page .box{padding-bottom:0}
+#page .box>.sign{margin-bottom:0}
+#view>:first-child{margin-top:0}
+#page .box>#view{flex:1 1 auto;min-height:0;overflow:auto;margin:0 -20px;padding:16px 20px 20px;overscroll-behavior:contain}
+#page .box>.actions{flex:none;justify-content:flex-end;margin:0 -20px;padding:14px 20px;background:#17407a;border-top:4px solid #1a1430;border-radius:0 0 14px 14px}
+#page .box>.actions #dive{flex:none;min-width:260px}
 .v-inv{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(430px,1.65fr) minmax(290px,1fr);gap:14px;align-items:start}
 @media (max-width:1180px){.v-inv{grid-template-columns:minmax(220px,1fr) 2fr}.pn.plan{grid-column:1/-1}}
 @media (max-width:760px){.v-inv{grid-template-columns:1fr}}
@@ -230,7 +237,7 @@ button.s{background:#12305c;color:#eaf6ff;border:2px solid #2f6fb0;text-align:le
 .hubbox>.sign{flex:none}
 .hubbody{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
 .mapwrap{min-width:0;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
-#places{position:relative;aspect-ratio:960/600;width:min(100cqw,100cqh*1.6);
+#places{position:relative;aspect-ratio:960/630;width:min(100cqw,100cqh*1.5238);
   border-radius:14px;background:radial-gradient(ellipse at 50% 45%,#16386a,#0b1a33 75%)}
 #hubSide{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;padding-right:2px}
 #hubSide>div:empty{display:none}
@@ -273,8 +280,8 @@ table.log{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
 table.log th{text-align:left;font-size:11px;letter-spacing:.06em;color:#a9c4e6;font-weight:400;padding:6px 8px;border-bottom:2px solid #2f6fb0}
 table.log td{padding:6px 8px;border-bottom:1px solid #17305a}
 table.log tr.bad td{color:#ff8a7a}
-table.log tr.has-det td{border-bottom:0}
-table.log tr.det td{padding:0 8px 8px}
+table.log tr.row{cursor:pointer}table.log tr.row:hover td{background:#12305c}
+table.log td:last-child{text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}
 .chips .l{font-size:10px;letter-spacing:.06em;color:#7f9cc4;width:70px}
 .chip{font-size:12px;padding:1px 7px;border-radius:9px;background:#14305a;color:#d6e6ff}
@@ -402,3 +409,43 @@ body.diving .tl-badge{display:none}
 .tl-row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .tl-go{min-height:36px;padding:4px 14px}
 .tl-skip{min-height:36px;padding:4px 14px;background:transparent;color:#eaf6ff;border:2px solid #2f6fb0}
+
+/* Sertifikalarım: C-card cüzdanı */
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ccard{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#eaf6ff,#c8dcef);color:#1a1430;
+  border:2px solid #1a1430;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.ccard .cc-top{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#2f6fb0;color:#fff}
+.ccard .cc-top .l{font-size:11px;letter-spacing:.1em;font-weight:800;color:#fff}
+.ccard .cc-flag{width:22px;height:15px;border-radius:2px;background:linear-gradient(to top right,#e2312a 42%,#fff 42% 58%,#e2312a 58%);flex:none}
+.ccard .cc-body{display:flex;gap:12px;align-items:flex-start;padding:12px;flex:1}
+.ccard .cc-body canvas{flex:none;width:56px;height:56px;background:#fff;border-radius:10px;border:2px solid #1a1430}
+.ccard .cc-body b{font-size:18px}.ccard .cc-body .small{color:#3a4a62;line-height:1.4;margin-top:2px}
+.ccard .cc-foot{padding:7px 12px;border-top:2px dashed rgba(26,20,48,.25);font-size:12px;font-weight:700;color:#2f4a72}
+.ccard.off{background:#12305c;color:#a9c4e6;border:2px dashed #2f6fb0;box-shadow:none;opacity:.8}
+.ccard.off .cc-top{background:#0e2244}.ccard.off .cc-top .l{color:#a9c4e6}.ccard.off .cc-flag{filter:grayscale(1);opacity:.5}
+.ccard.off .cc-body canvas{background:#0a1838;border-color:#2f6fb0;filter:grayscale(1);opacity:.6}
+.ccard.off .cc-body .small{color:#a9c4e6}.ccard.off .cc-foot{color:#ffd23f;border-top-color:rgba(169,196,230,.25)}
+.certnote{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+button.linkbtn{min-height:0;padding:2px 4px;border:0;background:none;color:#ffd23f;text-decoration:underline;font-size:inherit}
+
+/* Dalış detayı */
+.dnav{display:flex;align-items:center;gap:8px;margin-bottom:4px}.dnav .dres{margin-right:auto;font-weight:800;color:#9be564}.dnav .dres.bad{color:#ff8a7a}
+.dnav button{min-height:36px;padding:4px 12px;font-size:13px}
+ul.dnotes{margin:0;padding-left:20px;line-height:1.6}
+
+/* Dalış merkezi: oda (eğitmen) | kurs panosu */
+.v-center{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);gap:16px;align-items:start}
+.room{position:relative;border-radius:14px;overflow:hidden;border:2px solid #2f6fb0}
+.roomc{display:block;width:100%;aspect-ratio:4/3}
+.bubble{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(14,34,68,.94);border:2px solid #ffd23f;border-radius:14px;padding:10px 14px}
+.bubble b{font-size:15px}.bubble .small{margin-left:8px;color:#a9c4e6}.bubble p{margin:4px 0 0;line-height:1.45}
+.board{background:#b98a5a;background-image:radial-gradient(rgba(0,0,0,.12) 1.5px,transparent 1.6px);background-size:10px 10px;border:6px solid #6a4a2a;border-radius:12px;padding:10px 12px 12px}
+.board .shelf-title{color:#3a2414;margin-top:2px}.board .certnote{color:#3a2414}.board .linkbtn{color:#1a1430}
+.cnotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.cnote{position:relative;display:flex;flex-direction:column;gap:6px;background:#fbf6e8;color:#1a1430;border-radius:4px;padding:14px 12px 12px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.cnote:nth-child(odd){transform:rotate(-.8deg)}.cnote:nth-child(even){transform:rotate(.7deg)}
+.cnote::before{content:"";position:absolute;top:-5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e2312a;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.cnote .cn-h{display:flex;align-items:center;gap:8px}.cnote .cn-h b{font-size:17px}.cnote canvas{width:44px;height:44px;flex:none}
+.cnote .small{color:#4a4458;line-height:1.4}.cnote .creq{font-size:13px;font-weight:700;color:#2f4a72}
+.cnote button{align-self:stretch;min-height:38px;padding:6px 12px}
+@media (max-width:900px){.v-center{grid-template-columns:1fr}}

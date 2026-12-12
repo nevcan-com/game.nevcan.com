@@ -62,6 +62,11 @@ function gearIcon(c,k,w,h){
       sh('#2f6fb0',()=>{c.moveTo(-4,6);c.lineTo(-12,26);c.lineTo(-4,26);c.lineTo(10,6);c.closePath()});
       sh('#ff6b3d',()=>{c.moveTo(-28,2);c.lineTo(-30,-14);c.lineTo(-22,-14);c.lineTo(-18,2);c.closePath()});
       c.fillStyle='#5ad1ff';for(let i=0;i<4;i++)c.fillRect(-10+i*7,0,4,3);break;
+    case 'p_cert':// sertifikalarım: C-card (dalış bayrağı, fotoğraf, satırlar)
+      sh('#eaf6ff',()=>c.roundRect(-30,-20,60,40,6));sh('#2f6fb0',()=>c.roundRect(-30,-20,60,12,[6,6,0,0]),2);
+      sh('#e2312a',()=>c.rect(-24,-2,16,12),1.5);c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.moveTo(-23,-1);c.lineTo(-9,9);c.stroke();
+      c.strokeStyle='#5b6478';c.lineWidth=2;c.lineCap='round';c.beginPath();for(const y of [0,6,12]){c.moveTo(-2,y);c.lineTo(y===12?14:24,y)}c.stroke();
+      sh('#ffd23f',()=>c.ellipse(20,-14,3,3,0,0,7),1.5);break;
     case 'p_log':// logbook: açık defter
       sh('#2f6fb0',()=>{c.moveTo(-28,-18);c.lineTo(0,-14);c.lineTo(28,-18);c.lineTo(28,20);c.lineTo(0,24);c.lineTo(-28,20);c.closePath()});
       sh('#f6efe0',()=>{c.moveTo(-24,-15);c.lineTo(-1,-11);c.lineTo(-1,20);c.lineTo(-24,16);c.closePath()},2);

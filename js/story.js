@@ -281,7 +281,7 @@ function storyAfterShow(s){
   if(s==='hub'){
     if(!S.seen.intro&&!S.log.length)sc('intro','town',[[null,'Mavi Kuyu’nun kıyısındaki küçük kasaba. Dalış merkezinin önünde biri el sallıyor.'],
       ['selin','Hoş geldin! Ben Selin, buranın eğitmeniyim. Mağara dalgıcı kartın elinde; gerisini birlikte öğreneceğiz.'],
-      ['selin','Kasabada her şey birkaç adım ötede: Mağaralar, Mağaza, dalış merkezi, Üniversite ve Müze. Havalimanı da yukarıda, Logbook’un yanında.'],
+      ['selin','Kasabada her şey birkaç adım ötede: Mağaralar, Mağaza, dalış merkezi, Üniversite ve Müze. Havalimanı Üniversite’nin arkasında, pistin önünde; Logbook ve sertifikaların yukarıda.'],
       ['selin','Burada bilim insanlarıyla çalışırız. Bulduğun eserler müzeye, numuneler üniversiteye gider; sen de bulucu ödülü alırsın.'],
       ['selin','Önce dalış merkezinde kısa bir deneme dalışı yapalım; tuşları orada öğrenirsin. Sonra ilk gerçek dalışın Mavi Kuyu.'],
       ['selin','Kuralı biliyorsun: gazın üçte biri içeri, üçte biri dışarı, üçte biri rezerv.']]);
@@ -398,7 +398,7 @@ function storyDecorate(s){const st=obStep();
       const off=el('button','t gx','×');off.title='Rehberi kapat';off.setAttribute('aria-label','Rehberi kapat');off.onclick=()=>{S.seen.ob_off=1;save();renderHub();storyDecorate('hub')};
       gd.append(av,el('div','gt'),go,off);gd.children[1].append(el('b','','Selin'),el('div','',st.t));$('hsGuide').append(gd);
       const b=box.querySelector('.place[data-k="'+st.k+'"]');if(b)b.classList.add('hint')}}
-  if(s==='page'&&S.page==='center'&&st&&!S.seen.trial){const b=document.querySelector('#view .item .tag');if(b)b.classList.add('hint')}
+  if(s==='page'&&S.page==='center'&&st&&!S.seen.trial){const b=document.querySelector('#view .cnote button');if(b)b.classList.add('hint')}
   if(s==='levels'&&st&&st.k==='caves'){const b=document.querySelector('#caveList .cave button');if(b)b.classList.add('hint')}}
 
 // --- Dalış ipuçları: deneme dalışında Selin adım adım tuşları öğretir (ekranın altında) ---

@@ -147,8 +147,8 @@
       <button id="toTitle" class="t home" title="Giriş ekranına dön" aria-label="Giriş ekranına dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4"/><path d="M5 12h10"/></svg></button>
       <div class="flag" aria-hidden="true"></div>
       <div><h1>Kasaba</h1><div class="l" id="hubSub">Mağara gölünün kıyısı</div></div>
-      <button id="toTravel" class="t logbtn" title="Havalimanı: ülkeler ve uçak bileti"></button>
       <button id="toLog" class="t logbtn" title="Logbook: dalış kayıtları ve başarımlar"></button>
+      <button id="toCerts" class="t logbtn" title="Sertifikalarım: kazandığın kartlar ve açtıkları"></button>
       <div class="till" title="Katkı puanı: görevler, dalışlar, ölçüm ve başarımlarla birikir; kursları açar"><span class="l">KATKI PUANI</span><span class="n xp">0</span></div>
       <div class="till bk"><span class="l">BANKA</span><span class="n bank">$0</span></div>
     </div>
@@ -167,19 +167,24 @@
 
 <!-- Mağaralar: dalış yerleri -->
 <div id="levels" class="screen">
-  <div class="box wide">
-    <div class="top">
-      <h1 id="levelsTitle">Mağaralar</h1>
-      <button class="t toHub">← Kasaba</button>
+  <!-- Kasaba ile aynı kart: başlıkta dönüş, ikon, başlık, katkı puanı ve banka; gövde kendi içinde kayar -->
+  <div class="box wide cardbox">
+    <div class="sign">
+      <button class="t home toHub" title="Kasabaya dön" aria-label="Kasabaya dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <canvas id="levelsIcon" width="88" height="88"></canvas>
+      <div><h1 id="levelsTitle">Mağaralar</h1><div class="l" id="levelsSub"></div></div>
+      <div class="till" title="Katkı puanı: görevler, dalışlar, ölçüm ve başarımlarla birikir; kursları açar"><span class="l">KATKI PUANI</span><span class="n xp">0</span></div>
+      <div class="till bk"><span class="l">BANKA</span><span class="n bank">$0</span></div>
     </div>
     <div id="caveList"></div>
   </div>
 </div>
 
-<!-- Sayfa: dalış merkezi, mağaza, müze, logbook ve dalış hazırlığı aynı çerçeveyi kullanır (S.page) -->
+<!-- Sayfa: dalış merkezi, mağaza, müze, logbook ve dalış hazırlığı aynı kartı kullanır (S.page): başlıkta dönüş, gövde kendi içinde kayar; altlık yalnız dalış hazırlığında (Dalışa başla) -->
 <div id="page" class="screen">
-  <div class="box wide center">
+  <div class="box wide center cardbox">
     <div class="sign">
+      <button id="back" class="t home" title="Kasabaya dön" aria-label="Kasabaya dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <canvas id="pageIcon" width="88" height="88"></canvas>
       <div><h1 id="pageTitle"></h1><div class="l" id="pageSub"></div></div>
       <div class="till" title="Katkı puanı: görevler, dalışlar, ölçüm ve başarımlarla birikir; kursları açar"><span class="l">KATKI PUANI</span><span class="n xp">0</span></div>
@@ -187,7 +192,6 @@
     </div>
     <div id="view"></div>
     <div class="actions">
-      <button id="back" class="t">← Kasaba</button>
       <button id="dive">Dalışa başla</button>
     </div>
   </div>
@@ -206,6 +210,7 @@
 <script src="js/map3d.js"></script>
 <script src="js/save.js"></script>
 <script src="js/story.js"></script>
+<script src="js/rooms.js"></script>
 <script src="js/cut.js"></script>
 <script src="js/rescue.js"></script>
 <script src="js/thai.js"></script>
