@@ -1,11 +1,15 @@
 // --- Ekipman kataloğu ve donanım ---
 // c: fiyat ($). need: satın almak için gereken sertifika (TR anahtarı). Stage için gereken sertifika adet sayısına göre değişir (bkz. need()).
 const CAT={
-  single:{slot:'tank',n:'Tek tüp',cap:1},
-  twin:{slot:'tank',n:'Çiftli tüp',cap:2,c:1200,d:'Gaz kapasitesi 2 katı',need:'tech1'},
-  side:{slot:'tank',n:'Sidemount',cap:2,c:2500,d:'İki ayrı yan tüp (G ile geçilir), dar geçitlerden geçer',need:'side'},
-  ccr:{slot:'tank',n:'CCR',cap:5,c:15000,d:'Gaz kapasitesi 5 katı',need:'ccr'},
-  stage:{slot:'stage',n:'Stage tüp',c:1500,d:'Ayrı tüp, yarım tüp gaz. G ile geçilir. En fazla 2',max:2,need:'tech2'},
+  // cap: TANK (11 L) cinsinden hacim
+  single:{slot:'tank',n:'Tek tüp 11 L',cap:1,d:'11 L, 220 bar. Başlangıç donanımı'},
+  s15:{slot:'tank',n:'Tek tüp 15 L',cap:15/11,c:400,d:'15 L, 220 bar: 11 L’ye göre ~%36 fazla gaz'},
+  twin:{slot:'tank',n:'Çiftli tüp 2×15 L',cap:30/11,c:1200,d:'2×15 L manifoldlu: tek 11 L’nin ~2,7 katı gaz',need:'tech1'},
+  side:{slot:'tank',n:'Sidemount 2×11 L',cap:2,c:2500,d:'İki ayrı 11 L yan tüp (G ile geçilir), dar geçitlerden geçer',need:'side'},
+  ccr:{slot:'tank',n:'CCR',cap:5,c:15000,d:'Sırta takılan kapalı devre. Gaz kapasitesi 5 katı',need:'ccr'},
+  // CM-CCR: göğse takılan kapalı devre + 2×11 L sidemount bailout. Sidemount gibi dar geçitlerden geçer. CCR ve Sidemount kartı ister.
+  cmccr:{slot:'tank',n:'CM-CCR',cap:5,c:25000,d:'Göğse takılan kapalı devre (5 kat gaz) + 2×11 L sidemount bailout tüpü. Dar geçitlerden geçer',needs:['ccr','side']},
+  stage:{slot:'stage',n:'Stage tüp 5,5 L',c:1500,d:'Ayrı tüp: 5,5 L, 220 bar (1210 L). G ile geçilir. En fazla 2',max:2,need:'tech2'},
   c1:{slot:'comp',n:'Dalış bilgisayarı',c:200,d:'Derinlik, süre ve su sıcaklığı'},
   c2:{slot:'comp',n:'Teknik bilgisayar',c:1500,d:'Ek olarak ppO2, END, dönüş basıncı çizgisi (üçte bir kuralı) ve bu derinlikte kalabileceğin dakika'},
   c3:{slot:'comp',n:'HUD bilgisayar',c:3500,d:'Teknik bilgisayarın hepsi + maskede pencere: aktif tüp, derinlik, anlık tüketimle dönüşe kalan dakika'},
@@ -60,7 +64,8 @@ const gasLeft=()=>S.tanks.reduce((s,t)=>s+t.gas,0);
 // Stage yuvaları sertifikayla açılır: Tech 1 ilkini, Tech 2 ikincisini
 const slotOpen=s=>s==='st1'?!!cert.tech1:s==='st2'?!!cert.tech2:true;
 // Bir parçanın n. adedini almak için gereken sertifika
-const need=(k,n)=>k==='stage'?(n>=1?'tech3':'tech2'):CAT[k].need; // 1. stage Tech 2, 2. stage Tech 3
+const need=(k,n)=>k==='stage'?(n>=1?'tech3':'tech2'):CAT[k].needs?CAT[k].needs.find(c=>!cert[c])||CAT[k].needs[0]:CAT[k].need; // 1. stage Tech 2, 2. stage Tech 3; needs: hepsi gerekir, ilk eksik döner
+const isCCR=a=>a.tank==='ccr'||a.tank==='cmccr',isSM=a=>a.tank==='side'||a.tank==='cmccr'; // CM-CCR hem kapalı devre hem sidemount
 // --- Gaz karışımları: O2 ve He oranı, tüp başına dolum ücreti ($), gereken sertifika ---
 // Narkoz: END = (derinlik+10)(1-He)-10; END 30 m'yi geçince başlar. MOD: ppO2 = O2 x (derinlik/10+1); 1,4 üstünde bilgisayar uyarır (toksisite şimdilik yok).
 // scr: SCR çarpanı (nitrox şimdilik dip süresini uzatır: SCR düşer; deko gelince asıl faydası oraya taşınır). max: önerilen en derin (m).
@@ -72,13 +77,13 @@ const MIX={air:{n:'Hava',o2:.21,he:0,c:0}, // hava ücretsiz
 const scr=()=>SCR*(mixOf().scr||1); // bu dalıştaki yüzey tüketimi (karışıma göre)
 const CCR_FILL=40; // CCR: sorb, O2 ve diluent için sabit dolum ücreti (diluent trimix ise x3)
 const mixOf=()=>MIX[A().mix||S.mix];
-const ppO2=()=>A().tank==='ccr'?1.3:mixOf().o2*(depth()/10+1); // CCR sabit set point
+const ppO2=()=>isCCR(A())?1.3:mixOf().o2*(depth()/10+1); // CCR sabit set point
 const END=()=>Math.max(0,(depth()+10)*(1-mixOf().he)-10);
 const narc=()=>S.scr==='dive'?Math.max(0,Math.min(1,(END()-30)/20)):0; // 0..1: 30 m'de başlar, 50 m'de en güçlü
 const modOf=m=>Math.floor((1.4/m.o2-1)*10);
 // Bir dalışın dolum ücreti (seçili karışım ve donanımla)
 function fillCost(mix,a){a=a||L;const m=MIX[mix],st=nStage(a)*.5;
-  return Math.round(a.tank==='ccr'?CCR_FILL*(m.he?3:1)+st*m.c:(CAT[a.tank].cap+st)*m.c)}
+  return Math.round(isCCR(a)?CCR_FILL*(m.he?3:1)+(st+(a.tank==='cmccr'?2:0))*m.c:(CAT[a.tank].cap+st)*m.c)}
 const LR=()=>{const b=({l0:4,l1:8,l2:15})[A().light]*(1-.35*narc())*(S.scr==='dive'&&!S.train?CAVE.vis||1:1); // narkoz görüşü daraltır
   return S.sk?b+(Math.min(b,SILT_VIS)-b)*Math.sqrt(S.sk):b}; // silt: fener ne olursa olsun görüş SILT_VIS'e düşer
 // Elde tek şey: DPV, kamera, makara ya da çocuk. 1-2-3 tuşlarıyla, anında değişir. Hangi eşyanın hangi tuşta olduğunu oyuncu dalış hazırlığında seçer.
@@ -92,7 +97,7 @@ function handSlots(){const h=L.hs||HANDK.filter(handHas),out=[];for(let i=0;i<ha
 const dpvOn=()=>!!keys.shift&&S.hand==='dpv'&&handHas('dpv');
 const compassOn=()=>!!own.compass||S.train==='survey';
 const LK={side:'Dar geçit · sidemount'};
-const ok=e=>!e.lock||A().tank==='side';
+const ok=e=>!e.lock||isSM(A());
 // Akıntı (m/dk, tek hız): teknik paletle yüzen dalgıcın hızına eşit; teknik paletle karşıya yüzen yerinde kalır, DPV yavaşlayarak ilerler, durursa geri sürüklenir
 const CUR=SWIM*CAT.f1.spd;
 function next(e){let best=null,bd=-2;for(const q of E)if(q.a===e.b){const d=q.ux*e.ux+q.uy*e.uy;if(d>bd){bd=d;best=q}}return best}

@@ -62,7 +62,7 @@ const TH_ARR=[['niran','Hoş geldin. Ben Niran, bu dağların korucusuyum. Mağa
   ['hasan','Ama su yükseldikçe çocuklar daha içeriye, daha yükseğe çekilecek. Hattın bittiği yerden sonrasını her seferinde yeniden bulman gerekecek. Akıntı da her gün sertleşecek.'],
   ['niran','Meteoroloji yağmurun sürmesini bekliyor. Yedi dalışlık vaktimiz var; sonra su odaya ulaşır.']];
 
-function thCall(){if(own.ccr&&!S.seen.th_call)sc('th_call','town',TH_CALL)}
+function thCall(){if((own.ccr||own.cmccr)&&!S.seen.th_call)sc('th_call','town',TH_CALL)}
 const _sasT=storyAfterShow;storyAfterShow=s=>{if(s==='hub')thCall();_sasT(s)};
 const _arrT=storyArrive;storyArrive=k=>{if(k==='th')sc('arr_th','th',TH_ARR);_arrT(k)};
 

@@ -52,7 +52,7 @@ function renderLevels(){const L0=$('caveList');L0.innerHTML='';$('levelsTitle').
 
 // --- Dalış merkezi ---
 const SHOPCAT=[['Elbiseler',['w3s','w5','semi','dry','hood']],['Paletler',['f0','f1']],['Bilgisayarlar',['c1','c2','c3']],['Işıklar',['l0','l1','l2']],
-  ['Aksesuarlar',['cam','compass','bag1','bag2','dpv']],['Tüpler',['twin','side','stage','ccr']],['Makaralar (kılavuz hat)',['reel200','reel500','reel1k']]];
+  ['Aksesuarlar',['cam','compass','bag1','bag2','dpv']],['Tüpler',['single','s15','twin','side','stage','ccr','cmccr']],['Makaralar (kılavuz hat)',['reel200','reel500','reel1k']]];
 const usable=k=>!need(k,0)||!!cert[need(k,0)];
 // Sayfalar: başlık, alt başlık, ikon, içerik. Dalış hazırlığında gaz seçimi ve "Dalışa başla" görünür.
 const PAGES={center:['Dalış merkezi','Kurslar ve sertifikalar','p_center',renderCourses],shop:['Mağaza','Ekipman','p_shop',renderShop],
@@ -78,7 +78,7 @@ function renderShop(v){v.className='v-shop';
   for(const [title,ks] of SHOPCAT){v.append(el('h3','shelf-title',title));const row=el('div','shelf');
     for(const k of ks){const c=CAT[k],n=own[k]||0,nd=need(k,n),card=el('div','item');
       card.append(gearCanvas(k,64),el('b','',c.n+(c.max&&n?' ('+n+'/'+c.max+')':'')),el('div','small',c.d));
-      if(need(k,0))card.append(el('span','badge','Sertifika: '+TR[need(k,0)].n+(k==='stage'?' (2. adet: Tech 3)':'')));
+      if(need(k,0))card.append(el('span','badge','Sertifika: '+(c.needs?c.needs.map(t=>TR[t].n).join(' + '):TR[need(k,0)].n+(k==='stage'?' (2. adet: Tech 3)':''))));
       const b=el('button','tag');
       if(c.m){card.append(el('span','badge stock','Stokta: '+lineTxt()));
         if(!cert.survey){b.textContent='Önce Cave Survey kursu';b.disabled=true}

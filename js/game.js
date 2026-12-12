@@ -117,10 +117,10 @@ function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))r
     if(k==='trial')m=done?(S.seen.trial=1,'Deneme dalışı tamam! Tuşları öğrendin; şimdi Mavi Kuyu’ya gerçek bir dalış yapabilirsin.')
       :(dead?why:'Hedefe ulaşmadan çıktın.')+' Deneme dalışını dalış merkezinden tekrar yapabilirsin.';
     else if(done){cert[k]=1;S.tab='courses';if(k==='survey')S.line+=200; // kurs makarası
-      m='Sertifika kazandın: '+TR[k].n+'. Kartın dalış merkezinde açıldı. '+({side:'Sidemount takımını artık Mağaza’dan alabilirsin.',
+      m='Sertifika kazandın: '+TR[k].n+'. Kartın dalış merkezinde açıldı. '+({
         nitrox:'Dalış merkezinde artık Nitrox 32 dolumu seçebilirsin.',
         tech1:'Çiftli tüpü Mağaza’dan alabilir, Trimix 18/45 dolumu seçebilirsin.',tech2:'İlk stage tüpünü alabilir, Trimix 12/65 dolumu seçebilirsin.',tech3:'İkinci stage tüpünü alabilir, Trimix 10/90 dolumu seçebilirsin: 100 metrenin altı.',
-        dpv:'DPV’yi artık Mağaza’dan alabilirsin.',ccr:'CCR’yi artık Mağaza’dan alabilirsin.',
+        dpv:'DPV’yi artık Mağaza’dan alabilirsin.',ccr:'CCR’yi artık Mağaza’dan alabilirsin.'+(cert.side?' Sidemount kartın da var: CM-CCR de açıldı.':''),side:'Sidemount takımını artık Mağaza’dan alabilirsin.'+(cert.ccr?' CCR kartın da var: CM-CCR de açıldı.':''),
         survey:'Pusula takılıyken ve makara elindeyken hat döşer, mağarayı ölçersin; ölçtüğün tüneller katkı puanı kazandırır. Kurs makarası: 200 m hat; yenisi Mağaza’da.'})[k]}
     else m=(dead?why:'Hedefe ulaşmadan çıktın.')+' Kursu dalış merkezinden ücretsiz tekrar deneyebilirsin.';
     S.train=S.TL=null;S.timed=false;use(CAVES[S.cave].cave)}
@@ -145,9 +145,10 @@ function logDive(dead,why,x){const d=S.dive;
     min:S.time*KT/60,dist:d.dist,gear:d.gear,notes:(d.notes||[]).map(n=>n.t),gas:S.tanks.reduce((s,t)=>s+t.cap-t.gas,0),dead,res:dead?why.replace(/\.$/,''):d.course?(d.ok?(d.course==='trial'?'Tamamlandı':'Sertifika'):'Hedef tamamlanmadı'):'Yüzeye çıktı'})}
 // Dalış başında tüpler: ana tüp (ya da CCR), sidemount'ta iki bağımsız yan tüp; takılı her stage ayrı tüp. Her biri 220 bar
 function begin(){place(E[0],0);p.v=0;p.hx=1;p.hy=0;const a=A();
-  const back=a.tank==='side'?[{n:'Sağ tüp',cap:TANK},{n:'Sol tüp',cap:TANK}]:[{n:a.tank==='ccr'?'CCR':'Ana tüp',cap:TANK*CAT[a.tank].cap}];
+  const sm=[{n:'Sağ tüp',cap:TANK},{n:'Sol tüp',cap:TANK}];
+  const back=a.tank==='side'?sm:[{n:isCCR(a)?'CCR':'Ana tüp',cap:TANK*CAT[a.tank].cap},...(a.tank==='cmccr'?sm:[])]; // CM-CCR: döngü + iki bailout
   S.tanks=[...back,...STS.filter(s=>a[s]).map((s,i)=>({n:'Stage '+(i+1),cap:TANK*.5}))];
-  for(const t of S.tanks)t.gas=t.cap;S.cur=0;S.out=S.ox=null;S.hc=S.rate=null;S.dive={maxD:0,dsum:0,found:{},dist:0,s:0,mix:(a.tank==='ccr'?'CCR · ':'')+mixOf().n,notes:[],fl:{},minBar:220,gear:gearList()};
+  for(const t of S.tanks)t.gas=t.cap;S.cur=0;S.out=S.ox=null;S.hc=S.rate=null;S.dive={maxD:0,dsum:0,found:{},dist:0,s:0,mix:(isCCR(a)?CAT[a.tank].n+' · ':'')+mixOf().n,notes:[],fl:{},minBar:220,gear:gearList()};
   S.hand=S.train?(S.train==='dpv'?'dpv':S.train==='survey'?'reel':null):handSlots()[0];S.pe=null;S.silt=[];S.sk=0;S.lt=null;handHUD();seeReset();
   for(const it of items)it.dv=false;S.time=0;S.load=0;S.full=null;S.heat=100;S.inCold=false;S.paused=false;show('dive');hudTanks();
   S.pause=false;S.hold=0;S.near=null;$('goal').textContent=S.train?'Kurs: '+crs(S.train).goal:'';animStart('in');cutStart('in');storyBegin()}
@@ -207,6 +208,6 @@ function gearList(){const a=A(),g=[CAT[a.tank].n],ns=nStage(a);if(ns)g.push(ns>1
 // Her karede: sırt gazı rezervin (1/3, 73 bar) altına inerse, narkoz, güçlü akıntıyla uzun süre boğuşma
 function diveNotes(dt){if(S.train)return;const d=S.dive;
   for(const t of S.tanks){if(t.n.startsWith('Stage'))continue;const b=t.gas/t.cap*220;if(b<73&&b<d.minBar-1){d.minBar=b;
-    note('res',(({single:'Tek tüple',twin:'Çiftli tüple',ccr:'CCR’de'})[A().tank]||t.n+'te')+' rezervin altına düştüm (en düşük '+Math.max(0,Math.round(b))+' bar)')}}
+    note('res',(({single:'Tek tüple',s15:'Tek tüple',twin:'Çiftli tüple',ccr:'CCR’de',cmccr:'CM-CCR’de'})[A().tank]||t.n+'te')+' rezervin altına düştüm (en düşük '+Math.max(0,Math.round(b))+' bar)')}}
   if(narc()>.35)note('narc',Math.round(depth())+' m’de narkoz hissettim ('+d.mix+')');
   if(p.e.flow>=1&&S.mv){d.fl[p.e.i]=(d.fl[p.e.i]||0)+dt;if(d.fl[p.e.i]>20)note('cur'+p.e.i,p.e.a+'–'+p.e.b+' kolunda güçlü akıntı: ilerlemek zorlaştı')}}

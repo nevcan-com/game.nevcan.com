@@ -10,17 +10,29 @@ function gearIcon(c,k,w,h){
   const valve=(x,y)=>{sh('#5b6478',()=>c.rect(x-3,y-5,6,6));sh('#5b6478',()=>c.rect(x-6,y-8,12,4))};
   // dikey tüp: üstte vana
   const tank=(x,ww,col)=>{pill(x-ww/2,-20,ww,44,col);shine(x-ww/2+3,-14,3,26);valve(x,-21)};
+  // düz dipli tüp (11 L tek, stage, sidemount): üstü yuvarlak, dibi düz
+  const flat=(x,y,ww,hh,col)=>sh(col,()=>c.roundRect(x,y,ww,hh,[ww/2,ww/2,2,2]));
   switch(k){
-    case 'single':tank(0,18,STEEL);break;
+    case 'single':flat(-9,-20,18,44,STEEL);shine(-6,-14,3,26);valve(0,-21);break;
+    case 's15':pill(-11,-24,22,48,STEEL);shine(-8,-18,3,30);valve(0,-25);break;
     case 'twin':tank(-9,16,STEEL);tank(9,16,STEEL);sh('#5b6478',()=>c.rect(-11,-29,22,4));break;
     case 'side':// iki yan tüp, yatay asılı
-      for(const y of [-14,4]){pill(-26,y,48,12,STEEL);shine(-20,y+2,24,3);sh('#5b6478',()=>c.rect(22,y+3,6,6))}
+      for(const y of [-14,4]){sh(STEEL,()=>c.roundRect(-26,y,48,12,[2,6,6,2]));shine(-20,y+2,24,3);sh('#5b6478',()=>c.rect(22,y+3,6,6))}
       c.strokeStyle=GINK;c.lineWidth=2;c.beginPath();c.moveTo(-14,-2);c.lineTo(-14,4);c.moveTo(10,-2);c.lineTo(10,4);c.stroke();break;
-    case 'ccr':pill(-24,-2,12,26,STEEL);pill(12,-2,12,26,STEEL);
-      sh('#ffd23f',()=>c.roundRect(-14,-20,28,40,5));sh('#1a1430',()=>c.roundRect(-8,-12,16,8,2));
-      c.fillStyle='#7df0ff';c.fillRect(-6,-10,4,4);c.fillRect(1,-10,4,4);
-      c.strokeStyle=GINK;c.lineWidth=5;c.beginPath();c.moveTo(-10,-20);c.quadraticCurveTo(0,-34,10,-20);c.stroke();
-      c.strokeStyle='#ff6b3d';c.lineWidth=2.5;c.stroke();break;
+    case 'cmccr':// göğse takılan CCR (Symbios'u andırır): kompakt gövde, omuzlarda iki karşı akciğer, ağızlığa iki hortumlu döngü, altında küçük O2 tüpü
+      for(const s of [-1,1])sh('#4a5260',()=>c.ellipse(s*13,-16,10,6,s*.35,0,7));
+      sh('#f4f6fa',()=>c.roundRect(-14,17,28,8,[4,1.5,1.5,4]));c.fillStyle='#e8eef4';c.fillRect(-12,19,3,4);sh('#5b6478',()=>c.rect(14,19,4,4),2); // O2 tüpü (yatay, beyaz)
+      sh('#2b2f36',()=>c.roundRect(-15,-12,30,28,8));c.fillStyle='rgba(255,255,255,.14)';c.fillRect(-11,-8,22,3);
+      c.fillStyle='#1d2027';c.fillRect(-15,4,30,2);c.fillStyle='#7df0ff';c.fillRect(7,-5,3,3);
+      for(const s of [-1,1]){c.strokeStyle=GINK;c.lineWidth=6;c.beginPath();c.moveTo(s*21,-14);c.bezierCurveTo(s*27,-24,s*16,-30,s*6,-29);c.stroke();c.strokeStyle='#3a404c';c.lineWidth=3;c.stroke()}
+      sh('#23272e',()=>c.roundRect(-6,-32,12,6,2),2);c.fillStyle='#ffd23f';c.fillRect(-1,-31,2,4);break;
+    case 'ccr':// sırta takılan eCCR: ortada scrubber kanisteri ve üstte kafa, yanlarda vanası aşağıda O2 (beyaz omuz) ve diluent tüpleri
+      for(const s of [-1,1]){const x0=s*18-6;sh(STEEL,()=>c.roundRect(x0,-14,12,32,[2,2,6,6]));c.fillStyle=s<0?'#f4f6fa':'#4a5260';c.fillRect(x0+1.5,10,9,5);
+        sh('#5b6478',()=>c.rect(s*18-3,18,6,4),2);sh('#5b6478',()=>c.rect(s*18-5,22,10,3),2)}
+      sh('#3a404c',()=>c.roundRect(-11,-12,22,36,4));c.fillStyle='rgba(255,255,255,.18)';c.fillRect(-8,-8,3,28);
+      c.fillStyle='#262a32';c.fillRect(-11,2,22,3);c.fillRect(-11,14,22,3);
+      sh('#23272e',()=>c.roundRect(-13,-21,26,11,4));c.fillStyle='#7df0ff';c.fillRect(-8,-18,3,3);c.fillStyle='#6fdc8c';c.fillRect(-3,-18,3,3);
+      break;
     // --- Kasaba yerleri ---
     case 'p_center':// dalış merkezi: bayraklı küçük bina
       sh('#2f6fb0',()=>c.rect(-22,-4,44,28));sh('#ffd23f',()=>{c.moveTo(-26,-4);c.lineTo(0,-20);c.lineTo(26,-4);c.closePath()});
@@ -57,7 +69,7 @@ function gearIcon(c,k,w,h){
       c.strokeStyle='#5b6478';c.lineWidth=1.5;for(let i=0;i<4;i++){c.beginPath();c.moveTo(-20,-6+i*6);c.lineTo(-5,-3+i*6);c.moveTo(5,-3+i*6);c.lineTo(20,-6+i*6);c.stroke()}break;
     case 'nx':// nitrox tüpü: yeşil-sarı EAN bandı
       tank(0,18,'#ffd23f');sh('#3fbf6a',()=>c.rect(-9,-6,18,10),2);c.fillStyle='#fff';c.font='bold 7px Nunito,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('EAN',0,-1);break;
-    case 'stage':pill(-10,-22,20,46,STAGEG);shine(-6,-16,3,28);valve(0,-23);
+    case 'stage':flat(-10,-22,20,46,STAGEG);shine(-6,-16,3,28);valve(0,-23);
       sh('#fff',()=>c.rect(-10,-2,20,8),2);c.fillStyle=GINK;c.font='bold 7px Nunito,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('MOD',0,2);
       sh('#5b6478',()=>c.roundRect(10,-14,5,10,2),2);break;
     case 'c1':sh('#3a4256',()=>c.roundRect(-6,-28,12,56,4));sh('#3a4256',()=>c.arc(0,0,15,0,7));sh('#0d1f12',()=>c.arc(0,0,10,0,7),2);

@@ -73,6 +73,37 @@ function portrait(x,k,t,talk,blink){const o=LOOK[k],cx=150,hy=150;x.clearRect(0,
     x.beginPath();x.moveTo(cx-8,ey-2);x.lineTo(cx+8,ey-2);x.stroke()}
   x.restore()}
 
+// Kasaba binaları: oyuncunun birazdan gezeceği yerler (Müze, Üniversite, Dalış merkezi, Mağaza, Havalimanı), tabelalarıyla
+function townBuildings(x,w,h,R){const g=h*.6,fs=Math.max(10,Math.round(Math.min(w*.014,h*.024)));
+  const tri=(c,a,b,ww,hh)=>{x.fillStyle=c;x.beginPath();x.moveTo(a,b);x.lineTo(a+ww/2,b-hh);x.lineTo(a+ww,b);x.fill()};
+  const win=(a,b,ww,hh,c)=>{R(c||'#2b3f58',a,b,ww,hh,2);R('rgba(255,255,255,.18)',a+2,b+2,ww*.35,hh-4)};
+  const sign=(t,cx,b,bg,fg)=>{x.font='800 '+fs+'px Nunito,system-ui';const tw=x.measureText(t).width+fs;R(bg,cx-tw/2,b,tw,fs*1.6,4);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(t,cx,b+fs*.85);x.textAlign='left'};
+  // Müze: sütunlu, alınlıklı
+  {const a=w*.03,ww=w*.18,b=g-h*.2;R('#e9e0cc',a,b,ww,h*.2);tri('#d8cdb4',a-8,b,ww+16,h*.07);R('#cfc3a8',a-8,b-4,ww+16,8);
+    for(let i=0;i<5;i++)R('#f6f0e2',a+ww*(.07+i*.2),b+h*.04,ww*.08,h*.15);R('#8a7a5a',a-6,g-8,ww+12,8);R('#5a4632',a+ww*.44,g-h*.09,ww*.12,h*.09-8);
+    sign('MÜZE',a+ww/2,b+h*.008,'#5a4632','#f6e7c4')}
+  // Üniversite: beyaz, mavi kubbeli (Kasaba ekranındaki simgeyle aynı)
+  {const a=w*.23,ww=w*.18,b=g-h*.17;R('#eef2f6',a,b,ww,h*.17);R('#c8d2dc',a,b,ww,8);R('#eef2f6',a+ww*.36,b-h*.05,ww*.28,h*.05);
+    x.fillStyle='#2f6fb0';x.beginPath();x.arc(a+ww*.5,b-h*.05,ww*.14,Math.PI,0);x.fill();R('#d8322a',a+ww*.5-1,b-h*.05-ww*.14-h*.03,3,h*.03);
+    for(let r=0;r<2;r++)for(let i=0;i<4;i++)win(a+ww*(.08+i*.235),b+h*(.06+r*.055),ww*.13,h*.04,['#7fd4ee','#ffd23f'][(r+i)%2]);
+    sign('ÜNİVERSİTE',a+ww/2,b+h*.012,'#2c3e50','#e8f0f8')}
+  // Dalış merkezi: geniş, mavi, iskelede tüpler, dalgıç bayrağı
+  {const a=w*.44,ww=w*.21,b=g-h*.19;R('#e8f2f6',a,b,ww,h*.19);R('#2f8fb8',a-6,b-h*.035,ww+12,h*.04,4);
+    win(a+ww*.08,b+h*.07,ww*.3,h*.08,'#7fd4ee');win(a+ww*.62,b+h*.07,ww*.3,h*.08,'#7fd4ee');R('#1f6f94',a+ww*.42,b+h*.08,ww*.16,h*.11);
+    for(let i=0;i<4;i++){const tx=a+ww*(.1+i*.07);R(i%2?'#e0c040':'#c8ccd2',tx,g-h*.06,ww*.06,h*.06,5);R('#333',tx+ww*.02,g-h*.068,ww*.02,6)}
+    R('#8a6a4a',a+ww+8,b-h*.12,5,h*.31);R('#d8322a',a+ww+13,b-h*.12,w*.04,h*.045);x.strokeStyle='#fff';x.lineWidth=Math.max(4,h*.008);x.beginPath();x.moveTo(a+ww+14,b-h*.118);x.lineTo(a+ww+13+w*.04,b-h*.077);x.stroke();
+    sign('DALIŞ MERKEZİ',a+ww/2,b-h*.03,'#0f4d6a','#fff')}
+  // Mağaza: tenteli vitrin, palet tabelası
+  {const a=w*.69,ww=w*.15,b=g-h*.15;R('#efe2c4',a,b,ww,h*.15);
+    for(let i=0;i<6;i++)R(i%2?'#fff':'#e0702a',a-6+i*(ww+12)/6,b+h*.04,(ww+12)/6,h*.03);
+    win(a+ww*.08,b+h*.08,ww*.5,h*.06,'#9fc8de');R('#6a4a32',a+ww*.68,b+h*.08,ww*.22,h*.07);
+    x.save();x.translate(a+ww*.33,b+h*.11);x.fillStyle='#ffd23f';x.beginPath();x.moveTo(-ww*.12,-h*.012);x.lineTo(ww*.12,-h*.02);x.lineTo(ww*.12,h*.02);x.lineTo(-ww*.12,h*.012);x.fill();x.restore();
+    sign('MAĞAZA',a+ww/2,b+h*.006,'#e0702a','#fff')}
+  // Havalimanı: kontrol kulesi ve kalkan uçak
+  {const a=w*.9,b=g-h*.24;R('#c8d0da',a,b+h*.05,w*.025,h*.19);R('#8fb8d8',a-w*.012,b,w*.05,h*.05,4);R('#556',a-w*.016,b-6,w*.058,8,3);
+    x.save();x.translate(w*.83,h*.16);x.rotate(-.2);x.fillStyle='#f4f6fa';x.beginPath();x.ellipse(0,0,w*.035,h*.008,0,0,7);x.fill();x.beginPath();x.moveTo(-w*.004,0);x.lineTo(w*.008,h*.025);x.lineTo(w*.014,h*.025);x.lineTo(w*.01,0);x.fill();x.restore();
+    sign('HAVALİMANI',a+w*.0125,b+h*.11,'#ffd23f','#1a2238')}}
+
 // Arka planlar: yer başına basit bir illüstrasyon
 function sceneBg(x,w,h,kind){
   const grad=(y0,y1,...c)=>{const gg=x.createLinearGradient(0,y0,0,y1);c.forEach((col,i)=>gg.addColorStop(i/(c.length-1),col));return gg};
@@ -88,8 +119,7 @@ function sceneBg(x,w,h,kind){
     if(night){x.fillStyle='#000';x.beginPath();x.ellipse(w*.5,h*.72,w*.2,h*.1,0,0,7);x.fill();
       for(let i=0;i<6;i++){x.fillStyle='rgba(200,220,255,.05)';x.beginPath();x.ellipse(w*(.3+i*.08),h*(.66+.02*Math.sin(i)),w*.12,h*.03,0,0,7);x.fill()}}
     else{x.fillStyle=grad(h*.62,h,'#1f7a9a','#0a3a5a');x.beginPath();x.ellipse(w*.5,h*.8,w*.55,h*.2,0,0,7);x.fill();
-      for(let i=0;i<5;i++){const a=w*(.08+i*.11),b=h*.5;R(['#e9d8b8','#f0c9a0','#d8e4ec','#efe2c4','#e8c8b0'][i],a,b,w*.08,h*.1);x.fillStyle='#a8452e';x.beginPath();x.moveTo(a-6,b);x.lineTo(a+w*.04,b-h*.06);x.lineTo(a+w*.08+6,b);x.fill();R('#40546a',a+w*.03,b+h*.05,w*.02,h*.05)}
-      R('#7a5a3a',w*.6,h*.72,w*.3,14);flag(w*.86,h*.45)}}
+      townBuildings(x,w,h,R);R('#7a5a3a',w*.6,h*.72,w*.3,14)}}
   else if(kind==='shop'){x.fillStyle=grad(0,h,'#2a3550','#1a2238');x.fillRect(0,0,w,h);
     R('#c9a77a',w*.08,h*.08,w*.84,h*.56,12);x.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<w*.84;i+=22)for(let j=0;j<h*.56;j+=22){x.beginPath();x.arc(w*.08+i+11,h*.08+j+11,2.5,0,7);x.fill()}
     const ks=['twin','bag1','compass','cam','l1','f1','c2','w5','dpv','hood','stage','l2'],s=Math.min(90,w*.84/7);

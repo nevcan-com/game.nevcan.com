@@ -32,21 +32,30 @@ function cutDiver(x,st,t){const a=A(),cx=150,hy=150,P=(c,f)=>{x.fillStyle=c;x.be
   const suit=SUITC[a.suit]||'#3a7bd5',acc=SUITA[a.suit],glove=a.suit==='dry'?'#1d2530':ME.skin,steel='#b8c4d0';
   x.save();x.translate(cx,hy+60);x.rotate(st.tilt||0);x.translate(-cx,-hy-60);
   // sırttaki tüpler (omuzların arkasında görünür)
-  if(a.tank==='single'){P(steel,()=>x.roundRect(cx+30,hy+40,46,200,22));P('#2a2f3a',()=>x.roundRect(cx+44,hy+22,18,24,4))}
+  if(a.tank==='single'||a.tank==='s15'){P(steel,()=>x.roundRect(cx+30,hy+40,46,200,a.tank==='single'?[22,22,4,4]:22));P('#2a2f3a',()=>x.roundRect(cx+44,hy+22,18,24,4))}
   if(a.tank==='twin')for(const s of [-1,1]){P(steel,()=>x.roundRect(cx+s*52-23,hy+40,46,200,22));P('#2a2f3a',()=>x.roundRect(cx+s*52-9,hy+22,18,24,4))}
-  if(a.tank==='ccr'){P('#ffd23f',()=>x.roundRect(cx-70,hy+50,140,190,20));P('#2a2f3a',()=>x.roundRect(cx-60,hy+30,24,26,6))}
+  if(a.tank==='ccr'){for(const s of [-1,1]){P(steel,()=>x.roundRect(cx+s*78-20,hy+46,40,190,[5,5,18,18]));P(s<0?'#f4f6fa':'#4a5260',()=>x.rect(cx+s*78-20,hy+46,40,10))} // vanası aşağıda O2 (beyaz) ve diluent
+    P('#3a404c',()=>x.roundRect(cx-44,hy+30,88,210,12));P('#23272e',()=>x.roundRect(cx-52,hy+14,104,44,12));P('#7df0ff',()=>x.arc(cx-36,hy+36,4,0,7))} // kanister ve kafa
   // gövde (elbise)
   P(suit,()=>{x.moveTo(36,360);x.bezierCurveTo(36,262,80,236,cx,234);x.bezierCurveTo(220,236,264,262,264,360)});
   if(acc){x.strokeStyle=acc;x.lineWidth=10;x.beginPath();x.moveTo(70,272);x.quadraticCurveTo(cx,250,230,272);x.stroke()}
   if(a.suit==='dry'){P('#1d2530',()=>x.roundRect(cx-22,236,44,24,10));x.strokeStyle='#c8ccd2';x.lineWidth=4;x.beginPath();x.moveTo(60,300);x.lineTo(240,300);x.stroke()} // boyun contası, fermuar
-  if(a.tank==='side')for(const s of [-1,1])P(steel,()=>x.roundRect(cx+s*118-20,270,40,120,18)); // kolların altında yan tüpler
-  if(a.tank==='ccr')for(const s of [-1,1])P('#2a2f3a',()=>x.roundRect(cx+s*60-24,250,48,70,16)); // karşı akciğerler
+  if(isSM(a))for(const s of [-1,1])P(steel,()=>x.roundRect(cx+s*118-20,270,40,120,[18,18,4,4])); // kolların altında yan tüpler
   // kanat (BCD) kemerleri ve D-halkaları
   x.strokeStyle='#14181f';x.lineWidth=12;for(const s of [-1,1]){x.beginPath();x.moveTo(cx+s*36,238);x.lineTo(cx+s*44,360);x.stroke()}
   x.strokeStyle='#d8dde4';x.lineWidth=4;for(const s of [-1,1]){x.beginPath();x.arc(cx+s*42,300,8,0,7);x.stroke()}
   // regülatör hortumu (sağ omuzdan)
   const rg=st.reg,rx=cx+(1-rg)*30,ry=hy+36+(1-rg)*120;
-  x.strokeStyle='#14181f';x.lineWidth=9;x.beginPath();x.moveTo(cx+70,246);x.quadraticCurveTo(cx+80,hy+60,rx+12,ry);x.stroke();
+  if(a.tank==='ccr')for(const s of [-1,1]){const hose=()=>{x.beginPath();x.moveTo(cx+s*70,246);x.quadraticCurveTo(cx+s*86,hy+60,rx+s*12,ry)}; // CCR: iki boğumlu solunum hortumu omuzlardan ağızlığa
+    x.lineCap='butt';x.strokeStyle='#14181f';x.lineWidth=18;hose();x.stroke();x.strokeStyle='#3a404c';x.lineWidth=13;hose();x.stroke();
+    x.strokeStyle='#1d2128';x.setLineDash([3,4]);hose();x.stroke();x.setLineDash([])}
+  else if(a.tank==='cmccr'){for(const s of [-1,1])P('#4a5260',()=>x.ellipse(cx+s*62,252,34,20,s*.25,0,7)); // omuzlarda iki karşı akciğer
+    P('#2b2f36',()=>x.roundRect(cx-46,270,92,62,16));P('rgba(255,255,255,.12)',()=>x.rect(cx-34,282,68,6));P('#1d2027',()=>x.rect(cx-46,310,92,4));P('#7df0ff',()=>x.arc(cx+30,298,4,0,7)); // göğüsteki gövde
+    P('#14181f',()=>x.roundRect(cx-38,330,76,22,[11,3,3,11]));P('#f4f6fa',()=>x.roundRect(cx-35,333,70,16,[8,2,2,8]));P('#5b6478',()=>x.rect(cx+35,336,8,10)); // altında küçük O2 tüpü
+    for(const s of [-1,1]){const hose=()=>{x.beginPath();x.moveTo(cx+s*84,252);x.bezierCurveTo(cx+s*100,hy+70,cx+s*40,ry+10,rx+s*12,ry)}; // döngü: iki karşı akciğerden ağızlığa
+      x.lineCap='butt';x.strokeStyle='#14181f';x.lineWidth=18;hose();x.stroke();x.strokeStyle='#3a404c';x.lineWidth=13;hose();x.stroke();
+      x.strokeStyle='#1d2128';x.setLineDash([3,4]);hose();x.stroke();x.setLineDash([])}}
+  else{x.strokeStyle='#14181f';x.lineWidth=9;x.beginPath();x.moveTo(cx+70,246);x.quadraticCurveTo(cx+80,hy+60,rx+12,ry);x.stroke()}
   // boyun ve baş (başlık varsa neopren)
   if(a.hood){P('#1d2530',()=>x.ellipse(cx,hy+6,64,78,0,0,7));P('#1d2530',()=>x.rect(cx-30,hy+40,60,60))}
   else{P(ME.skin,()=>x.rect(cx-20,hy+40,40,52));P(ME.skin,()=>x.ellipse(cx-52,hy+6,11,16,0,0,7));P(ME.skin,()=>x.ellipse(cx+52,hy+6,11,16,0,0,7))}

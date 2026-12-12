@@ -31,7 +31,7 @@ const MAIN=mk({A:[0,0,3],B:[60,-8,10],C:[120,15,18],D:[180,0,22],E:[248,-22,30],
 for(const e of MAIN.E)if(['BC','OP'].includes(e.a+e.b))e.silt=.7;
 // Kurs şamandıralarının uzaklığı (C'den sonra, dipteki düz tünelde), stage sürtünmesi dahil ayarlı:
 // Tech 1 (60 m, 18/45): stage'e geçmeden yetmez. Tech 2 (90 m, 12/65): bir stage yetmez, ikisi yeter.
-const TECH1_T=75,TECH2_T=55,TECH3_T=48;
+const TECH1_T=125,TECH2_T=87,TECH3_T=75; // 2026-12-12: çiftli tüp 2×15 L ile yeniden ayarlandı
 // Tech 3 (110 m, 10/90, çiftli tüp + 2 stage): bir stage yetmez, ikisi yeter.
 const buoy=(e,t)=>[{e,t,goal:1,ty:'buoy',n:'Şamandıra'}];
 // Kurslar: ayrı satılır (c: fiyat $), geçilince sertifika verir. pre: önce gereken sertifika. icon: kurs kartındaki ekipman ikonu.
@@ -46,7 +46,7 @@ const TR={
     cave:()=>mk({A:[0,0,3],B:[30,0,20],C:[60,4,30],D:[95,0,40]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,3))},
   tech1:{n:'Tech 1',c:1000,xp:50,cty:'tr',icon:'stage',d:'Çiftli tüple derin dalış, Trimix 18/45. Çiftli tüp almayı ve Trimix 18/45 (60 m) dolumunu açar.',
     goal:'Çiftli tüp ve Trimix 18/45 ile 60 metredeki şamandıraya ulaş ve dön. Tek tüp yetmez.',load:{tank:'twin',st1:null,st2:null,fins:'f0',mix:'tx1845',comp:'c2'},
-    cave:()=>mk({A:[0,0,3],B:[30,0,35],C:[70,6,60],D:[180,0,60]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,TECH1_T))},
+    cave:()=>mk({A:[0,0,3],B:[30,0,35],C:[70,6,60],D:[235,0,60]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,TECH1_T))},
   tech2:{n:'Tech 2',c:2000,pre:'tech1',xp:200,cty:'tr fr',icon:'stage',d:'Çiftli tüp ve bir stage, Trimix 12/65. Stage tüp almayı (1 adet), G ile gaz değişimini ve Trimix 12/65 (90 m) dolumunu açar.',
     goal:'Çiftli tüp yetmez: Trimix 12/65 ile 90 metredeki şamandıraya ulaş, G ile stage’e geç ve dön.',load:{tank:'twin',st1:'stage',st2:null,fins:'f0',mix:'tx1265',comp:'c2'},
     cave:()=>mk({A:[0,0,3],B:[30,0,40],C:[80,8,90],D:[235,0,90]},[['A','B',2.6],['B','C',2.6],['C','D',2.6]],buoy(2,TECH2_T))},

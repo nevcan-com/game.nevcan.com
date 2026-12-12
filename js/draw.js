@@ -115,6 +115,8 @@ function label(s,x,y,c){g.font=FONT;const w=g.measureText(s).width+16;
   g.fillStyle='#eaf6ff';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y+1)}
 function shape(fill,f){g.beginPath();f();g.fillStyle=fill;g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke()}
 function cap2(x,y,w,h,c){shape(c,()=>g.roundRect(x,y,w,h,Math.min(w,h)/2))}
+// düz dipli tüp (11 L tek, stage, sidemount): vana +x ucunda yuvarlak, dip (-x) düz
+function cap2f(x,y,w,h,c){const r=Math.min(w,h)/2;shape(c,()=>g.roundRect(x,y,w,h,[1.5,r,r,1.5]))}
 function icon(it,x,y){if(it.resc||it.fn)return;const t=it.ty;if(it.photo){if(it.got)g.globalAlpha=.5}else y+=Math.sin(TM*2+x*.05)*2;
   if(t==='species'){g.strokeStyle='rgba(180,240,255,'+(.4+.3*Math.sin(TM*3+x))+')';g.lineWidth=2;g.beginPath();g.arc(x,y,14,0,7);g.stroke();
     shape('#eef6ff',()=>{g.moveTo(x-5,y);g.lineTo(x-12,y-5);g.lineTo(x-12,y+5);g.closePath()});shape('#eef6ff',()=>g.ellipse(x+1,y,8,4,0,0,7))}
@@ -166,14 +168,18 @@ function diver(top){const a=A(),moving=S.mv&&!dpvOn(),ph=TM*(moving?5.5:1.2),kic
     // bacaklar: kurbağa vuruşu (paletler açılıp kapanır)
     for(const sg of [-1,1]){const kx=-34+kick*2,ky=sg*(9+kick*5),ax=-44+kick*3,ay=sg*(7+kick*9);
       limb(-18,sg*5,kx,ky,9,suit);limb(kx,ky,ax,ay,7,legC);fin(ax,ay,sg*(.1+kick*.45),finS,finC)}
-    if(a.tank==='side')for(const sg of [-1,1])cap2(-18,sg*14-4,34,8,'#b8c4d0');
-    for(let i=0;i<nst;i++)cap2(-6,[-23,17,-30][i]-3,26,7,'#6fdc8c');
+    if(isSM(a))for(const sg of [-1,1])cap2f(-18,sg*14-4,34,8,'#b8c4d0');
+    for(let i=0;i<nst;i++)cap2f(-6,[-23,17,-30][i]-3,26,7,'#6fdc8c');
     shape(suit,()=>g.ellipse(-4,0,22,13,0,0,7)); // gövde
     g.fillStyle='#2a2f3a';g.beginPath();g.ellipse(-6,0,16,11,0,0,7);g.fill(); // kanat (BCD)
-    if(a.tank==='single')cap2(-20,-4.5,30,9,'#b8c4d0');
+    if(a.tank==='single')cap2f(-20,-4.5,30,9,'#b8c4d0');
+    if(a.tank==='s15')cap2(-22,-5.5,34,11,'#b8c4d0');
     if(a.tank==='twin'){cap2(-20,-9,30,8,'#b8c4d0');cap2(-20,1,30,8,'#b8c4d0');g.fillStyle=INK;g.fillRect(8,-3,4,6)}
-    if(a.tank==='ccr'){shape('#ffd23f',()=>g.roundRect(-18,-8,24,16,4));shape('#2a2f3a',()=>g.arc(4,0,3.5,0,7))}
+    if(a.tank==='ccr'){for(const sg of [-1,1])shape('#b8c4d0',()=>g.roundRect(-18,sg*8-2.5,20,5,[2.5,1,1,2.5])); // O2 ve diluent, vanalar ayak tarafında
+      shape('#3a404c',()=>g.roundRect(-20,-5,24,10,3));shape('#23272e',()=>g.roundRect(2,-6,7,12,2)); // kanister ve kafa
+      g.strokeStyle='#23272e';g.lineWidth=3;for(const sg of [-1,1]){g.beginPath();g.moveTo(8,sg*4);g.quadraticCurveTo(14,sg*9,26,sg*1.5);g.stroke()}}
     if(a.light==='l2')cap2(-24,8,14,7,'#2a2f3a'); // kanister
+    if(a.tank==='cmccr'){g.strokeStyle='#23272e';g.lineWidth=3;g.beginPath();g.moveTo(10,4);g.quadraticCurveTo(18,7,26,1);g.stroke()} // göğüsten ağızlığa hortum
     if(acc){g.fillStyle=acc;g.fillRect(11,-10,3,20)} // elbisenin omuz şeridi
     // kollar: sol el fener, sağ el eşya (DPV'de iki el kola)
     const lh=dpv?[38,-4]:[40,-8],rh=dpv?[38,4]:[34,9];
@@ -188,16 +194,21 @@ function diver(top){const a=A(),moving=S.mv&&!dpvOn(),ph=TM*(moving?5.5:1.2),kic
     const kx=-34,ky=8-kick*2,ax=-42+kick*2,ay=-4-kick*4,fa=.15+kick*.55;
     // uzak bacak (koyu), tüpler, gövde, yakın bacak
     g.globalAlpha=.75;limb(-18,4,kx+3,ky-1,8,suit);limb(kx+3,ky-1,ax+4,ay+3,6,legC);fin(ax+4,ay+3,fa+.25,finS,finC);g.globalAlpha=1;
-    if(a.tank==='single')cap2(-22,-19,36,10,'#b8c4d0');
+    if(a.tank==='single')cap2f(-22,-19,36,10,'#b8c4d0');
+    if(a.tank==='s15')cap2(-24,-21,40,12,'#b8c4d0');
     if(a.tank==='twin'){cap2(-22,-22,36,9,'#b8c4d0');cap2(-19,-16,36,8,'#9aa8b6')}
-    if(a.tank==='ccr'){shape('#ffd23f',()=>g.roundRect(-20,-22,28,14,3));shape('#2a2f3a',()=>g.roundRect(10,-15,8,8,3))}
+    if(a.tank==='ccr'){shape('#b8c4d0',()=>g.roundRect(-21,-16,22,6,[3,1,1,3])); // yan tüp, vanası ayak tarafında
+      shape('#3a404c',()=>g.roundRect(-18,-23,24,10,3));shape('#23272e',()=>g.roundRect(4,-24,8,11,3)); // kanister ve kafa
+      g.strokeStyle='#23272e';g.lineWidth=3.5;g.beginPath();g.moveTo(10,-20);g.quadraticCurveTo(26,-22,34,-3);g.stroke()} // solunum hortumu
     shape('#2a2f3a',()=>g.roundRect(-24,-12,38,8,4)); // kanat (BCD)
     shape(suit,()=>g.roundRect(-26,-9,48,19,9)); // gövde
     if(acc){g.fillStyle=acc;g.fillRect(8,-8,4,14)}
     g.fillStyle='#2a2f3a';g.fillRect(-26,6,48,3); // kemer
     if(a.light==='l2')cap2(-20,7,14,7,'#2a2f3a');
-    if(a.tank==='side')cap2(-18,4,34,8,'#b8c4d0');
-    for(let i=0;i<nst;i++)cap2(-10+i*8,10+i*4,26,7,'#6fdc8c');
+    if(isSM(a))cap2f(-18,4,34,8,'#b8c4d0');
+    if(a.tank==='cmccr'){shape('#2b2f36',()=>g.roundRect(-2,7,18,8,3)); // göğüsteki CCR gövdesi
+      g.strokeStyle='#23272e';g.lineWidth=3.5;g.beginPath();g.moveTo(15,9);g.quadraticCurveTo(30,8,34,-3);g.stroke()}
+    for(let i=0;i<nst;i++)cap2f(-10+i*8,10+i*4,26,7,'#6fdc8c');
     limb(-22,2,kx,ky,9,suit);limb(kx,ky,ax,ay,7,legC);fin(ax,ay,fa,finS,finC);
     // baş
     shape(a.hood?'#1d2530':'#5a3a24',()=>g.arc(28,-6,8.5,0,7));
@@ -502,7 +513,7 @@ function hud(){const lv=compLv(),c=lv>=2,rows=$('tanks').children;
   // Karışım satırı: bilgisayarla ppO2 ve END; narkoz ve MOD uyarıları
   const po=ppO2(),gi=$('gasinfo'),nk=narc();
   gi.className='small'+((c&&po>1.4)||nk>0?' warn':'');
-  gi.textContent=(A().tank==='ccr'?'CCR · dil. ':'')+mixOf().n+(c?' · ppO2 '+po.toFixed(2)+' · END '+Math.round(END())+' m':'')
+  gi.textContent=(isCCR(A())?CAT[A().tank].n+' · dil. ':'')+mixOf().n+(c?' · ppO2 '+po.toFixed(2)+' · END '+Math.round(END())+' m':'')
     +(c&&po>1.4?' · MOD aşıldı':'')+(nk>0?' · narkoz':'');
   // Pusula: yön ve girişin kuş uçuşu yönü
   $('hud-nav').style.display=compassOn()?'':'none';
@@ -567,12 +578,12 @@ function hudCalc(){const now=performance.now();if(S.hc&&now-S.hc.at<200)return S
   if(S.hc.crit<=0&&!d.crit&&!S.train){d.crit=1;toast('HUD: KRİTİK DÖNÜŞ · hemen çıkışa dön');sfx('deny');
     note('crit','HUD kritik dönüş uyarısı verdi ('+(S.hc.why==='heat'?'soğuk':'gaz')+'): '+Math.round(depth())+' m, çıkışa '+Math.round(P.dist)+' m')}
   return S.hc}
-// Tüp tavsiyesi: stage önce kullanılır (147 bar'a kadar), dönüşte yine stage'den solunur; sidemount'ta her üçte birde taraf değiştirilir
+// Tüp tavsiyesi: stage önce kullanılır (147 bar'a kadar), dönüşte yine stage'den solunur; sidemount'ta (ve CM-CCR'de bailout'a geçince) her üçte birde taraf değiştirilir
 function hudTip(back){const T=S.tanks[S.cur],bar=t=>t.gas/t.cap*220,isSt=t=>t.n.startsWith('Stage'),st=S.tanks.filter(isSt);
   if(!isSt(T)){
     if(!back){const s=st.find(x=>bar(x)>147);if(s)return 'G: önce '+s.n+'’i kullan (147 bar’a kadar)'}
     else{const s=st.find(x=>bar(x)>HUD_RES+5);if(s)return 'Dönüş: G ile '+s.n+'’e geç'}
-    if(A().tank==='side'){const o=S.tanks.find(x=>x!==T&&!isSt(x)),lv=b=>Math.ceil(b/(220/3)-1e-6);
+    if(A().tank==='side'||(A().tank==='cmccr'&&T.n!=='CCR')){const o=S.tanks.find(x=>x!==T&&!isSt(x)&&x.n!=='CCR'),lv=b=>Math.ceil(b/(220/3)-1e-6);
       if(o&&o.gas>0&&(lv(bar(T))<lv(bar(o))||(lv(bar(T))===lv(bar(o))&&bar(o)-bar(T)>15)))return 'G: '+o.n.toLocaleLowerCase('tr-TR')+'e geç (üçte birde taraf değiştir)'}}
   else if(!back&&bar(T)<147)return T.n+'’in üçte biri bitti: G ile ana tüpe geç';
   return null}
