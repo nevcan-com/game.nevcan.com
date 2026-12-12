@@ -7,7 +7,7 @@ const CTY={
   tr:{n:'Türkiye',d:'Ev. Karstik kaynaklar, 16 °C su, akıntılı ve soğuk kollar.',rnd:{ty:'coin',n:'Sikke'}},
   mx:{kp:40,n:'Meksika',d:'Yucatán cenoteleri: 25 °C, berrak, sığ ve uzun yatay galeriler. Maya buluntuları.',rnd:{ty:'gem',n:'Yeşim boncuk'}},
   fr:{kp:150,n:'Fransa',d:'Kireçtaşı vadisinde kaynak mağaraları: 11–12 °C, derin ve akıntılı. Tarih öncesi izler.',rnd:{ty:'coin',n:'Gallo-Roma sikkesi'}},
-  // Tayland: yalnızca kurtarma (hikâye 2. aşama, js/thai.js). Acil çağrıdan önce Havalimanı'nda görünmez.
+  // Tayland: yalnızca kurtarma (hikaye 2. aşama, js/thai.js). Acil çağrıdan önce Havalimanı'nda görünmez.
   th:{n:'Tayland',d:'Kuzeyin kireçtaşı dağları ve muson yağmurları. 26 °C, çamurlu su, haritası olmayan mağaralar.',rnd:{ty:'coin',n:'Siam sikkesi'},hide:()=>!S.seen.th_call}};
 // Ülkeler sırayla açılır: kp = davetin geldiği katkı puanı (Türkiye baştan açık; Tayland acil çağrıyla)
 const ctyOpen=k=>!CTY[k].kp||kp()>=CTY[k].kp||S.country===k||S.log.some(d=>d.cty===k); // daha önce dalınmışsa açık kalır

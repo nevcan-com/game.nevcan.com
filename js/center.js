@@ -52,7 +52,7 @@ function renderLevels(){const L0=$('caveList');L0.innerHTML='';$('levelsTitle').
 
 // --- Dalış merkezi ---
 const SHOPCAT=[['Elbiseler',['w3s','w5','semi','dry','hood']],['Paletler',['f0','f1']],['Bilgisayarlar',['c1','c2','c3']],['Işıklar',['l0','l1','l2']],
-  ['Aksesuarlar',['cam','compass','bag1','bag2','dpv']],['Tüpler',['single','s15','twin','side','stage','ccr','cmccr']],['Makaralar (kılavuz hat)',['reel200','reel500','reel1k']]];
+  ['Aksesuarlar',['cam','compass','bag1','bag2','dpv','sonar','wetnote','gopro']],['Tüpler',['single','s15','twin','side','stage','ccr','cmccr']],['Makaralar (kılavuz hat)',['reel200','reel500','reel1k']]];
 const usable=k=>!need(k,0)||!!cert[need(k,0)];
 // Sayfalar: başlık, alt başlık, ikon, içerik. Dalış hazırlığında gaz seçimi ve "Dalışa başla" görünür.
 const PAGES={center:['Dalış merkezi','Kurslar ve sertifikalar','p_center',renderCourses],shop:['Mağaza','Ekipman','p_shop',renderShop],
@@ -63,14 +63,23 @@ function render(){const [t,sub,ic,f]=PAGES[S.page],prep=S.page==='prep';
   for(const b of document.querySelectorAll('.xp'))b.textContent=kp();
   $('pageTitle').textContent=t;$('pageSub').textContent=sub||(S.resc?rsSub():CAVES[S.cave].n+' · donanımını kur, gazını seç');
   gearIcon($('pageIcon').getContext('2d'),ic,88,88);
-  $('back').textContent=prep?'← Mağaralar':'← Kasaba';$('mix').style.display=$('dive').style.display=prep?'':'none';
-  const v=$('view');v.innerHTML='';v.className='v-'+S.page;f(v);if(prep)renderMix()}
+  $('back').textContent=prep?'← Mağaralar':'← Kasaba';$('dive').style.display=prep?'':'none';
+  $('page').querySelector('.box').classList.toggle('prep',prep);
+  const v=$('view');v.innerHTML='';v.className='v-'+S.page;f(v)}
 
 // --- Dalış öncesi gaz seçimi: her dalışın bir dolum ücreti var ---
-function renderMix(){const box=$('mix');box.innerHTML='';box.append(el('span','l','GAZ'));
-  for(const k in MIX){const m=MIX[k],locked=m.need&&!cert[m.need],b=el('button','t'+(S.mix===k?' on':''));
-    b.append(el('b','',m.n),el('span','small',locked?TR[m.need].n+' gerekli':(fillCost(k)?money(fillCost(k)):'ücretsiz')+(m.he?' · '+m.max+' m’ye kadar':m.o2>.21?' · MOD '+modOf(m)+' m · SCR −%'+Math.round((1-m.scr)*100):'')));
-    b.disabled=!!locked;b.onclick=()=>{S.mix=k;render()};box.append(b)}
+// Mağaranın en derin noktası (info: '~320 m · 3–44 m · 16 °C')
+const caveMax=cv=>{const m=/–(\d+) m/.exec(cv.info||'');return m?+m[1]:0};
+function renderMix(box){
+  const g=el('div','mixes');
+  for(const k in MIX){const m=MIX[k],locked=m.need&&!cert[m.need],c=fillCost(k),b=el('button','mx'+(S.mix===k?' on':''));
+    const lim=m.he?m.max+' m’ye kadar':m.o2>.21?'MOD '+modOf(m)+' m · tüketim −%'+Math.round((1-m.scr)*100):'O₂ %21';
+    b.append(el('i'),el('b','',m.n),el('span','small',locked?TR[m.need].n+' gerekli':lim),el('span','pr',locked?'🔒':c?money(c):'ücretsiz'));
+    b.disabled=!!locked;b.onclick=()=>{S.mix=k;render()};g.append(b)}
+  box.append(g);
+  if(isCCR(A()))box.append(el('div','small note','CCR’de seçtiğin karışım diluent olur; ppO₂ 1,3’te sabit.'));
+  else{const m=MIX[S.mix],lim=m.he?m.max:m.o2>.21?modOf(m):0,mx=caveMax(CAVES[S.cave]);
+    if(lim&&mx>lim)box.append(el('div','small warn','⚠ '+m.n+' en çok '+lim+' m. Bu mağara '+mx+' m’ye iniyor: daha derine inme.'))}
   const c=fillCost(S.mix);
   $('dive').textContent='Dalışa başla · '+MIX[S.mix].n+(c?' dolumu '+money(c):' (ücretsiz)')+(c>S.bank?' · para yetmiyor':'')}
 
@@ -80,14 +89,15 @@ function renderShop(v){v.className='v-shop';
       card.append(gearCanvas(k,64),el('b','',c.n+(c.max&&n?' ('+n+'/'+c.max+')':'')),el('div','small',c.d));
       if(need(k,0))card.append(el('span','badge','Sertifika: '+(c.needs?c.needs.map(t=>TR[t].n).join(' + '):TR[need(k,0)].n+(k==='stage'?' (2. adet: Tech 3)':''))));
       const b=el('button','tag');
-      if(c.m){card.append(el('span','badge stock','Stokta: '+lineTxt()));
+      if(c.soon){card.classList.add('soon');card.append(el('span','badge soon','Pek yakında'));b.textContent='Pek yakında';b.disabled=true}
+      else if(c.m){card.append(el('span','badge stock','Stokta: '+lineTxt()));
         if(!cert.survey){b.textContent='Önce Cave Survey kursu';b.disabled=true}
         else{b.textContent=money(c.c);b.disabled=S.bank<c.c;b.onclick=()=>{S.bank-=c.c;S.line+=c.m;toast(c.n+' alındı · hat stoğu '+lineTxt());save();render()}}}
       else if(!c.c){card.append(el('span','badge stock','Zaten elinde var'));b.textContent='Elinde';b.disabled=true;card.classList.add('owned')} // başlangıç donanımı
       else if(n>=(c.max||1)){b.textContent='Alındı';b.disabled=true;card.classList.add('owned')}
       else if(nd&&!cert[nd]){b.textContent='Önce '+TR[nd].n+' kursu';b.disabled=true}
       else{b.textContent=money(c.c);b.disabled=S.bank<c.c;
-        b.onclick=()=>{S.bank-=c.c;own[k]=n+1;eq(k);toast(c.n+' alındı'+(c.slot==='acc'?': her zaman yanında':' ve takıldı'));storyBuy(k);render()}}
+        b.onclick=()=>{S.bank-=c.c;own[k]=n+1;eq(k);toast(c.n+' alındı'+(HANDK.includes(k)?(autoHand(k)?': el slotuna kondu':': dalış hazırlığında el slotuna koy'):c.slot==='acc'?': her zaman yanında':' ve takıldı'));storyBuy(k);render()}}
       card.append(b);row.append(card)}
     v.append(row)}}
 
@@ -119,85 +129,126 @@ function renderCourses(v){v.className='v-shop';v.append(el('h3','shelf-title','K
 // --- Envanter: soldaki çantadan parçaları dalgıcın yuvalarına sürükle (ya da tıkla) ---
 const REQ=new Set(['tank','light','fins']); // boş kalamayan yuvalar
 const slotType=s=>SLOTS.find(x=>x[0]===s)[2];
-const fits=(k,s)=>slotType(s)===CAT[k].slot&&slotOpen(s);
+// El slotları 'hand0'..'hand2': yalnız DPV, kamera, makara; kilitli slot (katkı puanı) almaz
+const isHand=s=>!!s&&s.startsWith('hand'),HANDI={dpv:'dpv',cam:'cam',reel:'reel200',bag1:'bag1',bag2:'bag2'}; // el eşyasının ikonu
+const fits=(k,s)=>isHand(s)?HANDK.includes(k)&&+s[4]<handN():!HANDK.includes(k)&&slotType(s)===CAT[k].slot&&slotOpen(s);
+// El slotunu değiştir: eşya başka slottaysa yer değiştirirler. Seçim L.hs'de saklanır (kilitli slotların tercihi korunur).
+function setHand(i,v){const n=handSlots(),j=v?n.indexOf(v):-1;if(j>=0)n[j]=n[i];n[i]=v;L.hs=[...n,...(L.hs||[]).slice(n.length)];save();render()}
+// Yeni alınan el eşyası boş bir el slotu varsa oraya girer (true döner)
+function autoHand(k){if(!handHas(k))return false;const n=handSlots();if(n.includes(k))return true;const i=n.indexOf(null);if(i<0)return false;
+  n[i]=k;L.hs=[...n,...(L.hs||[]).slice(n.length)];return true}
+const handFree=()=>HANDK.filter(k=>handHas(k)&&!handSlots().includes(k)); // dolapta duran el eşyaları
 let DRAG=null; // {k, from}: sürüklenen parça ve geldiği yuva (çantadan geliyorsa null)
 function bagItems(){const out=[];
   for(const k in own){if(CAT[k].slot==='acc')continue;
     const n=own[k]-SLOTS.filter(([s])=>L[s]===k).length;for(let i=0;i<n;i++)out.push(k)}
   return out}
 function equip(k,s,from){
+  if(HANDK.includes(k)){const n=handSlots(),i=isHand(s)?+s[4]:n.indexOf(null);
+    if(i<0)return toast('El slotların dolu: önce birini boşalt'+(handN()<HAND_KP.length?' (yeni slot '+HAND_KP[handN()]+' katkı puanıyla açılır)':''));
+    if(i>=n.length)return;return setHand(i,k)}
   if(!usable(k))return toast(CAT[k].n+': önce kursu tamamla');
   s=s||(CAT[k].slot==='stage'?(STS.find(x=>slotOpen(x)&&!L[x])||'st1'):CAT[k].slot);
   if(!fits(k,s))return;
   if(from&&from!==s){const prev=L[s];if(REQ.has(from)&&!prev)return;L[from]=prev}
   L[s]=k;render()}
-function unequip(s){if(REQ.has(s))return toast('Bu yuva boş kalamaz: yerine aynı türden başka bir parça sürükle');L[s]=null;render()}
+function unequip(s){if(isHand(s))return setHand(+s[4],null);if(REQ.has(s))return toast('Bu yuva boş kalamaz: yerine aynı türden başka bir parça sürükle');L[s]=null;render()}
 function dragStart(e,k,from){DRAG={k,from};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',k);
-  for(const d of document.querySelectorAll('.slot'))if(fits(k,d.dataset.s))d.classList.add('can')}
-function dragEnd(){DRAG=null;for(const d of document.querySelectorAll('.slot.can,.slot.over'))d.classList.remove('can','over')}
+  for(const d of document.querySelectorAll('.slot,.wires [data-s]'))if(fits(k,d.dataset?d.dataset.s:d.getAttribute('data-s')))d.classList.add('can')}
+function dragEnd(){DRAG=null;for(const d of document.querySelectorAll('.slot.can,.slot.over,.wires .can'))d.classList.remove('can','over')}
 
+// Boş yuvada soluk siluet: o yuvaya ne takılacağını gösterir
+const GHOST={tank:'single',st1:'stage',st2:'stage',comp:'c1',light:'l0',fins:'f0',hood:'hood',suit:'w5'};
+// Yuva → figürdeki yeri: soldaki yuvalar sağ kenarından, sağdakiler sol kenarından kırık bir çizgiyle bağlanır
+function wires(fig,cv,svg){const F=fig.getBoundingClientRect(),C=cv.getBoundingClientRect();if(!F.width||!C.width)return;
+  const k=Math.min(C.width/DOLL_W,C.height/DOLL_H),ox=C.left-F.left+(C.width-DOLL_W*k)/2,oy=C.top-F.top+(C.height-DOLL_H*k)/2,at=dollAt(L);
+  svg.setAttribute('viewBox','0 0 '+F.width+' '+F.height);svg.replaceChildren();
+  const mk=(t,o)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const q in o)e.setAttribute(q,o[q]);svg.append(e);return e};
+  for(const d of fig.querySelectorAll('.slot')){const s=d.dataset.s,R=d.getBoundingClientRect(),left=R.left+R.width/2<C.left+C.width/2;
+    const x0=(left?R.right:R.left)-F.left,y0=R.top+R.height/2-F.top,ax=ox+at[s][0]*k,ay=oy+at[s][1]*k,x1=x0+(left?14:-14);
+    const cls='w'+(L[s]?' on':'')+(d.classList.contains('locked')?' off':'');
+    mk('polyline',{points:[x0,y0,x1,y0,ax,ay].join(' '),class:cls,'data-s':s});mk('circle',{cx:ax,cy:ay,r:3.5,class:cls+' dot','data-s':s})}}
+// Üç sütun: DOLAP | DALGIÇ (kuşandıkları) | DALIŞ PLANI (gaz, görüş, hız, ısı)
+const panel=(cls,no,t,sub)=>{const p=el('section','pn '+cls),h=el('header');h.append(el('span','no',no),el('div'));
+  h.lastChild.append(el('b','',t),el('div','small',sub));p.append(h);return p};
 function renderInv(v){v.className='v-inv';
-  // Çanta
-  const bag=el('div','bag'),grid=el('div','grid');bag.append(el('div','l','DOLAP'),grid);
+  // 1. Dolap
+  const bag=panel('bag','1','Dolap','Sürükle ya da tıkla: takılır'),grid=el('div','grid');bag.append(grid);
   const items=bagItems();
   for(const k of items){const cell=el('div','cell'+(usable(k)?'':' need'));cell.title=CAT[k].n;cell.append(gearCanvas(k,52),el('span','',CAT[k].n));
     if(usable(k)){cell.draggable=true;cell.ondragstart=e=>dragStart(e,k,null);cell.ondragend=dragEnd;cell.onclick=()=>equip(k)}
     else{cell.append(el('em','','Kurs bekliyor'));cell.onclick=()=>train(k)}
     grid.append(cell)}
-  for(let i=items.length;i<12;i++)grid.append(el('div','cell empty'));
+  // El eşyaları (DPV, kamera, makara, çantalar): bir el slotunda değilse dolapta durur
+  const hf=handFree();
+  for(const k of hf){const cell=el('div','cell hand');cell.title=HANDN[k]+': el slotuna sürükle';
+    cell.append(el('span','tagh','ELDE'),gearCanvas(HANDI[k],52),el('span','',HANDN[k]+(k==='reel'?' · '+lineTxt():'')));
+    cell.draggable=true;cell.ondragstart=e=>dragStart(e,k,null);cell.ondragend=dragEnd;cell.onclick=()=>equip(k);grid.append(cell)}
+  if(own.dpv&&!handHas('dpv')){const cell=el('div','cell need');cell.title=CAT.dpv.n;cell.append(gearCanvas('dpv',52),el('span','',CAT.dpv.n),el('em','','Kurs bekliyor'));cell.onclick=()=>train('dpv');grid.append(cell)}
+  for(let i=items.length+hf.length+(own.dpv&&!handHas('dpv')?1:0);i<12;i++)grid.append(el('div','cell empty'));
   grid.ondragover=e=>{if(DRAG&&DRAG.from)e.preventDefault()};
   grid.ondrop=e=>{e.preventDefault();if(DRAG&&DRAG.from){const f=DRAG.from;dragEnd();unequip(f)}};
-  bag.append(el('div','small','Parçayı yuvaya sürükle ya da tıkla. Takılı parçayı dolaba geri sürükleyebilirsin.'));
+  bag.append(el('div','small tip','Takılı parçayı geri çıkarmak için tıkla ya da dolaba sürükle.'));
 
-  // Dalgıç ve yuvalar
-  const rig=el('div','rig'),fig=el('div','fig');
-  const pv=document.createElement('canvas');pv.width=520;pv.height=300;pv.className='diverpv';
-  const x=pv.getContext('2d');withCtx(x,()=>{x.translate(260,160);x.scale(3.4,3.4);diver(0)});
-  fig.append(pv);
+  // 2. Konfigürasyon: önden dalgıç figürü, yuvalar iki yanda; ince çizgiler yuvayı figürdeki yerine bağlar
+  const rig=panel('rig','2','Konfigürasyon','Kuşandığın donanım'),fig=el('div','fig');
+  const pv=document.createElement('canvas');pv.width=DOLL_W*2;pv.height=DOLL_H*2;pv.className='doll';
+  gearDoll(pv.getContext('2d'),L,pv.width,pv.height,handSlots()[0]);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('wires');
+  fig.append(pv,svg);
   for(const [s,lab] of SLOTS){const k=L[s],d=el('div','slot s-'+s);d.dataset.s=s;
     d.append(el('div','l',lab));
-    if(!slotOpen(s)){d.classList.add('locked');d.append(el('div','sn dim',s==='st1'?'Tech 1 gerekli':'Tech 2 gerekli'));fig.append(d);continue}
+    if(!slotOpen(s)){d.classList.add('locked');d.append(gearCanvas(GHOST[s],40),el('div','sn dim',s==='st1'?'Tech 1 gerekli':'Tech 2 gerekli'));fig.append(d);continue}
     if(k){d.append(gearCanvas(k,44),el('div','sn',CAT[k].n));d.draggable=true;d.ondragstart=e=>dragStart(e,k,s);d.ondragend=dragEnd;
-      d.onclick=()=>unequip(s)}
-    else d.append(el('div','sn dim','Boş'));
+      d.onclick=()=>unequip(s);d.title='Çıkarmak için tıkla'}
+    else{d.classList.add('free');d.append(gearCanvas(GHOST[s],44),el('div','sn dim','Boş'))}
     d.ondragover=e=>{if(DRAG&&fits(DRAG.k,s)){e.preventDefault();d.classList.add('over')}};
     d.ondragleave=()=>d.classList.remove('over');
     d.ondrop=e=>{e.preventDefault();const D=DRAG;dragEnd();if(D)equip(D.k,s,D.from)};
     fig.append(d)}
   rig.append(fig);
+  // Çizgiler yerleşimden sonra (ve pencere boyu değişince) yeniden çizilir
+  const wire=()=>{if(!fig.isConnected)return ro.disconnect();wires(fig,pv,svg)},ro=new ResizeObserver(wire);ro.observe(fig);
 
-  // Hep aktif aksesuarlar
-  const acc=el('div','acc');acc.append(el('div','l','HER ZAMAN YANINDA'));
-  const ak=[own.bag2?'bag2':own.bag1?'bag1':null,'compass','dpv','cam'].filter(k=>k&&own[k]);
-  if(!ak.length)acc.append(el('div','small','Aksesuar yok: çanta, pusula, kamera ve DPV Mağaza’da.'));
-  for(const k of ak){const a=el('div','cell sm'+(usable(k)?'':' need'));a.append(gearCanvas(k,36),el('span','',CAT[k].n));
-    if(!usable(k)){a.append(el('em','','Kurs bekliyor'));a.onclick=()=>train(k)}acc.append(a)}
-  const ns=nStage(L);
-  acc.append(el('div','small','Çanta: '+bagCap()+' birim'+(own.bag1||own.bag2?'':' (cep)')+' · Sürtünme: her stage %5'+(ns?' (şu an %'+ns*5+')':'')+', çantadaki her birim %1. Hız o kadar düşer, gaz tüketimi o kadar artar.'));
-  rig.append(acc);
   // El slotları: dalışta 1-2-3 tuşları. Elde aynı anda tek eşya olur; diğerleri klipsli yanında durur ama çalışmaz.
-  const hk=HANDK.filter(handHas);
-  if(hk.length){const hd=el('div','acc hands');hd.append(el('div','l','ELDE · DALIŞTA 1-2-3 TUŞLARI'));const sl=handSlots();
-    sl.forEach((k,i)=>{const w=el('label','hslot');w.append(el('b','',(i+1)+''));const s=document.createElement('select');
-      for(const o of [null,...hk]){const op=document.createElement('option');op.value=o||'';op.textContent=o?HANDN[o]:'Boş';op.selected=o===k;s.append(op)}
-      s.onchange=()=>{const n=handSlots(),v=s.value||null,j=n.indexOf(v);if(v&&j>=0)n[j]=n[i];n[i]=v;L.hs=[...n,...(L.hs||[]).slice(n.length)];save();render()};
-      w.append(s);hd.append(w)});
-    for(let i=sl.length;i<HAND_KP.length;i++){const w=el('div','hslot off');w.append(el('b','',(i+1)+''),el('span','','🔒 '+HAND_KP[i]+' katkı puanı'));hd.append(w)}
-    hd.append(el('div','small','Elde aynı anda tek şey olur: DPV sürmek, fotoğraf çekmek ve hat çekmek için o eşya elinde olmalı. 1. slottaki eşya dalışa elinde başlar. Yeni slotlar katkı puanıyla açılır: 2. slot 200, 3. slot 500.'));
-    rig.append(hd)}
+  const hd=el('div','hands');hd.append(el('div','l','ELDE · DALIŞTA 1-2-3 TUŞLARI'));const hrow=el('div','hrow'),sl=handSlots();
+  for(let i=0;i<HAND_KP.length;i++){const s='hand'+i,k=sl[i],d=el('div','slot hs');d.dataset.s=s;d.append(el('kbd','',(i+1)+''));
+    if(i>=sl.length){d.classList.add('locked');d.append(el('div','sn dim','🔒 '+HAND_KP[i]+' katkı puanı'));hrow.append(d);continue}
+    if(k){d.append(gearCanvas(HANDI[k],36),el('div','sn',HANDN[k]+(k==='reel'?' · '+lineTxt():'')));d.draggable=true;
+      d.ondragstart=e=>dragStart(e,k,s);d.ondragend=dragEnd;d.onclick=()=>unequip(s);d.title='Çıkarmak için tıkla'}
+    else{d.classList.add('free');d.append(el('div','sn dim','Boş'))}
+    if(i===0)d.append(el('div','first','dalışa elinde başlar'));
+    d.ondragover=e=>{if(DRAG&&fits(DRAG.k,s)){e.preventDefault();d.classList.add('over')}};
+    d.ondragleave=()=>d.classList.remove('over');
+    d.ondrop=e=>{e.preventDefault();const D=DRAG;dragEnd();if(D)equip(D.k,s,D.from)};
+    hrow.append(d)}
+  hd.append(hrow,el('div','small','DPV, kamera, makara ve çantalar buraya. Elde aynı anda tek şey olur: DPV sürmek, fotoğraf çekmek, hat çekmek ve buluntuyu çantaya koymak için o eşya elinde olmalı. Çanta elde değilse buluntu cebe girer (2 birim).'));
+  rig.append(hd);
 
-  // Değerler: gerçek dalış diliyle
-  // stage sürtünmesi dahil (çanta boş başlar)
-  const dg=DRAG_ST*nStage(L),spd=Math.round(SWIM*(CAT[L.fins].spd||1)*(1-dg)*10)/10,gu=scr()*(1+dg),third=cap()/3,
-    range=d=>Math.round(third/(gu*(d/10+1)/spd)); // üçte bir kuralıyla gidilebilecek mesafe (m)
-  const st=el('div','stats');
-  for(const [a,b] of [['Gaz',cap()+' L ('+cap()/TANK+' tüp)'],['Görüş',LR()+' m'],['Hız',String(spd).replace('.',',')+' m/dk'+(dg?' (−%'+Math.round(dg*100)+')':'')],
-    ['10 m\'de süre','~'+Math.round(cap()/(gu*2))+' dk'],['Menzil 10 m (1/3)','~'+range(10)+' m'],['Menzil 30 m (1/3)','~'+range(30)+' m'],
-    ['Su (10 m)',waterT(null,10)+' °C'+(CAVE.E.some(e=>e.cold)?' · soğuk kol '+CAVE.cold+' °C':'')],['Yalıtım','%'+Math.round(insul(L)*100)+(L.suit?'':' (elbise yok)')],
-    ['Üşümeden (10 m)','~'+Math.round(50/heatLoss(waterT(null,10),L))+' dk · hipotermi ~'+Math.round(100/heatLoss(waterT(null,10),L))+' dk']]){
-    const r=el('div');r.append(el('span','l',a.toLocaleUpperCase('tr-TR')),el('b','',b));st.append(r)}
-  rig.append(st);
-  v.append(bag,rig)}
+  // Hep aktif aksesuarlar: pusula
+  const acc=el('div','acc');acc.append(el('div','l','HER ZAMAN YANINDA'));
+  const ak=['compass'].filter(k=>own[k]);
+  if(!ak.length)acc.append(el('div','small','Henüz yok: pusula Mağaza’da.'));
+  for(const k of ak){const a=el('div','cell sm');a.append(gearCanvas(k,36),el('span','',CAT[k].n));acc.append(a)}
+  rig.append(acc);
+
+  // 3. Dalış planı: dalgıcın yazı tahtası. Değerler gerçek dalış diliyle, stage sürtünmesi dahil (çanta boş başlar).
+  const cv=CAVES[S.cave],dg=DRAG_ST*nStage(L),spd=Math.round(SWIM*(CAT[L.fins].spd||1)*(1-dg)*10)/10,gu=scr()*(1+dg),G=Math.round(cap()),third=G/3,
+    range=d=>Math.round(third/(gu*(d/10+1)/spd)), // üçte bir kuralıyla gidilebilecek mesafe (m)
+    L10=heatLoss(waterT(null,10),L),ns=nStage(L),fmt=n=>n.toLocaleString('tr-TR');
+  const plan=panel('plan','3','Dalış planı',cv.n+(cv.info?' · '+cv.info:''));
+  const sec=(t,rows,note)=>{const s=el('div','ps');s.append(el('div','l',t));
+    for(const [a,b,c] of rows){const r=el('div','row'+(c?' '+c:''));r.append(el('span','',a),el('i'),el('b','',b));s.append(r)}
+    if(note)s.append(el('div','small note',note));plan.append(s)};
+  const gs=el('div','ps');gs.append(el('div','l','GAZ · KARIŞIM'));renderMix(gs);plan.append(gs);
+  sec('GAZ PLANI',[['Toplam',fmt(G)+' L'],['Tüpler',CAT[L.tank].n+(ns?' + '+ns+' stage':'')],['Üçte bir (dönüş)',fmt(Math.round(third))+' L'],
+    ['10 m’de süre','~'+Math.round(G/(gu*2))+' dk'],['Menzil 10 m','~'+range(10)+' m'],['Menzil 30 m','~'+range(30)+' m']],
+    'Menzil üçte bir kuralıyla: gazın üçte biri gidiş, üçte biri dönüş, üçte biri yedek.');
+  sec('GÖRÜŞ VE HIZ',[['Görüş (fener)',LR()+' m'],['Hız',String(spd).replace('.',',')+' m/dk'+(dg?' (−%'+Math.round(dg*100)+')':'')],['Taşıma',bagCap()+' birim ('+['cep '+POCKET,...bagsOn().map(k=>HANDN[k].toLowerCase()+' '+capOf(k))].join(' + ')+')']],
+    'Her stage %5, taşınan her birim %1 sürtünme: hız düşer, gaz tüketimi artar. Buluntu, o an elinde olan çantaya girer.');
+  sec('ISI',[['Su (10 m)',waterT(null,10)+' °C'],...(CAVE.E.some(e=>e.cold)?[['Soğuk kol',CAVE.cold+' °C','cold']]:[]),['Yalıtım','%'+Math.round(insul(L)*100)+(L.suit?'':' (elbise yok)'),L.suit?'':'bad'],
+    ['Üşümeden (10 m)','~'+Math.round(50/L10)+' dk'],['Hipotermi','~'+Math.round(100/L10)+' dk']]);
+  v.append(bag,rig,plan)}
 
 // --- Başarımlar: topladıkların ve dalış geçmişin ---
 const caveLen=()=>MAIN.E.reduce((s,e)=>s+e.len,0),surveyedIn=c=>c.E.reduce((s,e)=>s+(e.sv||0),0);

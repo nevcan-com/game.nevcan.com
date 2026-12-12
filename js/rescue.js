@@ -1,4 +1,4 @@
-// --- Kurtarma görevleri (hikâye 2. aşama): hava cebinde mahsur kalmış canlı dalgıç. Ceset çıkarma yok. ---
+// --- Kurtarma görevleri (hikaye 2. aşama): hava cebinde mahsur kalmış canlı dalgıç. Ceset çıkarma yok. ---
 // Akış: şart sağlanınca kasabada acil çağrı sahnesi → Mağaralar'da kırmızı ACİL kartı → kurtarma dalışı:
 //  1. Dalgıca hava cebi süresi dolmadan ulaş (süre dalış başından sayılır, oyun dakikası).
 //  2. C basılı: yedek stage'i ver (o ana kadar sen taşırsın: stage kadar sürtünme).

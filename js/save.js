@@ -19,7 +19,7 @@ function load(){let d;try{d=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){
   Object.assign(own,d.own);Object.assign(cert,d.cert);Object.assign(paid,d.paid);
   for(const k in L)if(d.L&&k in d.L)L[k]=d.L[k];
   S.country=CTY[d.country]?d.country:'tr';S.q=d.q||{};S.qd=d.qd||{};
-  if(d.story){S.seen=d.story.seen||{};S.news=d.story.news||[]}else S.oldSave=true; // hikâyeden önceki kayıt: story.js tamamlar
+  if(d.story){S.seen=d.story.seen||{};S.news=d.story.news||[]}else S.oldSave=true; // hikayeden önceki kayıt: story.js tamamlar
   if(d.caves){for(const c of CAVES)if(c.cave)loadCave(c.cave,d.caves[c.id])}
   else loadCave(MAIN,{edges:d.edges,items:d.items}); // eski kayıt: yalnız Mavi Kuyu
   if(!CAVES[S.cave]||!CAVES[S.cave].cave||CAVES[S.cave].cty!==S.country)S.cave=CAVES.findIndex(c=>c.cty===S.country&&c.cave);

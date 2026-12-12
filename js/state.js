@@ -21,6 +21,10 @@ const CAT={
   dpv:{slot:'acc',n:'DPV',c:4000,d:'Shift ile 4 kat hız',need:'dpv'},
   cam:{slot:'acc',n:'Kamera',c:600,d:'Fotoğraf gerektiren buluntular'},
   compass:{slot:'acc',n:'Pusula',c:300,d:'Yönün ve girişin yönü. Mağara ölçümü için gerekli'},
+  // Pek yakında: mağazada görünür, satılmaz (fiyat ve oyundaki işlevi sonra eklenecek)
+  sonar:{slot:'acc',n:'Sonar',soon:1,d:'El tipi sonar'},
+  wetnote:{slot:'acc',n:'Wet notes',soon:1,d:'Su altı not defteri ve kalem'},
+  gopro:{slot:'acc',n:'Aksiyon kamerası',soon:1,d:'Kafaya ya da kola takılan küçük video kamerası'},
   // Makaralar: sarf malzemesi. Alınan metre hat stoğuna eklenir (S.line), döşedikçe biter. Fiyatlar yer tutucu.
   reel200:{slot:'line',n:'Makara 200 m',m:200,c:60,d:'200 m kılavuz hat. Döşedikçe biter',need:'survey'},
   reel500:{slot:'line',n:'Makara 500 m',m:500,c:140,d:'500 m kılavuz hat. Döşedikçe biter',need:'survey'},
@@ -37,7 +41,7 @@ const SLOTS=[['tank','TÜP','tank'],['st1','STAGE 1','stage'],['st2','STAGE 2','
   ['comp','BİLGİSAYAR','comp'],['light','IŞIK','light'],['fins','PALET','fins'],['hood','BAŞLIK','hood'],['suit','ELBİSE','suit']];
 const STS=['st1','st2'];
 const own={single:1,l0:1,f0:1},cert={},paid={},L={tank:'single',st1:null,st2:null,comp:null,light:'l0',fins:'f0',hood:null,suit:null,hs:null}; // hs: el slotları (1-2-3)
-const S={bank:0,log:[],page:'center',mix:'air',st:{dives:0,maxD:0,earned:0,saves:0,found:{}},scr:'title',cave:0,country:'tr',q:{},qd:{},seen:{},kp:0,news:[],pause:false,hold:0,hand:null,line:0,silt:[],sk:0,near:null,rs:null,resc:null,th:null,carry:0,load:0,heat:100,side:false,paused:true,tanks:[],cur:0,out:null,tab:'shop',train:null,TL:null,tl:0};
+const S={ld:{pocket:0,bag1:0,bag2:0},bank:0,log:[],page:'center',mix:'air',st:{dives:0,maxD:0,earned:0,saves:0,found:{}},scr:'title',cave:0,country:'tr',q:{},qd:{},seen:{},kp:0,news:[],pause:false,hold:0,hand:null,line:0,silt:[],sk:0,near:null,rs:null,resc:null,th:null,carry:0,load:0,heat:100,side:false,paused:true,tanks:[],cur:0,out:null,tab:'shop',train:null,TL:null,tl:0};
 const p={x:0,y:0,v:0,e:E[0],t:0,hx:1,hy:0},keys={};
 // Gaz modeli: tüketim = SCR x (derinlik/10 + 1). SCR: yüzeydeki gaz tüketim hızı (L/dk). KT, oyun saatinin gerçeğe göre hızlanma katsayısı.
 const SCR=25,TANK=11*220,KT=10,SWIM=10; // SWIM: m/dk (gerçek), KT: oyun saati gerçeğin kaç katı
@@ -46,7 +50,12 @@ const A=()=>S.TL||L;
 // --- Çanta: buluntular hacim kaplar. Çanta yoksa cepte 2 birim yer var. En büyük çanta otomatik kullanılır.
 const POCKET=2,SIZE={coin:1,gem:1,pot:2,mask:2,chest:4,amph:4,sample:1};
 const size=it=>it.photo||it.goal?0:(SIZE[it.ty]||1); // fotoğraf ve kurs hedefleri yer kaplamaz
-const bagCap=()=>own.bag2?CAT.bag2.vol:own.bag1?CAT.bag1.vol:POCKET;
+// Çantalar el eşyası: buluntu, o an elde olan çantaya girer; çanta elde değilse cebe (2 birim). Her kabın kendi doluluğu var (S.ld).
+const BAGS=['bag1','bag2'],capOf=k=>k==='pocket'?POCKET:CAT[k].vol;
+const bagsOn=()=>handSlots().filter(k=>BAGS.includes(k)); // dalışa takılan çantalar (el slotlarında)
+const cont=()=>BAGS.includes(S.hand)?S.hand:'pocket'; // buluntunun gireceği kap
+const bagCap=()=>POCKET+bagsOn().reduce((s,k)=>s+capOf(k),0); // toplam taşıma hacmi
+const ldReset=()=>{S.load=0;S.ld={pocket:0,bag1:0,bag2:0}};
 // Sürtünme: her stage %5, çantadaki her hacim birimi %1. Hız (1 - sürtünme) ile çarpılır, gaz tüketimi (1 + sürtünme) ile.
 const DRAG_ST=.05,DRAG_VOL=.01;
 const drag=()=>DRAG_ST*(nStage(A())+(S.rs&&!S.rs.given?1:0))+DRAG_VOL*(S.load||0)+(S.th&&S.th.kid?TH_DRAG:0); // kurtarmada taşınan yedek stage de sayılır
@@ -86,10 +95,10 @@ function fillCost(mix,a){a=a||L;const m=MIX[mix],st=nStage(a)*.5;
   return Math.round(isCCR(a)?CCR_FILL*(m.he?3:1)+(st+(a.tank==='cmccr'?2:0))*m.c:(CAT[a.tank].cap+st)*m.c)}
 const LR=()=>{const b=({l0:4,l1:8,l2:15})[A().light]*(1-.35*narc())*(S.scr==='dive'&&!S.train?CAVE.vis||1:1); // narkoz görüşü daraltır
   return S.sk?b+(Math.min(b,SILT_VIS)-b)*Math.sqrt(S.sk):b}; // silt: fener ne olursa olsun görüş SILT_VIS'e düşer
-// Elde tek şey: DPV, kamera, makara ya da çocuk. 1-2-3 tuşlarıyla, anında değişir. Hangi eşyanın hangi tuşta olduğunu oyuncu dalış hazırlığında seçer.
-const HANDK=['dpv','cam','reel'],HANDN={dpv:'DPV',cam:'Kamera',reel:'Makara',kid:'Çocuk'};
+// Elde tek şey: DPV, kamera, makara, çanta ya da çocuk. 1-2-3 tuşlarıyla, anında değişir. Hangi eşyanın hangi tuşta olduğunu oyuncu dalış hazırlığında seçer.
+const HANDK=['dpv','cam','reel','bag1','bag2'],HANDN={dpv:'DPV',cam:'Kamera',reel:'Makara',bag1:'Fileli çanta',bag2:'Büyük çanta',kid:'Çocuk'};
 const lineTxt=()=>Math.floor(S.line)>=1000?(Math.floor(S.line)/1000).toFixed(2).replace('.',',')+' km':Math.floor(S.line)+' m';
-const handHas=k=>k==='dpv'?S.train==='dpv'||!!(own.dpv&&cert.dpv):k==='cam'?!!own.cam:k==='reel'?S.train==='survey'||!!(cert.survey&&own.compass&&S.line>=1):false;
+const handHas=k=>BAGS.includes(k)?!!own[k]:k==='dpv'?S.train==='dpv'||!!(own.dpv&&cert.dpv):k==='cam'?!!own.cam:k==='reel'?S.train==='survey'||!!(cert.survey&&own.compass&&S.line>=1):false;
 // Slotlar: oyuncunun seçimi (L.hs); seçim yoksa sahip olunanlar sırayla. Sahip olunmayan ya da tekrar eden boş sayılır.
 // Slot sayısı katkı puanıyla artar: başta 1, 200 puanda 2, 500 puanda 3.
 const HAND_KP=[0,200,500],handN=()=>HAND_KP.filter(k=>kp()>=k).length;

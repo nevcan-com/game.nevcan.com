@@ -1,4 +1,4 @@
-// --- Tayland kurtarması (hikâye 2. aşama): haritasız mağarada mahsur kalan 4 çocuk. Kurgu: isimler ve mağara uydurma. ---
+// --- Tayland kurtarması (hikaye 2. aşama): haritasız mağarada mahsur kalan 4 çocuk. Kurgu: isimler ve mağara uydurma. ---
 // Akış: CCR alınınca acil çağrı (Hasan Usta) → Havalimanı'nda Tayland açılır → varış sahnesi (Niran) → Mağaralar'da ACİL kartı.
 //  1. Arama dalışı: mağara haritasız ve çok kollu; çocukları (ilk çıkıntı, TH_ROOMS[0]) bul ve dön. Bulununca oraya kadar hat döşenir (e.rl).
 //     Su yükseldikçe çocuklar daha içerideki çıkıntılara çekilir (TH_ROOMS 1–3): hat yalnız bilinen son yere kadar; ötesini yeniden bulursun.

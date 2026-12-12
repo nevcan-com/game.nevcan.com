@@ -1,4 +1,4 @@
-// --- Hikâye: görsel roman sahneleri, onboarding, gazete, katkı puanı ve Karadüden hedefi ---
+// --- Hikaye: görsel roman sahneleri, onboarding, gazete, katkı puanı ve Karadüden hedefi ---
 // Sahne: {bg, lines}. Satır: [kim, metin] (kim null: anlatıcı) ya da {news}. Her sahnenin bir kimliği var; S.seen'de işaretlenir, bir kez oynar.
 // Tetikler: ekran geçişi (show), satın alma (storyBuy), seyahat (storyArrive), yüzeye çıkış (storySurface), dalış başı (storyBegin).
 
@@ -228,7 +228,7 @@ const KD_COND=['Tahmini derinlik 100+ m','Su sıcaklığı 4 °C','Girişte yük
 // Görev verirken (say) ve teslimde (thx); bazı görevler gazeteye çıkar (news)
 const QTXT={
   e1:{say:'Selam! Ece, mağaracılık kulübünden. Haritası olmayan mağara yok sayılır. Pusulan ve Cave Survey kartın varsa Mavi Kuyu’nun ilk 150 metresini ölçelim mi?',thx:'Çizimlerin temiz! Kulüp arşivine girdi. Bundan sonrası senin: hangi mağarayı baştan sona ölçersen ölç, kulüp her biri için +'+KP_SVDONE+' katkı puanı verir.'},
-  m1:{say:'İlk işin basit: Mavi Kuyu’dan üç sikke getir. Her sikke vitrinde bir hikâye anlatır.',thx:'Üç sikke! Biri Bizans dönemi gibi duruyor. Çok iyi iş.'},
+  m1:{say:'İlk işin basit: Mavi Kuyu’dan üç sikke getir. Her sikke vitrinde bir hikaye anlatır.',thx:'Üç sikke! Biri Bizans dönemi gibi duruyor. Çok iyi iş.'},
   m2:{say:'Mavi Kuyu’da iki amfora var. Biri dar geçidin ardında; sidemount olmadan sığmazsın. Kursu Meksika’da veriyorlar.',thx:'İki amfora birden! Vitrin hazır, basın da yolda.',
     news:{h:'Mavi Kuyu’dan iki antik amfora çıkarıldı',s:'Gönüllü mağara dalgıcı, müze ekibiyle birlikte çalışarak iki amforayı vitrine kazandırdı.',ic:{ty:'amph'}}},
   m3:{say:'Meksika’dayken bir ricam var: Sak Ha’dan bir Maya çömleği. Oradaki müzeyle ortak sergi açacağız.',thx:'Çömlek sağlam geldi! Ortak sergi kesinleşti.'},
@@ -238,7 +238,7 @@ const QTXT={
   l1:{say:'Merhaba, ben Leyla. Eserleri yerinden oynatmadan belgelemek isterim. Mavi Kuyu’daki mağara resimlerini fotoğraflar mısın?',thx:'Bu fotoğraflarla resimlerin yaşını tahmin edebiliriz. Teşekkürler!'},
   l2:{say:'Akıntılı kolun ardında bir yazıt var. Akıntıya karşı yüzmek zor; teknik palet ya da DPV işini kolaylaştırır.',thx:'Yazıt okunuyor! Kasabanın eski adı geçiyor olabilir.',
     news:{h:'Mavi Kuyu’daki yazıt ilk kez belgelendi',s:'Akıntılı galerideki antik yazıtın fotoğrafları üniversiteye ulaştı. Arkeologlar metni çözmeye başladı.',ic:{ty:'paint'}}},
-  l3:{say:'Sak Ha’da bir Maya duvar resmi var. Su altında kaldığı için hiç belgelenmedi.',thx:'Renkler hâlâ duruyor… Bu fotoğraf makale olacak.',
+  l3:{say:'Sak Ha’da bir Maya duvar resmi var. Su altında kaldığı için hiç belgelenmedi.',thx:'Renkler hala duruyor… Bu fotoğraf makale olacak.',
     news:{h:'Cenotede Maya duvar resmi belgelendi',s:'Sak Ha’daki duvar resmi, ortak Türk-Meksika ekibinin fotoğraflarıyla ilk kez kayda geçti.',ic:{ty:'paint'}}},
   l4:{say:'Fontaine Noire’da Paleolitik el izleri var. Otuz bin yıllık olabilir.',thx:'İnsanlığın en eski imzalarından biri. Elin titremedi mi?',
     news:{h:'Fransa’da su altındaki el izleri fotoğraflandı',s:'Kaynak mağarasındaki Paleolitik el izleri, gönüllü bir dalgıcın fotoğraflarıyla belgelendi.',ic:{ty:'paint'}}},
@@ -289,7 +289,7 @@ function storyAfterShow(s){
   if(s==='page'){const pg=S.page;
     if(pg==='prep')sc('v_prep','center',[['selin','Burası dalış hazırlığı. Soldaki dolaptan ekipmanı dalgıcın üstüne sürükle ya da tıkla.'],
       ['selin','Tüp, ışık ve palet her zaman takılı olmalı. Hava dolumu ücretsiz; Nitrox ve trimix için önce kurs gerekiyor.'],
-      ['selin','Hazırsan “Dalışa başla”. Ben girişte bekliyorum.']]);
+      ['selin','Sağdaki dalış planına bak: gazın, üçte bir kuralıyla menzilin ve ne kadar üşümeden kalacağın orada. Hazırsan “Dalışa başla”. Ben girişte bekliyorum.']]);
     if(pg==='shop')sc('v_shop','shop',[['tolga','Hoş geldin! Tolga ben. Bu raflardaki her şeyi kendim denedim, için rahat olsun.'],
       ['tolga','Çantasız dalarsan cebine ancak iki küçük şey sığar. İlk paranla fileli çanta al derim.'],
       ['tolga','Kamera da iyi yatırım: arkeolog da biyolog da fotoğraf istiyor. Sertifika isteyen ekipmanı kursu bitirince satarım.']]);
@@ -455,7 +455,7 @@ function renderNews(v){if(!S.news.length)return;v.append(el('h3','shelf-title','
   for(const n of [...S.news].reverse()){const c=el('div','clip');c.append(el('div','mast','KIYI POSTASI'),el('b','',n.h),el('div','',n.s),el('div','small',(CTY[n.cty]||CTY.tr).n));g0.append(c)}
   v.append(g0)}
 
-// --- Hikâyeden önceki kayıt: katkı puanını geriye dönük hesapla, oynanmış yerlerin sahnelerini atla ---
+// --- Hikayeden önceki kayıt: katkı puanını geriye dönük hesapla, oynanmış yerlerin sahnelerini atla ---
 if(S.oldSave){delete S.oldSave;
   if(S.log.length)for(const k of ['intro','v_prep','ms_first','trial','v_trial','ob_done'])S.seen[k]=1;
   for(const q of QUESTS)if(S.qd[q.id])S.seen['qd_'+q.id]=S.seen['qg_'+q.id]=1}

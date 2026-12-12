@@ -62,9 +62,13 @@ function update(dt){const ox0=p.x,oy0=p.y;
 // G: sıradaki gazı olan tüpe geç. Boş tüpe geçilmez.
 // Alınabilir mi: true ya da engelin açıklaması (ekranda gösterilir)
 function canTake(it){if(it.resc||it.fn)return true;if(it.photo&&!own.cam)return 'Fotoğraf için kamera gerekli';if(it.photo&&S.hand!=='cam')return 'Kamerayı eline al ('+(handSlots().indexOf('cam')+1||'slotta değil')+')';
-  const sz=size(it);if(S.load+sz>bagCap())return 'Çanta dolu: '+sz+' birim sığmıyor · '+S.load+'/'+bagCap();return true}
-function take(it){if(it.fn)return it.fn(it);if(it.resc)return rsGive(it);const c=canTake(it);if(c!==true){toast(it.n+': '+c);sfx('deny');if(c.startsWith('Çanta dolu'))note('bag','Çanta doldu: '+it.n+' mağarada kaldı');return}
-  it.got=it.dv=true;S.load+=size(it);S.carry+=it.v||0;if(!S.train&&!it.goal)(S.dive.found[it.n]=(S.dive.found[it.n]||0)+1);
+  const sz=size(it),c=cont();if(!sz)return true;
+  if(S.ld[c]+sz<=capOf(c))return true;
+  const fb=bagsOn().find(k=>S.ld[k]+sz<=capOf(k)); // elde olmayan ama yeri olan çanta
+  if(fb)return 'Çantayı eline al ('+(handSlots().indexOf(fb)+1)+'): '+(c==='pocket'?'cebine':HANDN[c].toLowerCase()+'ya')+' sığmıyor';
+  return (c==='pocket'?(bagsOn().length?'Çanta dolu':'Cebin dolu')+': '+sz+' birim sığmıyor · cep '+S.ld.pocket+'/'+POCKET:'Çanta dolu: '+sz+' birim sığmıyor · '+S.ld[c]+'/'+capOf(c))}
+function take(it){if(it.fn)return it.fn(it);if(it.resc)return rsGive(it);const c=canTake(it);if(c!==true){toast(it.n+': '+c);sfx('deny');if(/^(Çanta|Cebin) dolu/.test(c))note('bag','Çanta doldu: '+it.n+' mağarada kaldı');return}
+  it.got=it.dv=true;S.load+=size(it);S.ld[cont()]+=size(it);S.carry+=it.v||0;if(!S.train&&!it.goal)(S.dive.found[it.n]=(S.dive.found[it.n]||0)+1);
   sfx(it.photo?'photo':it.ty==='buoy'?'buoy':it.ty==='sample'?'sample':it.ty==='coin'||it.ty==='gem'?'coin':'item');
   const left=items.filter(q=>q.goal&&!q.got).length;
   toast(it.goal?(left?it.n+' tamam, '+left+' kaldı':'Hedefe ulaştın, şimdi girişe dön'):(it.photo?'Fotoğraf: ':'')+it.n+(it.v?' +'+money(it.v):'')+(it.q?' · görev eşyası':'')+(it.card?' · Keşif kartı kazanıldı':''))}
@@ -138,7 +142,7 @@ function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))r
   const rr=dead?null:rsEnd(dead);if(rr)m+=rsMsg(rr);const tr=dead||S.train?null:thEnd();if(tr)m+=tr.msg;
   logDive(dead,why,{rs:rr,th:tr&&tr.log,finds:cnt(dv.filter(it=>!it.photo)),photos:cnt(dv.filter(it=>it.photo)),quests:qs.map(q=>({who:q.who,t:q.t,id:q.id})),sv:sm});
   const L=S.log[S.log.length-1];L.ach=achHave().filter(n=>!a0.includes(n));L.xp=kp()-x0; // bu dalışta kazanılan başarımlar ve katkı puanı
-  S.carry=0;S.load=0;$('msg').textContent=m;storySurface(L);show('hub')}
+  S.carry=0;ldReset();$('msg').textContent=m;storySurface(L);show('hub')}
 // Logbook kaydı: her dalış (kurslar dahil) bir satır
 function logDive(dead,why,x){const d=S.dive;
   S.log.push({...x,avgD:S.time?d.dsum/S.time:0,no:S.log.length+1,where:d.course?crs(d.course).n+(d.course==='trial'?'':' kursu'):CAVES[S.cave].n,cty:d.course?null:CAVES[S.cave].cty,course:!!d.course,ck:d.course||null,mix:d.mix,maxD:d.maxD,
@@ -150,7 +154,7 @@ function begin(){place(E[0],0);p.v=0;p.hx=1;p.hy=0;const a=A();
   S.tanks=[...back,...STS.filter(s=>a[s]).map((s,i)=>({n:'Stage '+(i+1),cap:TANK*.5}))];
   for(const t of S.tanks)t.gas=t.cap;S.cur=0;S.out=S.ox=null;S.hc=S.rate=null;S.dive={maxD:0,dsum:0,found:{},dist:0,s:0,mix:(isCCR(a)?CAT[a.tank].n+' · ':'')+mixOf().n,notes:[],fl:{},minBar:220,gear:gearList()};
   S.hand=S.train?(S.train==='dpv'?'dpv':S.train==='survey'?'reel':null):handSlots()[0];S.pe=null;S.silt=[];S.sk=0;S.lt=null;handHUD();seeReset();
-  for(const it of items)it.dv=false;S.time=0;S.load=0;S.full=null;S.heat=100;S.inCold=false;S.paused=false;show('dive');hudTanks();
+  for(const it of items)it.dv=false;S.time=0;ldReset();S.full=null;S.heat=100;S.inCold=false;S.paused=false;show('dive');hudTanks();
   S.pause=false;S.hold=0;S.near=null;$('goal').textContent=S.train?'Kurs: '+crs(S.train).goal:'';animStart('in');cutStart('in');storyBegin()}
 function train(k){const c=crs(k);S.train=k;S.TL={...L,...c.load};S.timed=!!c.tl;S.tl=c.tl||0;use(c.cave());begin();toast(c.goal)}
 // Dalış başı: önceki dalışın rastgele eşyaları silinir, ülkeye özgü 4 rastgele buluntu ve açık görevlerin eşyaları konur
@@ -204,7 +208,7 @@ function note(key,txt){const n=S.dive&&S.dive.notes;if(!n||S.train)return;const 
 const suitTxt=()=>{const a=A();return (a.suit?CAT[a.suit].n:'elbisesiz')+(a.hood?' ve başlık':', başlıksız')};
 function gearList(){const a=A(),g=[CAT[a.tank].n],ns=nStage(a);if(ns)g.push(ns>1?ns+' stage':'Stage');g.push(a.suit?CAT[a.suit].n:'Elbisesiz');if(a.hood)g.push('Başlık');
   g.push(CAT[a.light].n,CAT[a.fins].n);if(a.comp)g.push(CAT[a.comp].n);
-  for(const k of handSlots())if(k)g.push(HANDN[k]);if(own.compass)g.push('Pusula');if(own.bag2)g.push(CAT.bag2.n);else if(own.bag1)g.push(CAT.bag1.n);return g}
+  for(const k of handSlots())if(k)g.push(HANDN[k]);if(own.compass)g.push('Pusula');return g}
 // Her karede: sırt gazı rezervin (1/3, 73 bar) altına inerse, narkoz, güçlü akıntıyla uzun süre boğuşma
 function diveNotes(dt){if(S.train)return;const d=S.dive;
   for(const t of S.tanks){if(t.n.startsWith('Stage'))continue;const b=t.gas/t.cap*220;if(b<73&&b<d.minBar-1){d.minBar=b;

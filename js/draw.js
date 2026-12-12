@@ -149,14 +149,21 @@ function fishes(cb){for(const e of E){if(!e.seen)continue;const n=Math.floor(e.l
 // --- Dalgıç ---
 // Sağa bakar, merkez gövdede. Mağara trimi: yatay gövde, dizler bükük, paletler yukarıda; hareket ederken kurbağa vuruşu.
 // Fener sol elde (huzme oradan çıkar), sağ elde eldeki eşya (kamera / makara / DPV). Tüpler, stage, elbise ve başlık ekipmandan.
-const SUITC={w3s:'#3a4f66',w5:'#34465a',semi:'#2e3c4e',dry:'#ff6b3d'},SUITA={w3s:'#7df0ff',w5:'#ffd23f',semi:'#ff6b3d',dry:'#2e3c4e'},SKIN='#f0c098';
+const SUITC={w3s:'#3a4f66',w5:'#34465a',semi:'#2e3c4e',dry:'#22252b'},SUITA={w3s:'#7df0ff',w5:'#ffd23f',semi:'#ff6b3d',dry:'#e2312a'},SKIN='#f0c098';
 const LAMP_TOP=[44,-8],LAMP_SIDE=[44,5]; // fener başı (huzmenin çıktığı yer)
 function limb(x0,y0,x1,y1,w,c){g.lineCap='round';g.strokeStyle=INK;g.lineWidth=w+4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
   g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}
 function fin(x,y,an,sp,c){g.save();g.translate(x,y);g.rotate(an);
   shape(c,()=>{g.moveTo(0,-3);g.lineTo(-20,-6-sp);g.quadraticCurveTo(-24,0,-20,6+sp);g.lineTo(0,3);g.closePath()});
   g.strokeStyle='rgba(26,20,48,.5)';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,0);g.lineTo(-19,0);g.stroke();g.restore()}
+// DPV (Suex XJoy 7'yi andırır, beyaz, kapalı pervane): x arka (pervane kafesi) ucu, burun +x yönünde, ~32x14
+function dpvMini(x,y){shape('#2a2f3a',()=>g.roundRect(x,y-7,6,14,2));
+  g.strokeStyle='#5b6478';g.lineWidth=1;g.beginPath();for(const dy of [-3,0,3]){g.moveTo(x+1,y+dy);g.lineTo(x+5,y+dy)}g.stroke();
+  shape('#f4f6fa',()=>g.roundRect(x+5,y-6,27,12,[2,6,6,2]));g.fillStyle='#e2312a';g.fillRect(x+19,y-6,2,12);
+  g.fillStyle='rgba(26,20,48,.18)';g.fillRect(x+7,y+2,22,3)}
 function heldItem(it,x,y){
+  if(it==='dpv'){g.save();g.translate(x-2,y+3);g.scale(.7,.7);dpvMini(0,0);g.restore();return}
+  if(it==='bag1'||it==='bag2'){shape(it==='bag2'?'#ff8a3d':'#ffd23f',()=>g.ellipse(x+3,y+8,it==='bag2'?7:6,it==='bag2'?9:8,0,0,7));return}
   if(it==='cam'){shape('#2a2f3a',()=>g.roundRect(x-2,y-7,14,12,3));shape('#9fd8ff',()=>g.arc(x+12,y-1,4,0,7));
     g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.moveTo(x+4,y-7);g.lineTo(x+4,y-13);g.stroke();shape('#f4f1e6',()=>g.roundRect(x+1,y-17,7,5,2))}
   else if(it==='reel'){shape('#ff8a3d',()=>g.arc(x+4,y,7,0,7));shape('#f4f1e6',()=>g.arc(x+4,y,3,0,7));
@@ -184,7 +191,7 @@ function diver(top){const a=A(),moving=S.mv&&!dpvOn(),ph=TM*(moving?5.5:1.2),kic
     // kollar: sol el fener, sağ el eşya (DPV'de iki el kola)
     const lh=dpv?[38,-4]:[40,-8],rh=dpv?[38,4]:[34,9];
     for(const [h,sg] of [[lh,-1],[rh,1]]){const ex=22,ey=sg*16;limb(8,sg*10,ex,ey,7,limbC);limb(ex,ey,h[0]-4,h[1],6,limbC)}
-    if(dpv){shape('#8a94a6',()=>g.roundRect(36,-6,30,12,5));g.fillStyle='#ffd23f';g.fillRect(64,-9,3,18)}
+    if(dpv)dpvMini(34,0);
     else{shape('#3a4250',()=>g.roundRect(lh[0]-6,lh[1]-3,10,6,2));g.fillStyle='#fff7c8';g.fillRect(lh[0]+3,lh[1]-3,2,6);heldItem(hand,rh[0],rh[1])}
     // baş: başlık ya da saç, maske kayışı, maske camı
     shape(a.hood?'#1d2530':'#5a3a24',()=>g.arc(18,0,8,0,7));
@@ -216,7 +223,7 @@ function diver(top){const a=A(),moving=S.mv&&!dpvOn(),ph=TM*(moving?5.5:1.2),kic
     shape('#7df0ff',()=>g.roundRect(31,-11,8,8,2));g.strokeStyle='#2a2f3a';g.lineWidth=2;g.beginPath();g.moveTo(31,-8);g.lineTo(21,-9);g.stroke();
     shape('#2a2f3a',()=>g.roundRect(33,-2,6,5,2)); // regülatör
     // kol: fener ya da DPV
-    if(dpv){limb(14,-2,36,4,7,limbC);shape('#8a94a6',()=>g.roundRect(34,0,30,11,5));g.fillStyle='#ffd23f';g.fillRect(62,-3,3,17)}
+    if(dpv){limb(14,-2,36,4,7,limbC);dpvMini(32,5.5)}
     else{limb(14,-1,27,7,7,limbC);limb(27,7,36,5,6,limbC);shape('#3a4250',()=>g.roundRect(36,2,9,6,2));g.fillStyle='#fff7c8';g.fillRect(44,2,2,6);
       if(hand==='cam'||hand==='reel')heldItem(hand,30,12)}
     if(a.comp){shape(a.comp==='c3'?'#7df0ff':'#2a2f3a',()=>g.roundRect(22,3,6,5,1.5))}}}
@@ -525,7 +532,7 @@ function hud(){const lv=compLv(),c=lv>=2,rows=$('tanks').children;
   // Vücut ısısı teknik bilgisayardan itibaren (altında üşüme yalnız ekran kenarında ve uyarılarla hissedilir)
   const hb=$('heat');hb.style.display=c&&!S.train?'':'none';hb.textContent='Vücut ısısı %'+Math.ceil(S.heat)+(S.heat<50?' · titreme':'');
   hb.className='small'+(S.heat<25?' cold2':S.heat<50?' cold1':'');$('time').textContent=Math.floor((S.time||0)*KT/60)+' dk';$('money').textContent=money(S.carry)+' / '+money(S.bank);
-  const dr=Math.round(drag()*100);$('bag').textContent=S.train?'':'Çanta '+S.load+'/'+bagCap()+(dr?' · sürtünme %'+dr:'')}
+  const dr=Math.round(drag()*100);$('bag').textContent=S.train?'':['pocket',...bagsOn()].map(k=>(k===cont()?'✋ ':'')+(k==='pocket'?'Cep':HANDN[k].split(' ')[0])+' '+S.ld[k]+'/'+capOf(k)).join(' · ')+(dr?' · sürtünme %'+dr:'')}
 // Mini harita (yalnız pusula takılıyken). Hatlı kısım her zaman görünür (önceki dalışların hattı e.sv, Tayland e.rl,
 // bu dalışta döşenen e.mx; lineLen yukarıda): mavi tünel ve beyaz hat. Hatsız kısımdan yalnız bu dalışta görülenler (e.kv) gri; yeni dalışta boştur.
 function miniMap(){if(!compassOn())return;

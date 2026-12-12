@@ -1,4 +1,4 @@
-// --- Dalış öncesi ve sonrası kısa sahneler (hikâye sahneleriyle aynı çizgi film dili) ---
+// --- Dalış öncesi ve sonrası kısa sahneler (hikaye sahneleriyle aynı çizgi film dili) ---
 // Giriş: dalgıç kıyıda kuşanır: maskeyi indirir, regülatörü ağzına alır, feneri yakar, "tamam" işareti verir. Sonra oyundaki dev adım (animStart 'in').
 // Çıkış: oyunda yüzeye yükselişten sonra; maske alında, regülatör göğüste, saçından, çenesinden, elbisesinden damlalar damlar, başını silkeler.
 // Görünüm ekipmandan: elbise rengi ve şeridi (draw.js SUITC/SUITA), başlık, tüp düzeni, eldiven (kuru elbisede).
@@ -38,8 +38,15 @@ function cutDiver(x,st,t){const a=A(),cx=150,hy=150,P=(c,f)=>{x.fillStyle=c;x.be
     P('#3a404c',()=>x.roundRect(cx-44,hy+30,88,210,12));P('#23272e',()=>x.roundRect(cx-52,hy+14,104,44,12));P('#7df0ff',()=>x.arc(cx-36,hy+36,4,0,7))} // kanister ve kafa
   // gövde (elbise)
   P(suit,()=>{x.moveTo(36,360);x.bezierCurveTo(36,262,80,236,cx,234);x.bezierCurveTo(220,236,264,262,264,360)});
-  if(acc){x.strokeStyle=acc;x.lineWidth=10;x.beginPath();x.moveTo(70,272);x.quadraticCurveTo(cx,250,230,272);x.stroke()}
-  if(a.suit==='dry'){P('#1d2530',()=>x.roundRect(cx-22,236,44,24,10));x.strokeStyle='#c8ccd2';x.lineWidth=4;x.beginPath();x.moveTo(60,300);x.lineTo(240,300);x.stroke()} // boyun contası, fermuar
+  if(acc&&a.suit!=='dry'){x.strokeStyle=acc;x.lineWidth=10;x.beginPath();x.moveTo(70,272);x.quadraticCurveTo(cx,250,230,272);x.stroke()}
+  if(a.suit==='dry'){// E.Motion Plus'ı andırır: gri omuz paneli, kırmızı biye, soldan sağa çapraz ön fermuar, göğüste şişirme valfi
+    x.save();x.beginPath();x.moveTo(36,360);x.bezierCurveTo(36,262,80,236,cx,234);x.bezierCurveTo(220,236,264,262,264,360);x.clip();
+    x.fillStyle='#5a606b';x.beginPath();x.moveTo(20,226);x.lineTo(280,226);x.lineTo(280,284);x.lineTo(230,272);x.quadraticCurveTo(cx,250,70,272);x.lineTo(20,284);x.closePath();x.fill();x.restore();
+    x.strokeStyle=acc;x.lineWidth=4;x.beginPath();x.moveTo(70,272);x.quadraticCurveTo(cx,250,230,272);x.stroke();
+    P('#1d2530',()=>x.roundRect(cx-22,236,44,24,10)); // boyun contası
+    x.strokeStyle='#111';x.lineWidth=7;x.beginPath();x.moveTo(236,276);x.lineTo(92,362);x.stroke();
+    x.strokeStyle='#c8ccd2';x.lineWidth=3;x.setLineDash([3,3]);x.stroke();x.setLineDash([]); // fermuar
+    P('#8a909c',()=>x.arc(cx+4,322,11,0,7));P('#2a2f3a',()=>x.arc(cx+4,322,5,0,7))}
   if(isSM(a))for(const s of [-1,1])P(steel,()=>x.roundRect(cx+s*118-20,270,40,120,[18,18,4,4])); // kolların altında yan tüpler
   // kanat (BCD) kemerleri ve D-halkaları
   x.strokeStyle='#14181f';x.lineWidth=12;for(const s of [-1,1]){x.beginPath();x.moveTo(cx+s*36,238);x.lineTo(cx+s*44,360);x.stroke()}
