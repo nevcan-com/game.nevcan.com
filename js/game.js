@@ -118,8 +118,8 @@ function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))r
   // logbook için bu dalışın buluntu ve fotoğrafları (gaz biterse buluntular mağarada kalır, kaydedilmez)
   const dv=!S.train&&!dead?items.filter(it=>it.dv&&it.got&&!it.goal):[],cnt=a=>Object.entries(a.reduce((o,it)=>(o[it.n]=(o[it.n]||0)+1,o),{})).map(([n,k])=>k>1?n+' ×'+k:n);
   if(S.train){const k=S.train,done=!dead&&items.filter(it=>it.goal).every(it=>it.got);S.dive.ok=done;
-    if(k==='trial')m=done?(S.seen.trial=1,'Deneme dalışı tamam! Tuşları öğrendin; şimdi Mavi Kuyu’ya gerçek bir dalış yapabilirsin.')
-      :(dead?why:'Hedefe ulaşmadan çıktın.')+' Deneme dalışını dalış merkezinden tekrar yapabilirsin.';
+    if(k==='trial')m=done?(S.seen.trial=1,'Check dive tamam! Tuşları öğrendin; şimdi Mavi Kuyu’ya gerçek bir dalış yapabilirsin.')
+      :(dead?why:'Hedefe ulaşmadan çıktın.')+' Check dive’ı dalış merkezinden tekrar yapabilirsin.';
     else if(done){cert[k]=1;S.tab='courses';if(k==='survey')S.line+=200; // kurs makarası
       m='Sertifika kazandın: '+TR[k].n+'. Kartın dalış merkezinde açıldı. '+({
         nitrox:'Dalış merkezinde artık Nitrox 32 dolumu seçebilirsin.',

@@ -60,7 +60,7 @@ if(TL){
 
   // --- Kısa sorular: ekran sakinken (dalış, sahne ve brifing dışında) sırayla sorulur, her biri bir kez ---
   const YN=['👍 Evet','🤔 Kısmen','👎 Hayır'];
-  var QS={q_trial:['Deneme dalışında tuşlar ve hedef anlaşılır mıydı?',YN],
+  var QS={q_trial:['Check dive’da tuşlar ve hedef anlaşılır mıydı?',YN],
     q_dive1:['İlk gerçek dalışın nasıldı? Ne yapman gerektiğini anladın mı?',YN],
     q_course:['İlk kursunun hedefi açık mıydı?',YN],
     q_dead1:['Dalışın neden bittiğini anladın mı? Önceden fark edebilir miydin?',YN],

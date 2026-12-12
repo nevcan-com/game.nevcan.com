@@ -171,32 +171,37 @@ button.tag:disabled::before{background:#0a1838}
 .acc>.l{width:100%}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stats>div{display:flex;flex-direction:column;background:#12305c;border-radius:8px;padding:6px 10px}
-/* Dalış planı: dalgıcın yazı tahtası (wet notes) */
-.pn.plan{background:#e4ecee;border-color:#9fb8c4;color:#1a2a3a;box-shadow:inset 0 0 0 4px #f3f7f8}
-.pn.plan>header{border-bottom-color:#b9cbd3}
-.pn.plan>header .small,.pn.plan .l,.pn.plan .note{color:#4d6476}
-.pn.plan .l{font-weight:800}
+/* Dalış planı: diğer kartlarla aynı koyu tema; değerler noktalı satırlarda, footer'da Dalışa başla */
+.pn.plan{background:#0c1d40}
+.pn.plan .l{color:#a9c4e6;font-weight:800}.pn.plan .note{color:#8fb0d6}
+.pn.plan .pfoot{position:sticky;bottom:-20px;z-index:2;box-shadow:0 -8px 14px rgba(4,11,28,.55);margin:2px -12px -12px;padding:12px;background:#0e2450;border-top:2px solid #17407a;border-radius:0 0 12px 12px}.pn.plan .pfoot #dive{width:100%;min-height:48px}
 .ps{display:flex;flex-direction:column;gap:3px}
 .ps>.l{margin-bottom:3px}
-.ps+.ps{padding-top:10px;border-top:1px dashed #9fb8c4}
-.row{display:flex;align-items:baseline;gap:6px;font-size:13px}
-.row i{flex:1;border-bottom:2px dotted #9fb8c4;transform:translateY(-3px)}
-.row b{font-size:14px;text-align:right}
-.row.cold b{color:#1572a8}.row.bad b{color:#c0281f}
+.ps+.ps{padding-top:10px;border-top:1px dashed #24508a}
+.row{display:flex;align-items:baseline;gap:6px;font-size:13px;color:#dce8f6}
+.row i{flex:1;border-bottom:2px dotted #2f5f9a;transform:translateY(-3px)}
+.row b{font-size:14px;text-align:right;color:#fff}
+.row.cold b{color:#7fd0ff}.row.bad b{color:#ff8a7a}
 .note{margin-top:4px;line-height:1.4}
-.warn{background:#ffe1d8;color:#9c1d12;border-radius:8px;padding:6px 8px;line-height:1.4}
-.mixes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:5px}
+.warn{background:rgba(255,110,90,.14);color:#ffb4a8;border:1px solid #a8402e;border-radius:8px;padding:6px 8px;line-height:1.4}
+.mixes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.mixes .mx{grid-column:span 3}
+.mixes .mx.he{grid-column:span 2;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:5px;row-gap:2px;padding:7px 7px}
+.mixes .mx.he i{grid-row:1;grid-column:1;width:12px;height:12px}.mixes .mx.he.on i{border-width:3px}
+.mixes .mx.he b{grid-row:1;grid-column:2;font-size:12.5px;white-space:nowrap}
+.mixes .mx.he .small{grid-row:2;grid-column:1/-1}.mixes .mx.he .pr{grid-row:3;grid-column:1/-1;font-size:12px}
 .mx{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;
-  min-height:0;padding:7px 10px;background:#f6f9fa;color:#1a2a3a;border:2px solid #c3d3da;border-radius:10px;font-weight:400}
-.mx i{grid-row:1/3;width:14px;height:14px;border-radius:50%;border:2px solid #7f99a8;box-sizing:border-box}
-.mx b{font-size:14px}.mx .small{grid-column:2;color:#4d6476;font-size:11px}
+  min-height:0;padding:7px 10px;background:#12305c;color:#fff;border:2px solid #2f6fb0;border-radius:10px;font-weight:400;box-shadow:none}
+.mx i{grid-row:1/3;width:14px;height:14px;border-radius:50%;border:2px solid #a9c4e6;box-sizing:border-box}
+.mx b{font-size:14px}.mx .small{grid-column:2;color:#a9c4e6;font-size:11px}
 .mx .pr{grid-column:3;grid-row:1/3;font-weight:800;font-size:13px}
-.mx:hover:not(:disabled){border-color:#2f6fb0}
-.mx.on{border-color:#1a1430;background:#ffd23f}
+.mx:hover:not(:disabled){border-color:#5ad1ff}
+.mx.on{border-color:#ffd23f;background:#ffd23f;color:#1a1430}
 .mx.on i{border:4px solid #1a1430}
 .mx.on .small{color:#3a3010}
-.mx:disabled{background:transparent;color:#8aa0ad;border-style:dashed}
-.mx:disabled .small{color:#8aa0ad}
+.mx:disabled{background:transparent;color:#6f86a8;border-style:dashed;border-color:#24508a}
+.mx:disabled .small{color:#6f86a8}
+.mx i.lk{border:0;width:auto;height:auto;font-style:normal;font-size:12px;line-height:1;opacity:.75}
 
 /* Kartlar */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:10px}

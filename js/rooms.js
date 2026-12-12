@@ -59,7 +59,7 @@ Object.assign(LOOK,{mateo:{skin:'#b07a50',hair:'#1a1410',st:'short',top:'apron',
   nok:{skin:'#c99a6e',hair:'#141010',st:'bun',top:'suit',col:'#232a3a',acc:'#c8102e'}});
 
 // Oda: duvar ve zemin ülkeden; mekana göre pencere, raflar, eşyalar ve öndeki tezgah/masa/vitrin
-function roomDraw(x,W,H,cty,t,talk,blink,kind){kind=kind||'center';const R=roomPal(cty,kind),air=kind==='travel',who=(HOST[kind]||INSTR)[cty]||HOST[kind].tr;
+function roomDraw(x,W,H,cty,t,talk,blink,kind,solo){kind=kind||'center';const R=roomPal(cty,kind),air=kind==='travel',who=(HOST[kind]||INSTR)[cty]||HOST[kind].tr;
   const wg=x.createLinearGradient(0,0,0,H*.72);wg.addColorStop(0,R.wall[0]);wg.addColorStop(1,R.wall[1]);x.fillStyle=wg;x.fillRect(0,0,W,H);
   if(kind==='museum'){x.fillStyle='rgba(20,16,30,.55)';x.fillRect(0,0,W,H*.72)}
   if(cty==='th'&&!air){x.strokeStyle='rgba(60,40,20,.25)';x.lineWidth=2;for(let y=24;y<H*.72;y+=28){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}}
@@ -113,9 +113,9 @@ function roomDraw(x,W,H,cty,t,talk,blink,kind){kind=kind||'center';const R=roomP
   x.fillStyle=kind==='museum'?'#3a3242':R.floor;x.fillRect(0,H*.72,W,H*.28);
   if(air){x.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<W;i+=80)x.fillRect(i,H*.72,1.5,H*.28);x.fillRect(0,H*.86,W,1.5);const rf=x.createLinearGradient(0,H*.72,0,H);rf.addColorStop(0,'rgba(255,255,255,.35)');rf.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rf;x.fillRect(0,H*.72,W,H*.28)}
   else{x.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<W;i+=48)x.fillRect(i,H*.72,2,H*.28)}
-  // Kişi
-  const pc=RM.pc||(RM.pc=document.createElement('canvas'));pc.width=300;pc.height=360;portrait(pc.getContext('2d'),who,t,talk,blink);
-  x.drawImage(pc,W*.3,H*.2,W*.42,W*.42*1.2);
+  // Kişi (solo: ara sahne arka planında kişi çizilmez; karakterler sahnenin kendi portreleriyle gelir)
+  if(!solo){const pc=RM.pc||(RM.pc=document.createElement('canvas'));pc.width=300;pc.height=360;portrait(pc.getContext('2d'),who,t,talk,blink);
+  x.drawImage(pc,W*.3,H*.2,W*.42,W*.42*1.2)}
   // Önde: tezgah (dalış merkezi, mağaza), masa (üniversite), vitrin (müze)
   if(kind==='uni'){x.fillStyle='#8a6a4a';x.fillRect(W*.14,H*.7,W*.72,H*.06);x.fillStyle='#6a4a2a';x.fillRect(W*.18,H*.76,W*.05,H*.24);x.fillRect(W*.77,H*.76,W*.05,H*.24);
     img('p_log',W*.2,H*.6,48);x.fillStyle='#3a404c';x.fillRect(W*.66,H*.6,10,28);x.fillRect(W*.64,H*.68,28,6);x.fillStyle='#7df0ff';x.beginPath();x.arc(W*.66+5,H*.6,6,0,7);x.fill();return}
@@ -145,9 +145,10 @@ function roomPanel(v,kind,line){const cty=S.country,who=(HOST[kind]||INSTR)[cty]
   RM.raf=requestAnimationFrame(loop)}
 // Sahnenin dışında kalan alan: üstte tavan ve duvar, altta uzayan zemin
 function roomShell(x,LW,LH,ox,oy,cty,kind){const R=roomPal(cty,kind),fy=oy+480*.72,dark=kind==='museum';
-  x.fillStyle=dark?'#2a2434':R.wall[0];x.fillRect(0,0,LW,fy);x.fillStyle=dark?'#3a3242':R.floor;x.fillRect(0,fy,LW,LH-fy);
+  const wg=x.createLinearGradient(0,oy,0,fy);wg.addColorStop(0,R.wall[0]);wg.addColorStop(1,R.wall[1]);x.fillStyle=wg;x.fillRect(0,0,LW,fy);if(dark){x.fillStyle='rgba(20,16,30,.55)';x.fillRect(0,0,LW,fy)}x.fillStyle=dark?'#3a3242':R.floor;x.fillRect(0,fy,LW,LH-fy);
   if(kind==='travel'){x.fillStyle='rgba(255,255,255,.5)';for(let i=ox%80;i<LW;i+=80)x.fillRect(i,fy,1.5,LH-fy);for(let y=fy+67;y<LH;y+=67)x.fillRect(0,y,LW,1.5);
-    x.fillStyle=R.red;x.fillRect(0,oy+480*.5,ox,480*.035);x.fillRect(ox+640,oy+480*.5,LW,480*.035);return}
+    const rf=x.createLinearGradient(0,fy,0,oy+480);rf.addColorStop(0,'rgba(255,255,255,.35)');rf.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rf;x.fillRect(0,fy,LW,480*.28);
+    for(const [a0,b0] of [[0,ox],[ox+640,LW]]){x.fillStyle=R.red;x.fillRect(a0,oy+480*.5,b0-a0,480*.035);x.fillStyle='#fff';x.fillRect(a0,oy+480*.535,b0-a0,480*.008)}return}
   x.fillStyle='rgba(0,0,0,.12)';for(let i=ox%48;i<LW;i+=48)x.fillRect(i,fy,2,LH-fy);
   for(let y=fy+40;y<LH;y+=40){x.fillRect(0,y,LW,2)}}
 function roomTrim(x,LW,LH,ox,oy,kind){if(oy<8)return;const dark=kind==='museum';
@@ -162,6 +163,9 @@ function roomTrim(x,LW,LH,ox,oy,kind){if(oy<8)return;const dark=kind==='museum';
   for(const u of [.22,.78]){const lx=ox+640*u;x.strokeStyle='#3a3a44';x.lineWidth=2;x.beginPath();x.moveTo(lx,0);x.lineTo(lx,oy*.55);x.stroke();
     x.fillStyle=dark?'#6a5a40':'#2f3a4a';x.beginPath();x.moveTo(lx-22,oy*.55+18);x.lineTo(lx-9,oy*.55);x.lineTo(lx+9,oy*.55);x.lineTo(lx+22,oy*.55+18);x.fill();
     const g=x.createRadialGradient(lx,oy*.55+18,2,lx,oy*.55+30,90);g.addColorStop(0,'rgba(255,236,180,.55)');g.addColorStop(1,'rgba(255,236,180,0)');x.fillStyle=g;x.fillRect(lx-90,oy*.55+10,180,120)}}
+// Ara sahne arka planı: mekanın iç mekanı (sayfadakiyle aynı oda, ülkeye göre), kişisiz, ekranı kaplar
+function roomScene(x,w,h,kind){const cty=S.country,k=Math.min(w/640,h/480),LW=w/k,LH=h/k,ox=(LW-640)/2,oy=(LH-480)*.35;
+  x.save();x.setTransform(k,0,0,k,0,0);roomShell(x,LW,LH,ox,oy,cty,kind);x.save();x.translate(ox,oy);roomDraw(x,640,480,cty,0,false,false,kind,true);x.restore();roomTrim(x,LW,LH,ox,oy,kind);x.restore()}
 const centerRoom=(v,line)=>roomPanel(v,'center',line);
 // Mağaza, Üniversite, Müze: solda oda, sağda sayfanın asıl içeriği
 function roomWrap(v,kind,inner,line){v.className='';{const w=el('div','v-room');v.append(w);v=w}roomPanel(v,kind,line);const r=el('div');inner(r);r.classList.add('rcol');v.append(r)}

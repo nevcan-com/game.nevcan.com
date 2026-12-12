@@ -111,6 +111,8 @@ function sceneBg(x,w,h,kind){
   const img=(k,a,b,s)=>x.drawImage(gearCanvas(k,s),a,b,s,s);
   const flag=(a,b)=>{R('#8a6a4a',a,b,6,160);R('#d8322a',a+6,b,70,48);x.strokeStyle='#fff';x.lineWidth=9;x.beginPath();x.moveTo(a+8,b+2);x.lineTo(a+74,b+46);x.stroke()};
   x.clearRect(0,0,w,h);
+  // Mekan sahneleri, sayfadaki iç mekanın aynısı önünde geçer (js/rooms.js); havalimanı terminali dahil
+  const RK={center:'center',shop:'shop',uni:'uni',museum:'museum',airport:'travel'}[kind];if(RK&&typeof roomScene==='function'){roomScene(x,w,h,RK);return}
   if(kind==='town'||kind==='kara'){const night=kind==='kara';
     x.fillStyle=grad(0,h*.6,...(night?['#03060f','#0b1a33','#1a2a44']:['#1b4a7a','#6b7fa8','#f2a65a']));x.fillRect(0,0,w,h);
     if(night){x.fillStyle='#e8eef8';x.beginPath();x.arc(w*.8,h*.16,30,0,7);x.fill()}
@@ -283,7 +285,7 @@ function storyAfterShow(s){
       ['selin','Hoş geldin! Ben Selin, buranın eğitmeniyim. Mağara dalgıcı kartın elinde; gerisini birlikte öğreneceğiz.'],
       ['selin','Kasabada her şey birkaç adım ötede: Mağaralar, Mağaza, dalış merkezi, Üniversite ve Müze. Havalimanı Üniversite’nin arkasında, pistin önünde; Logbook ve sertifikaların yukarıda.'],
       ['selin','Burada bilim insanlarıyla çalışırız. Bulduğun eserler müzeye, numuneler üniversiteye gider; sen de bulucu ödülü alırsın.'],
-      ['selin','Önce dalış merkezinde kısa bir deneme dalışı yapalım; tuşları orada öğrenirsin. Sonra ilk gerçek dalışın Mavi Kuyu.'],
+      ['selin','Önce dalış merkezinde kısa bir check dive yapalım; tuşları orada öğrenirsin. Sonra ilk gerçek dalışın Mavi Kuyu.'],
       ['selin','Kuralı biliyorsun: gazın üçte biri içeri, üçte biri dışarı, üçte biri rezerv.']]);
     obCheck();kpCheck()}
   if(s==='page'){const pg=S.page;
@@ -293,7 +295,7 @@ function storyAfterShow(s){
     if(pg==='shop')sc('v_shop','shop',[['tolga','Hoş geldin! Tolga ben. Bu raflardaki her şeyi kendim denedim, için rahat olsun.'],
       ['tolga','Çantasız dalarsan cebine ancak iki küçük şey sığar. İlk paranla fileli çanta al derim.'],
       ['tolga','Kamera da iyi yatırım: arkeolog da biyolog da fotoğraf istiyor. Sertifika isteyen ekipmanı kursu bitirince satarım.']]);
-    if(pg==='center'&&!S.seen.trial)sc('v_trial','center',[['selin','Deneme dalışı ücretsiz. Kısa ve sığ bir tünel: yüzmeyi, hızlı yüzmeyi, görünümü ve bir şey almayı deneyeceksin.'],
+    if(pg==='center'&&!S.seen.trial)sc('v_trial','center',[['selin','Check dive ücretsiz. Kısa ve sığ bir tünel: yüzmeyi, hızlı yüzmeyi, görünümü ve bir şey almayı deneyeceksin.'],
       ['selin','Başlamadan önce sana yapacaklarını ve tuşları özetleyeceğim. Her kurstan önce de böyle bir özet var.']]);
     else if(pg==='center')sc('v_center','center',[['selin','Kurslar burada. Her kurs bir eğitim dalışı: geçersen kartın açılır, kalırsan ücretsiz tekrar.'],
       ['selin','Burada Nitrox, Tech 1, Tech 2, DPV ve Cave Survey veriyoruz. Sidemount, CCR ve Tech 3 gibi kursları başka ülkelerin dalış merkezlerinde bulursun.'],
@@ -378,7 +380,7 @@ function kpCheck(){
 
 // --- Onboarding: Selin kasabada sıradaki adımı gösterir. Atlanabilir; her adım bir kez. ---
 function obStep(){if(S.seen.ob_off||S.seen.ob_done)return null;
-  if(!S.seen.trial)return {k:'center',t:'Önce dalış merkezinde ücretsiz bir deneme dalışı: tuşları orada öğrenirsin.'};
+  if(!S.seen.trial)return {k:'center',t:'Önce dalış merkezinde ücretsiz bir check dive: tuşları orada öğrenirsin.'};
   if(!S.log.some(d=>!d.course))return {k:'caves',t:'İlk dalışın: Mağaralar → Mavi Kuyu. Sığ ve güvenli bir girişi var.'};
   if(!S.seen.v_uni)return {k:'uni',t:'Görevler Üniversite’deki panoda. Araştırmacılar ve Kemal Bey seni bekliyor.'};
   if(!S.seen.v_shop)return {k:'shop',t:'Kazandığınla Mağaza’dan ilk ekipmanını al: fileli çanta ya da kamera.'};
@@ -401,7 +403,7 @@ function storyDecorate(s){const st=obStep();
   if(s==='page'&&S.page==='center'&&st&&!S.seen.trial){const b=document.querySelector('#view .cnote button');if(b)b.classList.add('hint')}
   if(s==='levels'&&st&&st.k==='caves'){const b=document.querySelector('#caveList .cave button');if(b)b.classList.add('hint')}}
 
-// --- Dalış ipuçları: deneme dalışında Selin adım adım tuşları öğretir (ekranın altında) ---
+// --- Dalış ipuçları: check dive’da Selin adım adım tuşları öğretir (ekranın altında) ---
 const TIP={n:-1,s0:false,run:0,mv:0};
 const TIPS=['WASD ya da oklarla yüz.','Shift’i basılı tut: hızlı yüzersin ama gaz tüketimin 2,5 katına çıkar.',
   'Boşluk ya da Tab: görünüm değişir. Yandan görünümde derinliği, tavanı ve tabanı görürsün.',
@@ -418,7 +420,7 @@ function diveTips(){const t=$('tip');if(TIP.n<0||S.paused||S.pause){t.style.disp
   if(TIP.n===4&&got('Şamandıra'))TIP.n=5;
   t.style.display='block';t.textContent='Selin: '+TIPS[TIP.n]}
 
-// --- Eğitim özeti: her kurstan (ve deneme dalışından) önce ne yapılacağı ve tuşlar ---
+// --- Eğitim özeti: her kurstan (ve check dive’dan) önce ne yapılacağı ve tuşlar ---
 const KEYS0=[['WASD / oklar','yüz'],['Boşluk / Tab','görünüm: üstten ↔ yandan'],['E','girişte yüzeye çık'],['Esc / P','duraklat']];
 const BRIEF={
   trial:{s:['Girişten tünele yüz; Shift ile bir süre hızlı yüz.','Boşluk ya da Tab ile yandan görünüme geç, derinliğe bak.','Eğitim sikkesinin üstünde C’yi basılı tut: halka dolunca alınır.','Şamandıraya dokun, girişe dön ve E ile çık.'],

@@ -81,7 +81,8 @@ function render(){const [t,sub,ic,f]=PAGES[S.page],prep=S.page==='prep';
   if(S.page==='logd'){const d=S.log.find(q=>q.no===S.logNo);$('pageTitle').textContent='Dalış #'+S.logNo;$('pageSub').textContent=d?d.where+(d.cty?' · '+CTY[d.cty].n:d.at?' · '+CTY[d.at].n:''):''}
   gearIcon($('pageIcon').getContext('2d'),ic,88,88);
   $('back').title=prep?'Mağaralara dön':S.page==='logd'?'Logbook’a dön':'Kasabaya dön';$('back').setAttribute('aria-label',$('back').title);
-  $('page').querySelector('.actions').style.display=prep?'':'none';
+  // Dalışa başla düğmesi dalış planı kartının altında (footer); sayfa yeniden çizilmeden önce yerine (.actions, gizli) döner
+  const act=$('page').querySelector('.actions');act.style.display='none';if($('dive'))act.append($('dive'));
   $('page').querySelector('.box').classList.toggle('prep',prep);
   const v=$('view');v.innerHTML='';v.className='v-'+S.page;f(v)}
 
@@ -90,9 +91,9 @@ function render(){const [t,sub,ic,f]=PAGES[S.page],prep=S.page==='prep';
 const caveMax=cv=>{const m=/–(\d+) m/.exec(cv.info||'');return m?+m[1]:0};
 function renderMix(box){
   const g=el('div','mixes');
-  for(const k in MIX){const m=MIX[k],locked=m.need&&!cert[m.need],c=fillCost(k),b=el('button','mx'+(S.mix===k?' on':''));
+  for(const k in MIX){const m=MIX[k],locked=m.need&&!cert[m.need],c=fillCost(k),b=el('button','mx'+(m.he?' he':'')+(S.mix===k?' on':'')); // üstte hava ve nitrox (2), altta trimixler (3)
     const lim=m.he?m.max+' m’ye kadar':m.o2>.21?'MOD '+modOf(m)+' m · tüketim −%'+Math.round((1-m.scr)*100):'O₂ %21';
-    b.append(el('i'),el('b','',m.n),el('span','small',locked?TR[m.need].n+' gerekli':lim),el('span','pr',locked?'🔒':c?money(c):'ücretsiz'));
+    b.append(locked?el('i','lk','🔒'):el('i'),el('b','',m.n),el('span','small',locked?TR[m.need].n+' gerekli':lim),el('span','pr',c?money(c):'ücretsiz')); // kilitliyse radyo yerine kilit
     b.disabled=!!locked;b.onclick=()=>{S.mix=k;render()};g.append(b)}
   box.append(g);
   if(isCCR(A()))box.append(el('div','small note','CCR’de seçtiğin karışım diluent olur; ppO₂ 1,3’te sabit.'));
@@ -130,7 +131,8 @@ function certCard(n,sub,icon,has){const c=el('div','cert'+(has?' has':''));
 function renderCourses(v){v.className='';{const w=el('div','v-center');v.append(w);v=w}const list=[];
   const note=(n,d,icon,badge,btn)=>{const c=el('div','cnote');const h=el('div','cn-h');h.append(gearCanvas(icon,44),el('b','',n));c.append(h,el('div','small',d));
     if(badge)c.append(el('div','creq',badge));c.append(btn);list.push(c)};
-  if(!S.seen.trial){const tb=el('button','','Başla (ücretsiz)');tb.onclick=()=>brief('trial');note('Deneme dalışı','Tuşları öğren: yüzme, hızlı yüzme, görünüm, alma','single',null,tb)}
+  // Check dive her zaman panoda ve her zaman ücretsiz: tuşları tekrar etmek isteyen istediği zaman yapar
+  {const tb=el('button','',S.seen.trial?'Tekrar yap (ücretsiz)':'Başla (ücretsiz)');tb.onclick=()=>brief('trial');note('Check dive',S.seen.trial?'Tuşları tekrar et: yüzme, hızlı yüzme, görünüm, alma. Her zaman ücretsiz.':'Tuşları öğren: yüzme, hızlı yüzme, görünüm, alma','single',null,tb)}
   let open=0;for(const k in TR){const c=TR[k];
     if(cert[k]||!crsHere(k))continue; // kazanılmış ya da bu ülkede verilmeyen kurs panoda yok
     const b=el('button');
@@ -139,7 +141,7 @@ function renderCourses(v){v.className='';{const w=el('div','v-center');v.append(
     else{b.textContent='Katıl · '+money(c.c);b.disabled=S.bank<c.c;b.onclick=()=>{S.bank-=c.c;paid[k]=1;brief(k)};open++}
     note(c.n,c.d,c.icon,'Ön gereklilik: '+c.xp+' katkı puanı'+(c.pre?' ve '+TR[c.pre].n:''),b)}
   const elsewhere=Object.keys(TR).filter(k=>!cert[k]&&!crsHere(k)).map(k=>(TR[k].cty||'').split(' ')).flat().filter((c,i,a)=>c&&CTY[c]&&a.indexOf(c)===i&&c!==S.country);
-  const line=!S.seen.trial?'Hoş geldin! Önce ücretsiz bir deneme dalışı yapalım: tuşları orada öğrenirsin.'
+  const line=!S.seen.trial?'Hoş geldin! Önce ücretsiz bir check dive yapalım: tuşları orada öğrenirsin.'
     :!list.length?(elsewhere.length?'Burada verebileceğim bütün kursları aldın. Kalan kurslar şu ülkelerin dalış merkezlerinde: '+elsewhere.map(c=>CTY[c].n).join(', ')+'.':'Bütün kartların tamam. Seninle gurur duyuyorum!')
     :open?'Hangi kursa katılmak istersin? Her kurs bir eğitim dalışı: geçersen kartın açılır, kalırsan ücretsiz tekrar.'
     :'Panodaki kurslar için biraz daha katkı puanı ya da para lazım. Dalmaya devam!';
@@ -279,13 +281,15 @@ function renderInv(v){v.className='v-inv';
     for(const [a,b,c] of rows){const r=el('div','row'+(c?' '+c:''));r.append(el('span','',a),el('i'),el('b','',b));s.append(r)}
     if(note)s.append(el('div','small note',note));plan.append(s)};
   const gs=el('div','ps');gs.append(el('div','l','GAZ · KARIŞIM'));renderMix(gs);plan.append(gs);
-  sec('GAZ PLANI',[['Toplam',fmt(G)+' L'],['Tüpler',CAT[L.tank].n+(ns?' + '+ns+' stage':'')],['Üçte bir (dönüş)',fmt(Math.round(third))+' L'],
-    ['10 m’de süre','~'+Math.round(G/(gu*2))+' dk'],['Menzil 10 m','~'+range(10)+' m'],['Menzil 30 m','~'+range(30)+' m']],
-    'Menzil üçte bir kuralıyla: gazın üçte biri gidiş, üçte biri dönüş, üçte biri yedek.');
   sec('GÖRÜŞ VE HIZ',[['Görüş (fener)',LR()+' m'],['Hız',String(spd).replace('.',',')+' m/dk'+(dg?' (−%'+Math.round(dg*100)+')':'')],['Taşıma',bagCap()+' birim ('+['cep '+POCKET,...bagsOn().map(k=>HANDN[k].toLowerCase()+' '+capOf(k))].join(' + ')+')']],
     'Her stage %5, taşınan her birim %1 sürtünme: hız düşer, gaz tüketimi artar. Buluntu, o an elinde olan çantaya girer.');
   sec('ISI',[['Su (10 m)',waterT(null,10)+' °C'],...(CAVE.E.some(e=>e.cold)?[['Soğuk kol',CAVE.cold+' °C','cold']]:[]),['Yalıtım','%'+Math.round(insul(L)*100)+(L.suit?'':' (elbise yok)'),L.suit?'':'bad'],
     ['Üşümeden (10 m)','~'+Math.round(50/L10)+' dk'],['Hipotermi','~'+Math.round(100/L10)+' dk']]);
+  // Gaz planı en altta: kuşanma ve gaz seçimi bitince son bakılan toplam
+  sec('GAZ PLANI',[['Toplam',fmt(G)+' L'],['Tüpler',CAT[L.tank].n+(ns?' + '+ns+' stage':'')],['Üçte bir (dönüş)',fmt(Math.round(third))+' L'],
+    ['10 m’de süre','~'+Math.round(G/(gu*2))+' dk'],['Menzil 10 m','~'+range(10)+' m'],['Menzil 30 m','~'+range(30)+' m']],
+    'Menzil üçte bir kuralıyla: gazın üçte biri gidiş, üçte biri dönüş, üçte biri yedek.');
+  const ft=el('div','pfoot');ft.append($('dive'));plan.append(ft);
   v.append(bag,rig,plan)}
 
 // --- Başarımlar: topladıkların ve dalış geçmişin ---
