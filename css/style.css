@@ -308,3 +308,17 @@ canvas.pv.m3pv{cursor:pointer}
 .hslot b{color:#ffd23f}
 .hslot select{background:#0c1d33;color:#e6f0fa;border:1px solid #2c4560;border-radius:6px;padding:3px 6px;font:inherit}
 .hslot.off{opacity:.55;color:#9fb4c8;font-size:12px;padding:7px 10px}
+
+/* Test kaydı (js/tlog.js): yalnız ?test=1 ile görünür */
+.tl-badge{position:fixed;left:10px;bottom:10px;z-index:60;min-height:32px;padding:4px 12px;font-size:13px;background:#12305c;color:#eaf6ff;border:2px solid #6fdc8c;opacity:.85}
+body.diving .tl-badge{display:none}
+.tl-q{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:61;width:min(460px,92vw);background:#0b1a33;border:2px solid #6fdc8c;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tl-q .tl-h{font-size:12px;letter-spacing:.08em;color:#6fdc8c;font-weight:800}
+.tl-q p{margin:6px 0 10px}
+.tl-q textarea{width:100%;box-sizing:border-box;background:#12305c;color:#eaf6ff;border:1px solid #2f6fb0;border-radius:8px;padding:8px;font:inherit;font-size:14px;resize:vertical}
+.tl-opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tl-o{background:#12305c;color:#eaf6ff;border:2px solid #2f6fb0;min-height:36px;padding:4px 12px}
+.tl-o.on{border-color:#ffd23f;color:#ffd23f}
+.tl-row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.tl-go{min-height:36px;padding:4px 14px}
+.tl-skip{min-height:36px;padding:4px 14px;background:transparent;color:#eaf6ff;border:2px solid #2f6fb0}
