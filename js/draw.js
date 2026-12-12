@@ -153,9 +153,29 @@ const SUITC={w3s:'#3a4f66',w5:'#34465a',semi:'#2e3c4e',dry:'#22252b'},SUITA={w3s
 const LAMP_TOP=[44,-8],LAMP_SIDE=[44,5]; // fener başı (huzmenin çıktığı yer)
 function limb(x0,y0,x1,y1,w,c){g.lineCap='round';g.strokeStyle=INK;g.lineWidth=w+4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
   g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}
-function fin(x,y,an,sp,c){g.save();g.translate(x,y);g.rotate(an);
+function fin(x,y,an,sp,c,L){g.save();g.translate(x,y);g.rotate(an);if(L!=null)g.scale(L,1);
   shape(c,()=>{g.moveTo(0,-3);g.lineTo(-20,-6-sp);g.quadraticCurveTo(-24,0,-20,6+sp);g.lineTo(0,3);g.closePath()});
   g.strokeStyle='rgba(26,20,48,.5)';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,0);g.lineTo(-19,0);g.stroke();g.restore()}
+// --- Bacak pozları: GUE vuruşları (game.js S.kick). Her bacak: s yana açıklık (0 kapalı, 1 açık), e uzanma (0 diz ~90° bükük, 1 uzun),
+// fo paletin dışa dönüşü (0 geriye, ~1,3 yana), fl bacağın yukarı/aşağı açısı (flutter). Duruşta frog pozisyonu: dizler bükük, paletler yukarıda ve yatay.
+// frog: toparla (paletler dışa) → it (paletler geriye ve birleşir) → süzül. back: bacakları uzat → paletleri yana çevir → dizleri çekerek geri it.
+// heli: tek palet bilekten süpürür (yerinde dönüş). flutter: bacaklar sırayla yukarı/aşağı. dpv: bacaklar uzun ve sabit.
+const KF={frog:[[0,.3,.2,.15],[.22,.9,.1,.95],[.45,.12,.75,.08],[.8,.12,.6,.08],[1,.3,.2,.15]],
+  back:[[0,.3,.2,.2],[.3,.35,.85,.2],[.45,.4,.85,1.3],[.82,.32,.1,1.2],[1,.3,.2,.2]]},KPER={frog:1.5,back:1.6,heli:.42,flutter:.55};
+function kf(tab,u){for(let i=1;i<tab.length;i++)if(u<=tab[i][0]){const a=tab[i-1],b=tab[i],k=(u-a[0])/(b[0]-a[0]),q=k*k*(3-2*k);return [1,2,3].map(j=>a[j]+(b[j]-a[j])*q)}return tab[0].slice(1)}
+const LEG={t:null,l:[{s:.3,e:.2,fo:.15,fl:0},{s:.3,e:.2,fo:.15,fl:0}]};
+function legPose(){const m=S.scr==='dive'?S.kick||'':'',u=m&&KPER[m]?(TM/KPER[m])%1:0,rest={s:.3,e:.2,fo:.15,fl:0};
+  const tg=[0,1].map(i=>{
+    if(m==='frog'||m==='back'){const [s,e,fo]=kf(KF[m],u);return {s,e,fo,fl:0}}
+    if(m==='heli')return i===(S.tn>0?0:1)?{s:.4+.15*Math.sin(u*6.283),e:.25,fo:.15+.75*(.5+.5*Math.sin(u*6.283)),fl:0}:rest;
+    if(m==='flutter'){const a=u*6.283+i*Math.PI;return {s:.08,e:.82+.14*Math.cos(a),fo:0,fl:.24*Math.sin(a)}}
+    if(m==='dpv')return {s:.06,e:1,fo:0,fl:0};
+    return rest});
+  const dt=LEG.t==null?1:Math.max(0,Math.min(.1,TM-LEG.t));LEG.t=TM;const k=dt>=1?1:1-Math.exp(-dt*(m==='flutter'?30:16));
+  LEG.l.forEach((P,i)=>{for(const q in P)P[q]+=(tg[i][q]-P[q])*k});return LEG.l}
+// Yandan bacak: kalça (hx,hy) → diz → bilek, palet açısı ve boyu
+function legSide(hx,hy,P){const th=P.fl+.05,ph=(1-P.e)*1.6,kx=hx-14*Math.cos(th),ky=hy+14*Math.sin(th),
+  ax=kx-13*Math.cos(th-ph),ay=ky+13*Math.sin(th-ph);return {kx,ky,ax,ay,fa:.12+.25*P.s-.1*P.e-1.1*P.fl,L:.45+.55*Math.cos(Math.min(P.fo,1.4))}}
 // DPV (Suex XJoy 7'yi andırır, beyaz, kapalı pervane): x arka (pervane kafesi) ucu, burun +x yönünde, ~32x14
 function dpvMini(x,y){shape('#2a2f3a',()=>g.roundRect(x,y-7,6,14,2));
   g.strokeStyle='#5b6478';g.lineWidth=1;g.beginPath();for(const dy of [-3,0,3]){g.moveTo(x+1,y+dy);g.lineTo(x+5,y+dy)}g.stroke();
@@ -168,13 +188,13 @@ function heldItem(it,x,y){
     g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.moveTo(x+4,y-7);g.lineTo(x+4,y-13);g.stroke();shape('#f4f1e6',()=>g.roundRect(x+1,y-17,7,5,2))}
   else if(it==='reel'){shape('#ff8a3d',()=>g.arc(x+4,y,7,0,7));shape('#f4f1e6',()=>g.arc(x+4,y,3,0,7));
     g.strokeStyle='#f4f1e6';g.lineWidth=1.2;g.beginPath();g.moveTo(x+4,y+7);g.lineTo(x-30,y+12);g.stroke()}}
-function diver(top){const a=A(),moving=S.mv&&!dpvOn(),ph=TM*(moving?5.5:1.2),kick=moving?(1+Math.sin(ph))/2:.25+.08*Math.sin(ph),
+function diver(top){const a=A(),LP=legPose(),
   nst=nStage(a),suit=SUITC[a.suit]||'#3a7bd5',limbC=a.suit==='w3s'||!a.suit?SKIN:suit,legC=a.suit&&a.suit!=='w3s'?suit:SKIN,
   finC=a.fins==='f1'?'#4a5670':'#ffd23f',acc=SUITA[a.suit],finS=a.fins==='f1'?2:0,hand=S.scr==='dive'?S.hand:(typeof handSlots==='function'?handSlots()[0]:null),dpv=dpvOn();
   if(top){
-    // bacaklar: kurbağa vuruşu (paletler açılıp kapanır)
-    for(const sg of [-1,1]){const kx=-34+kick*2,ky=sg*(9+kick*5),ax=-44+kick*3,ay=sg*(7+kick*9);
-      limb(-18,sg*5,kx,ky,9,suit);limb(kx,ky,ax,ay,7,legC);fin(ax,ay,sg*(.1+kick*.45),finS,finC)}
+    // bacaklar: vuruşa göre (legPose); flutter'da yukarı inen palet üstten kısa görünür
+    [-1,1].forEach((sg,i)=>{const P=LP[i],kx=-32-3*P.e,ky=sg*(8+4*P.s),ax=-40-9*P.e+12*P.fl,ay=sg*(6+13*P.s);
+      limb(-18,sg*5,kx,ky,9,suit);limb(kx,ky,ax,ay,7,legC);fin(ax,ay,-sg*P.fo,finS,finC,Math.max(.35,.85-1.6*P.fl))})
     if(isSM(a))for(const sg of [-1,1])cap2f(-18,sg*14-4,34,8,'#b8c4d0');
     for(let i=0;i<nst;i++)cap2f(-6,[-23,17,-30][i]-3,26,7,'#6fdc8c');
     shape(suit,()=>g.ellipse(-4,0,22,13,0,0,7)); // gövde
@@ -198,9 +218,9 @@ function diver(top){const a=A(),moving=S.mv&&!dpvOn(),ph=TM*(moving?5.5:1.2),kic
     g.strokeStyle='#2a2f3a';g.lineWidth=2.5;g.beginPath();g.arc(18,0,8,-1.2,1.2,true);g.stroke();
     shape('#7df0ff',()=>g.roundRect(24,-6,5,12,2))}
   else{
-    const kx=-34,ky=8-kick*2,ax=-42+kick*2,ay=-4-kick*4,fa=.15+kick*.55;
-    // uzak bacak (koyu), tüpler, gövde, yakın bacak
-    g.globalAlpha=.75;limb(-18,4,kx+3,ky-1,8,suit);limb(kx+3,ky-1,ax+4,ay+3,6,legC);fin(ax+4,ay+3,fa+.25,finS,finC);g.globalAlpha=1;
+    // uzak bacak (koyu), tüpler, gövde, yakın bacak; pozlar legPose'tan (frog duruşunda paletler yukarıda ve yatay)
+    const nl=legSide(-22,2,LP[1]),fl=legSide(-19,1,LP[0]);
+    g.globalAlpha=.75;limb(-19,1,fl.kx,fl.ky,8,suit);limb(fl.kx,fl.ky,fl.ax,fl.ay,6,legC);fin(fl.ax,fl.ay,fl.fa+.08,finS,finC,fl.L);g.globalAlpha=1;
     if(a.tank==='single')cap2f(-22,-19,36,10,'#b8c4d0');
     if(a.tank==='s15')cap2(-24,-21,40,12,'#b8c4d0');
     if(a.tank==='twin'){cap2(-22,-22,36,9,'#b8c4d0');cap2(-19,-16,36,8,'#9aa8b6')}
@@ -216,7 +236,7 @@ function diver(top){const a=A(),moving=S.mv&&!dpvOn(),ph=TM*(moving?5.5:1.2),kic
     if(a.tank==='cmccr'){shape('#2b2f36',()=>g.roundRect(-2,7,18,8,3)); // göğüsteki CCR gövdesi
       g.strokeStyle='#23272e';g.lineWidth=3.5;g.beginPath();g.moveTo(15,9);g.quadraticCurveTo(30,8,34,-3);g.stroke()}
     for(let i=0;i<nst;i++)cap2f(-10+i*8,10+i*4,26,7,'#6fdc8c');
-    limb(-22,2,kx,ky,9,suit);limb(kx,ky,ax,ay,7,legC);fin(ax,ay,fa,finS,finC);
+    limb(-22,2,nl.kx,nl.ky,9,suit);limb(nl.kx,nl.ky,nl.ax,nl.ay,7,legC);fin(nl.ax,nl.ay,nl.fa,finS,finC,nl.L);
     // baş
     shape(a.hood?'#1d2530':'#5a3a24',()=>g.arc(28,-6,8.5,0,7));
     if(!a.hood){shape(SKIN,()=>g.arc(31,-4,6.5,-.9,2.2))}

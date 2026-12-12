@@ -223,10 +223,17 @@ function tPlane(t){const u=t%20;let i,z;
   return {i,j:-2.9,z,a:Math.min(1,(13-u)*1.5),pitch:Math.min(.35,z/300)}}
 function tPlaneDraw(x,p){const [a,b]=tP(p.i,p.j,p.z),sc=.75+Math.min(.5,p.z/400);x.save();x.globalAlpha=p.a;
   if(p.z>2){const [sa,sb]=tP(p.i,p.j);x.fillStyle='rgba(0,0,0,'+Math.max(0,.2-p.z/600)+')';x.beginPath();x.ellipse(sa,sb,16,5,0,0,7);x.fill()}
-  x.translate(a,b-4);x.scale(sc,sc);x.rotate(.46+p.pitch);
-  x.fillStyle='#f4f6fa';x.beginPath();x.ellipse(0,0,22,4,0,0,7);x.fill();
-  x.beginPath();x.moveTo(-3,0);x.lineTo(-12,-13);x.lineTo(-6,-13);x.lineTo(7,0);x.lineTo(-6,13);x.lineTo(-12,13);x.closePath();x.fill();
-  x.beginPath();x.moveTo(16,0);x.lineTo(21,-8);x.lineTo(23,-8);x.lineTo(22,0);x.fill();x.fillStyle='#2f6fb0';x.fillRect(-14,-1,20,1.5);x.restore()}
+  // Kırmızı-beyaz havayolu stili (logo yok): beyaz gövde, açık gri ve geriye açılı kanatlar, gri motorlar, kırmızı dikey kuyruk.
+  // Yerel eksende burun -x, kuyruk +x; kanat ve yatay stabilize uçları kuyruğa doğru (+x) kaçar.
+  const r=.46+p.pitch;x.translate(a,b-4);x.scale(sc,sc);x.rotate(r);
+  const wing=(y0,y1,x0,x1,x2,x3,c)=>{x.fillStyle=c;for(const s of [-1,1]){x.beginPath();x.moveTo(x0,y0*s);x.lineTo(x1,y1*s);x.lineTo(x2,y1*s);x.lineTo(x3,y0*s);x.closePath();x.fill()}};
+  wing(0,15,-5,5,9,5,'#dfe3e8');wing(0,6.5,15,20,22.5,20,'#dfe3e8');
+  x.fillStyle='#9aa2ad';for(const s of [-1,1]){x.beginPath();x.ellipse(-.5,7*s,3.4,1.5,0,0,7);x.fill()}
+  x.fillStyle='#f7f8fa';x.beginPath();x.ellipse(0,0,22,3.6,0,0,7);x.fill();x.fillStyle='rgba(0,0,0,.08)';x.beginPath();x.ellipse(0,1.2,21,2.2,0,0,Math.PI);x.fill();
+  x.fillStyle='#2b2f36';x.beginPath();x.ellipse(-18.6,0,1.6,1.9,0,0,7);x.fill();
+  // dikey kuyruk ekranda yukarı yükselir: yerel eksende ekran yukarısı (-sin r, -cos r)
+  const dx=-Math.sin(r)*9,dy=-Math.cos(r)*9;x.fillStyle='#c8102e';x.beginPath();x.moveTo(14,0);x.lineTo(19+dx,dy);x.lineTo(23+dx,dy);x.lineTo(22,0);x.closePath();x.fill();
+  x.restore()}
 
 // --- Ülkeye özgü yerler ve süsler ---
 // A yuvası (çizimde i 1.4–4.6, haritada sağa kaydırılır: i 4.8–8): Türkiye çay bahçesi, Meksika agave tarlası, Fransa bağ, Tayland pirinç tarlası

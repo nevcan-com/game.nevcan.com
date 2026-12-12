@@ -13,6 +13,8 @@ function update(dt){const ox0=p.x,oy0=p.y;
   // Üstten görünümde dönüş yön (pusula), yandan görünümde burun yukarı/aşağı (p.pi); 90°'yi geçince dalgıç tünelde geri döner.
   const fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),tn=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),
         go=fw>0?1:fw<0?-BACK:0,run=!!keys.shift&&!dpvOn()&&fw>0,sp=SWIM*KT/60*(CAT[A().fins].spd||1)*(fw>0&&dpvOn()?4:run?2:1)*(1-drag());S.run=run;
+  // Vuruş (draw.js bacak animasyonu): Shift flutter, ileri frog, geri back kick, yerinde dönüş helicopter turn; DPV'de bacaklar uzun ve sabit
+  S.kick=dpvOn()&&fw>0?'dpv':run?'flutter':fw>0?'frog':fw<0?'back':tn?'heli':'';S.tn=tn;
   const dx=go,dy=0; // hareket var mı (silt, kurtarma, tüketim için)
   if(S.side){
     const f=(p.hx*p.e.ux+p.hy*p.e.uy)<0?-1:1;p.pi=(p.pi||0)-tn*f*TURN*.8*dt; // sağ tuş ekranda saat yönü
@@ -130,7 +132,7 @@ function surface(dead,why){if(rsSurfaceFail(dead,why)||thSurfaceFail(dead,why))r
         nitrox:'Dalış okulunda artık Nitrox 32 dolumu seçebilirsin.',
         tech1:'Çiftli tüpü Mağaza’dan alabilir, Trimix 18/45 dolumu seçebilirsin.',tech2:'İlk stage tüpünü alabilir, Trimix 12/65 dolumu seçebilirsin.',tech3:'İkinci stage tüpünü alabilir, Trimix 10/90 dolumu seçebilirsin: 100 metrenin altı.',
         dpv:'DPV’yi artık Mağaza’dan alabilirsin.',ccr:'CCR’yi artık Mağaza’dan alabilirsin.'+(cert.side?' Sidemount kartın da var: CM-CCR de açıldı.':''),side:'Sidemount takımını artık Mağaza’dan alabilirsin.'+(cert.ccr?' CCR kartın da var: CM-CCR de açıldı.':''),
-        survey:'Pusula takılıyken ve makara elindeyken hat döşer, mağarayı ölçersin; ölçtüğün tüneller katkı puanı kazandırır. Kurs makarası: 200 m hat; yenisi Mağaza’da.'})[k]}
+        survey:'Pusula takılıyken ve makara elindeyken hat döşer, mağarayı ölçersin; ölçtüğün tüneller XP kazandırır. Kurs makarası: 200 m hat; yenisi Mağaza’da.'})[k]}
     else m=(dead?why:'Hedefe ulaşmadan çıktın.')+' Kursu dalış okulundan ücretsiz tekrar deneyebilirsin.';
     S.train=S.TL=null;S.timed=false;use(CAVES[S.cave].cave)}
   else if(dead){S.st.dives++;m=why+' Kurtarıldın ama üzerindeki '+money(S.carry)+' değerindeki buluntular ve ölçüm notların mağarada kaldı.';

@@ -32,5 +32,5 @@ const hasSave=load();
 const _show=show;show=s=>{_show(s);save()};
 setInterval(save,5000);addEventListener('beforeunload',save);
 $('newGame').onclick=()=>{
-  if(!confirm('Kayıtlı ilerleme silinir ve oyun baştan başlar.\nKatkı puanı, banka, ekipmanlar, sertifikalar ve logbook sıfırlanır.'))return;
+  if(!confirm('Kayıtlı ilerleme silinir ve oyun baştan başlar.\nDeneyim puanı (XP), banka, ekipmanlar, sertifikalar ve logbook sıfırlanır.'))return;
   wiping=true;localStorage.removeItem(SAVE_KEY);location.reload()};

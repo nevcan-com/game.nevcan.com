@@ -118,11 +118,11 @@ function roomDraw(x,W,H,cty,t,talk,blink,kind,solo){kind=kind||'center';const R=
   else{x.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<W;i+=48)x.fillRect(i,H*.72,2,H*.28)}
   // Kişi (solo: ara sahne arka planında kişi çizilmez; karakterler sahnenin kendi portreleriyle gelir)
   // Ara sahne sürerken (RM.cast) konuşanlar tezgahın arkasında durur: tek kişi ortada, iki kişi yan yana ve birbirine dönük
-  const cast=RM.cast||(solo?[]:[who]);
+  const live=RM.cast&&typeof SC!=='undefined'&&SC.cur,cast=live?RM.cast:solo?[]:[who]; // sahne bitmiş ya da kesilmişse eski kadro çizilmez
   cast.forEach((k,i)=>{const pc=(RM.pcs||(RM.pcs={}))[k]||(RM.pcs[k]=document.createElement('canvas'));pc.width=300;pc.height=360;
-    const tt=t+i*1.7,sp=RM.cast?RM.talk===k:talk,bl=RM.cast?(tt%3.6)<.12:blink;portrait(pc.getContext('2d'),k,tt,sp,bl);
+    const tt=t+i*1.7,sp=live?RM.talk===k:talk,bl=live?(tt%3.6)<.12:blink;portrait(pc.getContext('2d'),k,tt,sp,bl);
     const two=cast.length>1,sw=two?W*.36:W*.42,a=two?(i?W*.5:W*.14):W*.3,b=two?H*.25:H*.2;
-    x.save();if(RM.cast&&RM.who&&RM.who!==k)x.filter='brightness(.55) saturate(.7)';
+    x.save();if(live&&RM.who&&RM.who!==k)x.filter='brightness(.55) saturate(.7)';
     if(two&&i){x.translate(a+sw,b);x.scale(-1,1);x.drawImage(pc,0,0,sw,sw*1.2)}else x.drawImage(pc,a,b,sw,sw*1.2);x.restore()})
   // Önde: tezgah (dalış okulu, mağaza), masa (üniversite), vitrin (müze)
   if(kind==='uni'){x.fillStyle='#8a6a4a';x.fillRect(W*.14,H*.7,W*.72,H*.06);x.fillStyle='#6a4a2a';x.fillRect(W*.18,H*.76,W*.05,H*.24);x.fillRect(W*.77,H*.76,W*.05,H*.24);

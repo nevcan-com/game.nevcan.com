@@ -109,7 +109,7 @@ addEventListener('load',()=>{const nx=sessionStorage.getItem(RS_RETRY);sessionSt
 const rsSub=()=>S.resc==='th'?thSub():'ACİL · Kurtarma dalışı · '+CAVES[S.cave].n+' · kazazedenin tek gazı verdiğin stage: dönüşü planla';
 const _ssR=storySurface;storySurface=L=>{const x=L.rs;
   if(x&&x.ok){const r=RESCUES.find(q=>q.id===x.id);
-    sc(null,'town',[...RTXT[x.id].ok.map((l,i)=>i===RTXT[x.id].ok.length-1?[l[0],l[1]+' (+'+r.kp+' katkı)']:l),{news:{...r.news,cty:r.cty}}])}
+    sc(null,'town',[...RTXT[x.id].ok.map((l,i)=>i===RTXT[x.id].ok.length-1?[l[0],l[1]+' (+'+r.kp+' XP)']:l),{news:{...r.news,cty:r.cty}}])}
   _ssR(L)};
 
 // --- HUD ---
@@ -152,7 +152,7 @@ function rsCards(L0){for(const r of rsOpen()){const i=caveIdx(r.cave),cv0=CAVES[
   const pv=document.createElement('canvas');pv.width=520;pv.height=260;pv.className='pv';cavePreview(pv,cv0.cave,520,260);
   const x=pv.getContext('2d');x.fillStyle='rgba(216,50,42,.85)';x.fillRect(0,0,520,40);x.fillStyle='#fff';x.font='bold 22px Nunito,system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('ACİL · KURTARMA',260,21);
   const meta=el('div','meta');meta.append(el('div','l','ACİL · '+cv0.n.toLocaleUpperCase('tr-TR')),el('h2','',r.t),el('p','dim',r.d));
-  const cs=el('dl','cstats');for(const [a,b] of [['Nerede',r.where],['Hava cebi','~'+r.pocket+' dk (dalış başından)'],['Ödül','+'+r.kp+' katkı puanı'],['Gereken',r.req+' · yedek stage ekipten']])cs.append(el('dt','',a),el('dd','',b));
+  const cs=el('dl','cstats');for(const [a,b] of [['Nerede',r.where],['Hava cebi','~'+r.pocket+' dk (dalış başından)'],['Ödül','+'+r.kp+' XP'],['Gereken',r.req+' · yedek stage ekipten']])cs.append(el('dt','',a),el('dd','',b));
   const b=el('button','','Kurtarmaya hazırlan');b.onclick=()=>{S.cave=i;S.resc=r.id;use(cv0.cave);openPage('prep')};
   meta.append(cs,b);card.append(pv,meta);L0.append(card)}}
 const _rlR=renderLevels;renderLevels=()=>{_rlR();const L0=$('caveList');if(!rsOpen().length)return;

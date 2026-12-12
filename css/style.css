@@ -71,6 +71,8 @@ body:not(.diving) .hud{display:none}
 /* Yeni oyun: Başla'nın altında bağlantı görünümünde */
 #newGame{background:none;border:0;min-height:0;padding:4px 8px;color:#cfe3f5;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 #newGame:hover{color:#fff}
+/* Deneyim puanı kutusu: birim (XP) küçük ve gri, değer öne çıksın */
+.till .xp .u,.till .bank .u{font-size:.6em;color:#8ea4c2;margin-left:4px;font-weight:700;letter-spacing:.04em}.till .bank .u{margin:0 3px 0 0}
 #tester{background:none;border:0;min-height:0;padding:4px 8px;color:#6fdc8c;font-weight:600;font-size:14px}#tester:hover{color:#b6f5c6}
 /* Tester ol: giriş ekranında kısa açıklama ve test modunu açma */
 #tl-join{bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);text-align:left}
@@ -381,7 +383,8 @@ dl.cstats dt{color:#a9c4e6}dl.cstats dd{margin:0;font-weight:700;color:#eaf6ff}
 #brief .box{width:min(640px,94vw);max-height:92vh;overflow:auto}
 #brief .bh{display:flex;gap:14px;align-items:center;margin-bottom:8px}#brief .bh canvas{width:72px;height:72px;border-radius:50%;background:#1d5a6a;flex:none}
 #brief ol{margin:6px 0 12px;padding-left:22px;line-height:1.55}
-#brief table{border-collapse:collapse;margin:4px 0 14px;font-size:14px}#brief td{padding:4px 12px 4px 0}
+#brief table{border-collapse:collapse;margin:4px 0 14px;font-size:14px}#brief td{padding:4px 12px 4px 0}#brief table{width:100%}
+#brief td.kd{display:flex;align-items:baseline;gap:6px}#brief .lead{flex:1;min-width:24px;border-bottom:2px dotted #5f7898;transform:translateY(-3px)}#brief .tech{color:#8ea4c2;font-style:italic;white-space:nowrap}
 #brief kbd{display:inline-block;background:#eaf6ff;color:#1a1430;border-radius:6px;padding:1px 8px;font:700 13px Nunito,system-ui;box-shadow:0 2px 0 #7f9cc4}
 #brief .actions{display:flex;gap:10px;justify-content:flex-end}
 .sign .logbtn+.logbtn{margin-left:0}

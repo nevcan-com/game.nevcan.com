@@ -33,7 +33,7 @@
 <div class="hud" id="hud-hand"></div>
 <div class="p hud" id="hud-help">
   <b id="mode">Üstten görünüm</b><br>
-  <span class="dim">W / ↑: ileri yüz · S / ↓: yavaşça geri · A-D / ←→: dön (yandan görünümde burun yukarı/aşağı) · Boşluk / Tab: görünüm · Shift: hızlı yüz / DPV · 1-2-3: eline al (DPV, kamera, makara, çanta) · C (basılı): al / fotoğraf · G: tüp değiştir · E: yüzeye çık (girişte) · Esc / P: duraklat</span>
+  <span class="dim" id="keyHelp"></span>
 </div>
 <button id="tog" class="hud">Görünüm değiştir</button>
 <div class="p" id="toast"></div>
@@ -150,7 +150,7 @@
       <div><h1>Kasaba</h1><div class="l" id="hubSub">Mağara gölünün kıyısı</div></div>
       <button id="toLog" class="t logbtn" title="Logbook: dalış kayıtları ve başarımlar"></button>
       <button id="toCerts" class="t logbtn" title="Sertifikalarım: kazandığın kartlar ve açtıkları"></button>
-      <div class="till" title="Katkı puanı: görevler, dalışlar, ölçüm ve başarımlarla birikir; kursları açar"><span class="l">KATKI PUANI</span><span class="n xp">0</span></div>
+      <div class="till" title="Deneyim puanı (XP): dalışlar, görevler, ölçüm ve başarımlarla birikir; kursları, el slotlarını ve ülke davetlerini açar. Kurslar ve sertifikalar XP vermez."><span class="l">DENEYİM PUANI</span><span class="n xp">0</span></div>
       <div class="till bk"><span class="l">BANKA</span><span class="n bank">$0</span></div>
     </div>
     <!-- Gövde: solda izometrik kasaba (js/town.js), sağda bilgi kartları (ACİL, rehber, son dalış, açık görevler) -->
@@ -168,13 +168,13 @@
 
 <!-- Mağaralar: dalış yerleri -->
 <div id="levels" class="screen">
-  <!-- Kasaba ile aynı kart: başlıkta dönüş, ikon, başlık, katkı puanı ve banka; gövde kendi içinde kayar -->
+  <!-- Kasaba ile aynı kart: başlıkta dönüş, ikon, başlık, deneyim puanı ve banka; gövde kendi içinde kayar -->
   <div class="box wide cardbox">
     <div class="sign">
       <button class="t home toHub" title="Kasabaya dön" aria-label="Kasabaya dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <canvas id="levelsIcon" width="88" height="88"></canvas>
       <div><h1 id="levelsTitle">Mağaralar</h1><div class="l" id="levelsSub"></div></div>
-      <div class="till" title="Katkı puanı: görevler, dalışlar, ölçüm ve başarımlarla birikir; kursları açar"><span class="l">KATKI PUANI</span><span class="n xp">0</span></div>
+      <div class="till" title="Deneyim puanı (XP): dalışlar, görevler, ölçüm ve başarımlarla birikir; kursları, el slotlarını ve ülke davetlerini açar. Kurslar ve sertifikalar XP vermez."><span class="l">DENEYİM PUANI</span><span class="n xp">0</span></div>
       <div class="till bk"><span class="l">BANKA</span><span class="n bank">$0</span></div>
     </div>
     <div id="caveList"></div>
@@ -188,7 +188,7 @@
       <button id="back" class="t home" title="Kasabaya dön" aria-label="Kasabaya dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <canvas id="pageIcon" width="88" height="88"></canvas>
       <div><h1 id="pageTitle"></h1><div class="l" id="pageSub"></div></div>
-      <div class="till" title="Katkı puanı: görevler, dalışlar, ölçüm ve başarımlarla birikir; kursları açar"><span class="l">KATKI PUANI</span><span class="n xp">0</span></div>
+      <div class="till" title="Deneyim puanı (XP): dalışlar, görevler, ölçüm ve başarımlarla birikir; kursları, el slotlarını ve ülke davetlerini açar. Kurslar ve sertifikalar XP vermez."><span class="l">DENEYİM PUANI</span><span class="n xp">0</span></div>
       <div class="till bk"><span class="l">BANKA</span><span class="n bank">$0</span></div>
     </div>
     <div id="view"></div>

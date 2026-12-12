@@ -92,7 +92,7 @@ function townBuildings(x,w,h,R){const g=h*.6,fs=Math.max(10,Math.round(Math.min(
     win(a+ww*.08,b+h*.07,ww*.3,h*.08,'#7fd4ee');win(a+ww*.62,b+h*.07,ww*.3,h*.08,'#7fd4ee');R('#1f6f94',a+ww*.42,b+h*.08,ww*.16,h*.11);
     for(let i=0;i<4;i++){const tx=a+ww*(.1+i*.07);R(i%2?'#e0c040':'#c8ccd2',tx,g-h*.06,ww*.06,h*.06,5);R('#333',tx+ww*.02,g-h*.068,ww*.02,6)}
     R('#8a6a4a',a+ww+8,b-h*.12,5,h*.31);R('#d8322a',a+ww+13,b-h*.12,w*.04,h*.045);x.strokeStyle='#fff';x.lineWidth=Math.max(4,h*.008);x.beginPath();x.moveTo(a+ww+14,b-h*.118);x.lineTo(a+ww+13+w*.04,b-h*.077);x.stroke();
-    sign('DALIŞ MERKEZİ',a+ww/2,b-h*.03,'#0f4d6a','#fff')}
+    sign('DALIŞ OKULU',a+ww/2,b-h*.03,'#0f4d6a','#fff')}
   // Mağaza: tenteli vitrin, palet tabelası
   {const a=w*.69,ww=w*.15,b=g-h*.15;R('#efe2c4',a,b,ww,h*.15);
     for(let i=0;i<6;i++)R(i%2?'#fff':'#e0702a',a-6+i*(ww+12)/6,b+h*.04,(ww+12)/6,h*.03);
@@ -101,7 +101,17 @@ function townBuildings(x,w,h,R){const g=h*.6,fs=Math.max(10,Math.round(Math.min(
     sign('MAĞAZA',a+ww/2,b+h*.006,'#e0702a','#fff')}
   // Havalimanı: kontrol kulesi ve kalkan uçak
   {const a=w*.9,b=g-h*.24;R('#c8d0da',a,b+h*.05,w*.025,h*.19);R('#8fb8d8',a-w*.012,b,w*.05,h*.05,4);R('#556',a-w*.016,b-6,w*.058,8,3);
-    x.save();x.translate(w*.83,h*.16);x.rotate(-.2);x.fillStyle='#f4f6fa';x.beginPath();x.ellipse(0,0,w*.035,h*.008,0,0,7);x.fill();x.beginPath();x.moveTo(-w*.004,0);x.lineTo(w*.008,h*.025);x.lineTo(w*.014,h*.025);x.lineTo(w*.01,0);x.fill();x.restore();
+    // Kalkan uçak, yandan: kasabadakiyle aynı kırmızı-beyaz havayolu stili (logo yok). Burun sağda, tırmanıyor.
+    {const L=Math.min(w*.045,70),t=L*.11;x.save();x.translate(w*.83,h*.16);x.rotate(-.18);
+      x.fillStyle='#cfd4da';x.beginPath();x.moveTo(-L*.62,-t*.6);x.lineTo(-L*.98,-t*1.5);x.lineTo(-L*.86,-t*1.5);x.lineTo(-L*.5,-t*.6);x.fill(); // uzak yatay stabilize
+      x.fillStyle='#f7f8fa';x.beginPath();x.moveTo(L*.98,t*.15);x.quadraticCurveTo(L*.98,-t,L*.7,-t);x.lineTo(-L*.62,-t);x.lineTo(-L,-t*1.35);x.lineTo(-L*.98,-t*.3);x.quadraticCurveTo(-L*.7,t,-L*.4,t);x.lineTo(L*.72,t);x.quadraticCurveTo(L*.96,t,L*.98,t*.15);x.fill();
+      x.fillStyle='rgba(0,0,0,.1)';x.fillRect(-L*.4,t*.35,L*1.1,t*.65);
+      x.fillStyle='#c8102e';x.beginPath();x.moveTo(-L*.62,-t);x.lineTo(-L*.9,-t-L*.34);x.lineTo(-L*.76,-t-L*.34);x.lineTo(-L*.42,-t);x.fill(); // kırmızı dikey kuyruk
+      x.fillStyle='#2b2f36';x.beginPath();x.moveTo(L*.84,-t*.75);x.lineTo(L*.93,-t*.35);x.lineTo(L*.8,-t*.35);x.fill(); // kokpit camı
+      x.fillStyle='#5a6474';for(let i=0;i<11;i++){x.beginPath();x.arc(L*(.66-i*.11),-t*.3,Math.max(1,t*.16),0,7);x.fill()} // pencereler
+      x.fillStyle='#dfe3e8';x.beginPath();x.moveTo(L*.22,t*.4);x.lineTo(-L*.2,t+L*.16);x.lineTo(-L*.3,t+L*.16);x.lineTo(-L*.04,t*.4);x.fill(); // geriye açılı kanat
+      x.fillStyle='#9aa2ad';x.beginPath();x.ellipse(L*.12,t*1.35,L*.13,t*.5,0,0,7);x.fill();x.fillStyle='#4a525e';x.beginPath();x.ellipse(L*.245,t*1.35,t*.12,t*.42,0,0,7);x.fill(); // motor
+      x.restore()}
     sign('HAVALİMANI',a+w*.0125,b+h*.11,'#ffd23f','#1a2238')}}
 
 // Arka planlar: yer başına basit bir illüstrasyon
@@ -319,8 +329,8 @@ function storyAfterShow(s){
       ['selin','Başlamadan önce sana yapacaklarını ve tuşları özetleyeceğim. Her kurstan önce de böyle bir özet var.']]);
     else if(pg==='center'&&!loc)sc('v_center','center',[['selin','Kurslar burada. Her kurs bir eğitim dalışı: geçersen kartın açılır, kalırsan ücretsiz tekrar.'],
       ['selin','Burada Nitrox, Tech 1, Tech 2, DPV ve Cave Survey veriyoruz. Sidemount, CCR ve Tech 3 gibi kursları başka ülkelerin dalış okullarında bulursun.'],
-      ['selin','Karadüden’i soracaksın, biliyorum. Ne alman gerektiğini söylemeyeceğim: kartındaki koşullara bak, kararı sen ver. Kursların her biri deneyim ister: kartında kaç katkı puanı gerektiği yazar. Görevler, dalışlar ve ölçüm puan kazandırır.']]);
-    if(pg==='travel'&&!loc)sc('v_travel','airport',[[HOST.travel.tr,'Hoş geldin! Kalkış tablosunda açık rotalar ve kapılar yazıyor; kapalı ülkelere davet, katkı puanınla gelir.'],
+      ['selin','Karadüden’i soracaksın, biliyorum. Ne alman gerektiğini söylemeyeceğim: kartındaki koşullara bak, kararı sen ver. Kursların her biri deneyim ister: kartında kaç deneyim puanı (XP) gerektiği yazar. XP dalışlar, görevler ve ölçümle kazanılır; kursun kendisi XP vermez.']]);
+    if(pg==='travel'&&!loc)sc('v_travel','airport',[[HOST.travel.tr,'Hoş geldin! Kalkış tablosunda açık rotalar ve kapılar yazıyor; kapalı ülkelere davet, deneyimin (XP) arttıkça gelir.'],
       [null,'Ekipmanın ve kartların seninle gelir. Her ülkenin kendi mağaraları, buluntuları ve görevleri var.']]);
     if(pg==='museum'&&!loc)sc('v_museum','museum',[['mudur','Ah, dalgıcımız! Kemal Aydın, müze müdürü. Bulduğun her şey burada sergileniyor; adın da vitrinin altında.'],
       ['mudur','Keşif kartları da burada: fotoğrafladığın büyük keşifler. Benim isteklerimi Üniversite’deki panoya bırakıyorum.']]);
@@ -328,7 +338,7 @@ function storyAfterShow(s){
       if(!S.seen.v_uni&&!loc)sc('v_uni','uni',[['leyla','Hoş geldin! Ben Leyla. Burası görev panosu: müze, üniversitenin bölümleri ve mağaracılık kulübü isteklerini buraya asar.'],
         ['mudur','Ben de buradayım: Kemal Aydın, müze müdürü. Eser isteklerim panoda; bulduklarını müzede sergileriz.'],
         ['mudur','Bir de Karadüden var… Dağın eteğindeki o kara kuyu. Efsaneye göre dibi yokmuş. Bugüne kadar kimse girişteki bacayı geçemedi.'],
-        ['mudur','Bir gün biri geçecek. Belki sen. Ama önce eğitim, ekipman ve deneyim. Bize yardım ettikçe katkı puanın birikir.']]);
+        ['mudur','Bir gün biri geçecek. Belki sen. Ama önce eğitim, ekipman ve deneyim. Bize yardım ettikçe deneyim puanın (XP) birikir.']]);
       sc(null,'uni',giveLines())}}
   playScenes()}
 const _show2=show;show=s=>{_show2(s);if(S.scr===s)storyDecorate(s);if(s!=='dive'&&s!=='title')storyAfterShow(s)};
@@ -357,7 +367,7 @@ function storySurface(L){
     ['selin','Şimdi gerçek dalış: Mağaralar’dan Mavi Kuyu’yu seç.']]);
   if(L.ck&&L.res==='Sertifika'){if(CERT[L.ck])sc('cert_'+L.ck,'center',[['selin',CERT[L.ck]]]);
     if(L.ck==='survey')sc('ece_intro','uni',[['ece','Selam! Ece, mağaracılık kulübünden. Cave Survey kartını duydum, hoş geldin aramıza.'],
-      ['ece','Bizim için haritası olmayan mağara yok sayılır. Hangi mağarayı baştan sona ölçersen ölç, kulüp her biri için +'+KP_SVDONE+' katkı puanı verir; ölçtüğün her 100 metre de ayrıca 1 puan. Kulüp para ödemez, ama haritalar senin adınla arşive girer.'],
+      ['ece','Bizim için haritası olmayan mağara yok sayılır. Hangi mağarayı baştan sona ölçersen ölç, kulüp her biri için +'+KP_SVDONE+' XP verir; ölçtüğün her 100 metre de ayrıca 1 XP. Kulüp para ödemez, ama haritalar senin adınla arşive girer.'],
       ['ece','Panoda yazmaz, ama hepsi açık bir iş: her ülkede, her mağarada. Ne zaman bittiğini ancak son tüneli ölçünce anlarsın.']])}
   if(L.dead&&!L.course)sc('ms_dead','town',[['selin','Kurtarma ekibi seni çıkardı, iyisin. Bu sefer şanslıydın.'],
     ['selin','Dönüş basıncını hep aklında tut. Gazın üçte ikisine inince dön; soğuk suda daha da erken.']]);
@@ -367,7 +377,7 @@ function storySurface(L){
     if(L.sv){sc('ms_survey','center',[['selin','İlk ölçüm notların üniversitede! Haritalar artık senin çizdiğin çizgilerle büyüyecek.']])}
     const lines=[];
     for(const q0 of L.quests||[]){const q=QUESTS.find(x=>x.id===q0.id);if(!q)continue;S.seen['qd_'+q.id]=1;
-      const T=QTXT[q.id]||{};lines.push([q.who,(T.thx||'Teşekkürler, görev tamam!')+' (+'+qKP(q)+' katkı)']);
+      const T=QTXT[q.id]||{};lines.push([q.who,(T.thx||'Teşekkürler, görev tamam!')+' (+'+qKP(q)+' XP)']);
       if(T.news)lines.push({news:{...T.news,cty:q.cty}});
     }
     lines.push(...giveLines()); // yerine gelen yeni görevler
@@ -380,7 +390,7 @@ function storySurface(L){
     if(d>=60)sc('ms_60','town',[['selin','Altmış metre. Burası trimix dünyası; her dalış artık ciddi bir plan ister.']]);
     if(d>=100)sc('ms_100','town',[['selin','Yüz metreyi geçtin! Kasabada bundan başka bir şey konuşulmuyor.'],
       {news:{h:'Yerel dalgıç 100 metreyi geçti',s:'Trimixle inen mağara dalgıcı, ülkede çok az kişinin ulaştığı derinliğe ulaştı ve güvenle döndü.',cty:L.cty}}])}
-  if(L.xp)$('msg').textContent+=' Katkı puanı +'+L.xp+' (toplam '+kp()+').'}
+  if(L.xp)$('msg').textContent+=' +'+L.xp+' XP (toplam '+kp()+' XP).'}
 function kpCheck(){
   // Ülke davetleri: katkı puanı yetince oradaki rehber arar
   if(ctyOpen('mx'))sc('inv_mx','town',[[null,'Telefon çalıyor. Ekranda Meksika kodu.'],
@@ -389,7 +399,7 @@ function kpCheck(){
   if(ctyOpen('fr'))sc('inv_fr','town',[[null,'Bir e-posta: Lyon’dan, mağara rehberi Luc.'],
     ['luc','Bonjour ! Fontaine Noire ve Gouffre de l’Ours’ta çalışan bir ekibiz. Senin gibi deneyimli bir dalgıca ihtiyacımız var.'],
     ['luc','Sular soğuk ve derin; teknik dalış kurslarımız da burada. Havalimanında seni bekliyoruz.']]);
-  if(kp()>=50)sc('kp_50','museum',[['mudur','Katkı puanın 50’yi geçti. Üniversitede adını konuşmaya başladılar.']]);
+  if(kp()>=50)sc('kp_50','museum',[['mudur','Deneyimin 50 XP’yi geçti. Üniversitede adını konuşmaya başladılar.']]);
   if(kp()>=150)sc('kp_150','museum',[['mudur','Artık ciddi bir dalgıçsın. Karadüden’den bahsederken kimse gülmüyor.']]);
   if(kdReady())sc('kd_ready','kara',[[null,'Akşam, kasaba meydanı. Müze, üniversite, mağaracılık kulübü ve dalış okulu aynı masada.'],
     ['mudur','Karar verdik: Karadüden keşif ekibi kuruluyor. Ve ekibin dalgıcı sensin.'],
@@ -418,7 +428,7 @@ function storyDecorate(s){const st=obStep();
       // Sıradaki yere götüren düğme; rehberi kapatmak sağ üstteki ×
       const go=el('button','',{center:'Dalış okuluna git',caves:'Mağaralar’a git',uni:'Üniversite’ye git',shop:'Mağaza’ya git'}[st.k]||'Git');
       go.onclick=()=>st.k==='caves'?show('levels'):openPage(st.k);
-      const off=el('button','t gx','×');if(!S.seen.trial)off.style.display='none'; // check dive'dan önce rehber kapatılamazoff.title='Rehberi kapat';off.setAttribute('aria-label','Rehberi kapat');off.onclick=()=>{S.seen.ob_off=1;save();renderHub();storyDecorate('hub')};
+      const off=el('button','t gx','×');if(!S.seen.trial)off.style.display='none'; /* check dive'dan önce rehber kapatılamaz */off.title='Rehberi kapat';off.setAttribute('aria-label','Rehberi kapat');off.onclick=()=>{S.seen.ob_off=1;save();renderHub();storyDecorate('hub')};
       gd.append(av,el('div','gt'),go,off);gd.children[1].append(el('b','','Selin'),el('div','',st.t));$('hsGuide').append(gd);
       const b=box.querySelector('.place[data-k="'+st.k+'"]');if(b)b.classList.add('hint')}}
   if(s==='page'&&S.page==='center'&&st&&!S.seen.trial){const b=document.querySelector('#view .cnote button');if(b)b.classList.add('hint')}
@@ -430,8 +440,14 @@ const TIPS=['W / ↑ ile ileri yüz, A-D / ←→ ile dön. S / ↓ yavaşça ge
   'Boşluk ya da Tab: görünüm değişir. Yandan görünümde derinliği, tavanı ve tabanı görürsün.',
   'Eğitim sikkesine yaklaş ve C’yi basılı tut: halka dolunca alınır. Fotoğraflar da böyle çekilir.',
   'Şamandıraya dokun: kurs hedefleri dokununca tamamlanır.',
-  'Şimdi girişe dön. Sarı kesikli çizginin içinde E ile yüzeye çık. Esc ya da P oyunu duraklatır.'];
-function storyBegin(){TIP.n=S.train==='trial'?0:-1;TIP.s0=S.side;TIP.run=TIP.mv=0}
+  'Şimdi girişe dön. Sarı kesikli çizginin içinde E ile yüzeye çık.'];
+function storyBegin(){TIP.n=S.train==='trial'?0:-1;TIP.s0=S.side;TIP.run=TIP.mv=0;
+  // Dalıştaki tuş satırı: temel tuşlar hep; DPV, 1-2-3 ve tüp değiştirme yalnız o dalışta işe yarıyorsa
+  const hs=handSlots(),n=hs.map((k,i)=>k?i+1:0).filter(Boolean),ex=[];
+  if(hs.includes('dpv'))ex.push('Shift (DPV elindeyken): DPV');
+  if(n.length)ex.push(n.join('-')+': eline al ('+hs.filter(Boolean).map(k=>HANDN[k]).join(', ')+')');
+  if(S.tanks.length>1)ex.push('G: tüp değiştir');
+  $('keyHelp').textContent=[...KEYS_HUD,...ex].join(' · ')}
 function diveTips(){const t=$('tip');if(TIP.n<0||S.paused||S.pause){t.style.display='none';return}
   const got=n=>items.some(it=>it.n===n&&it.got);
   if(TIP.n===0){if(S.mv)TIP.mv+=1/60;if(TIP.mv>1.2)TIP.n=1}
@@ -442,10 +458,13 @@ function diveTips(){const t=$('tip');if(TIP.n<0||S.paused||S.pause){t.style.disp
   t.style.display='block';t.textContent='Selin: '+TIPS[TIP.n]}
 
 // --- Eğitim özeti: her kurstan (ve check dive’dan) önce ne yapılacağı ve tuşlar ---
-const KEYS0=[['W / ↑','ileri yüz'],['S / ↓','yavaşça geri'],['A-D / ←→','dön (basılı tuttukça; yandan görünümde burun yukarı/aşağı)'],['Boşluk / Tab','görünüm: üstten ↔ yandan'],['E','girişte yüzeye çık'],['Esc / P','duraklat']];
+// Sıra: ileri, geri, dön, hızlı yüz, al, görünüm, çık. DPV, 1-2-3 ve G ilgili kursun özetinde (B.k) ve o dalışın tuş satırında çıkar; duraklatma öğretilmez.
+// Üçüncü öğe: dalışta karşılığı olan teknik (gri, noktalı çizgiyle)
+const KEYS0=[['W / ↑','ileri yüz','frog kick'],['S / ↓','yavaşça geri yüz','back kick'],['A-D / ←→','sola-sağa dön (yandan görünümde trim yukarı/aşağı)','helicopter turn'],['Shift (basılı)','hızlı yüz','flutter kick'],['C (basılı)','yerden al / fotoğraf çek'],['Boşluk / Tab','görünüm değiştir: üstten ↔ yandan'],['E','yüzeye çık (girişte)']];
+const KEYS_HUD=['W / ↑: ileri yüz','S / ↓: yavaşça geri yüz','A-D / ←→: sola-sağa dön (yandan görünümde trim yukarı/aşağı)','Shift: hızlı yüz','C (basılı): yerden al / fotoğraf çek','Boşluk / Tab: görünüm değiştir','E: yüzeye çık (girişte)'];
 const BRIEF={
   trial:{s:['Girişten tünele yüz; Shift ile bir süre hızlı yüz.','Boşluk ya da Tab ile yandan görünüme geç, derinliğe bak.','Eğitim sikkesinin üstünde C’yi basılı tut: halka dolunca alınır.','Şamandıraya dokun, girişe dön ve E ile çık.'],
-    k:[['Shift (basılı)','hızlı yüz: gaz tüketimi 2,5 kat'],['C (basılı, 1 sn)','al / fotoğraf çek']]},
+    k:[]},
   side:{s:['İki yan tüple dalarsın: sağ ve sol tüp ayrı ayrı.','Tüpleri dengeli kullan: birinden biraz kullanınca G ile diğerine geç.','Yalnızca sidemount ile geçilen dar geçitten geç.','Şamandıraya dokun ve girişe dön.'],k:[['G','diğer yan tüpe geç']]},
   nitrox:{s:['Nitrox 32 ile dalarsın: MOD 33 metre.','Bilgisayarda ppO2’yi izle; 1,4’ü geçme.','30 metredeki şamandıraya in ve dön. Daha derine inme.'],k:[]},
   tech1:{s:['Çiftli tüple dalarsın; karışım Trimix 18/45.','Tek tüp bu mesafeye yetmezdi: çiftli tüpün iki katı gazı var.','60 metredeki şamandıraya ulaş ve girişe dön.'],k:[]},
@@ -460,7 +479,7 @@ function brief(k){const c=crs(k),B=BRIEF[k]||{s:[c.goal],k:[]};let bx=$('brief')
   const x=av.getContext('2d');x.scale(.48,.48);x.translate(0,-40);portrait(x,'selin',0,false,false);
   hd.append(av,el('div'));hd.lastChild.append(el('div','l','EĞİTİM ÖZETİ'),el('h2','',c.n),el('div','small','Selin: '+c.goal));
   const ol=el('ol');for(const t of B.s)ol.append(el('li','',t));
-  const tb=el('table');for(const [a,b] of [...B.k,...KEYS0]){const r=el('tr'),k0=el('td');k0.append(el('kbd','',a));r.append(k0,el('td','',b));tb.append(r)}
+  const tb=el('table');for(const [a,b,t] of [...KEYS0,...B.k]){const r=el('tr'),k0=el('td'),d=el('td','kd');k0.append(el('kbd','',a));d.append(el('span','',b));if(t)d.append(el('span','lead'),el('span','tech',t));r.append(k0,d);tb.append(r)}
   const act=el('div','actions'),no=el('button','t','Vazgeç'),go=el('button','','Dalışa başla');
   no.onclick=()=>{bx.style.display='none';render()};go.onclick=()=>{bx.style.display='none';train(k)};
   act.append(no,go);box.append(hd,el('h3','shelf-title','Yapman gerekenler'),ol,el('h3','shelf-title','Tuşlar'),tb,act);bx.append(box);bx.style.display='flex'}
